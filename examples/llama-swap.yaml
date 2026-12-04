@@ -5,7 +5,7 @@ healthCheckTimeout: 900
 models:
   qwen4-35b-a3b-nvfp4:
     name: Qwen4 35B-A3B NVFP4 + DFlash2
-    cmd: env PORT=${PORT} /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
+    cmd: env PORT=${PORT} RESPONSE_METRICS=1 /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
     cmdStop: docker stop -t 30 qwen4-35b-a3b-${PORT}-${PID}
     proxy: http://127.0.0.1:${PORT}
     checkEndpoint: /health

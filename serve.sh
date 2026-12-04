@@ -56,10 +56,16 @@ case "${SPEC:-dflash}" in
   *) die "SPEC must be dflash, mtp or none" ;;
 esac
 
+ENTRY=(--entrypoint sglang "$IMAGE")
+if [[ "${RESPONSE_METRICS:-0}" == 1 ]]; then
+  ENTRY=(-v "$SCRIPT_DIR/scripts/response_metrics.py:/opt/response_metrics.py:ro" --entrypoint bash "$IMAGE"
+    -c 'python3 /opt/response_metrics.py && exec sglang "$@"' sglang)
+fi
+
 # exec keeps this PID for the docker client, so stop.sh can find qwen4-35b-a3b-$PORT-$PID.
 exec docker run --rm --name "qwen4-35b-a3b-$PORT-$$" \
   --label "qwen4.port=$PORT" --label "qwen4.client-pid=$$" \
   --gpus "device=$GPU" --ipc=host --shm-size 16g -p "$BIND_ADDRESS:$PORT:30000" \
   -v "$MODEL_DIR:/models/target:ro" -v "$DRAFT_DIR:/models/draft:ro" -v "$CACHE_VOLUME:/root/.cache" \
   -e HF_HUB_OFFLINE=1 -e SGLANG_DISABLE_REQUEST_LOGGING=1 \
-  --entrypoint sglang "$IMAGE" "${ARGS[@]}"
+  "${ENTRY[@]}" "${ARGS[@]}"

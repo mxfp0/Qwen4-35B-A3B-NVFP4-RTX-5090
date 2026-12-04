@@ -233,6 +233,7 @@ All are environment variables for `start.sh` or `serve.sh`:
 | `PREFILL_CHUNK` | `1024` | Prefill chunk size |
 | `MAMBA_CACHE_SIZE`, `MAMBA_STRATEGY` | `5`, `extra_buffer` | Recurrent-state slots; each request holds five |
 | `MIN_FREE_MIB` | `31000` | Free VRAM required before starting |
+| `RESPONSE_METRICS` | `0` | `1` adds vLLM-style `metrics` (TTFT, mean inter-token latency) to chat responses for llama-swap's Prefill and Decode columns; patches the container's SGLang at start |
 | `SERVED_MODEL_ID` | `qwen4-35b-a3b-nvfp4` | Model name in the API |
 | `MODEL_ROOT`, `CACHE_VOLUME` | see `config.sh` | Weights path, JIT cache volume |
 
@@ -245,7 +246,9 @@ Change memory settings only together with fresh long-prompt checks:
 foreground. `serve.sh` execs `docker run`, so llama-swap's `${PID}` is the
 Docker client and the container is named `qwen4-35b-a3b-${PORT}-${PID}`; the
 example's `cmdStop` stops exactly that container. The container only listens on
-localhost, so the entry sets `proxy`.
+localhost, so the entry sets `proxy`. It also sets `RESPONSE_METRICS=1`: stock
+SGLang returns no per-request timings, so without it the Activity page shows
+Prefill and Decode as unknown.
 
 ## Validation
 
