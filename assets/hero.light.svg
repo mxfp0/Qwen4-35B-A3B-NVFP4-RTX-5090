@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="150" viewBox="0 0 880 150" role="img" aria-label="Qwen4 35B-A3B on one RTX 5090: headline numbers" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Qwen4 35B-A3B on one RTX 5090: headline numbers</title>
+<rect width="880" height="150" rx="12" fill="#ffffff"/>
+<rect x="24.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#eaeef2"/>
+<rect x="24.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#257de0"/>
+<text x="42.0" y="46.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">Context, one request</text>
+<text x="42.0" y="86.0" font-size="30" fill="#1f2328" text-anchor="start" font-weight="650">262,144</text>
+<text x="42.0" y="112.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">tokens, FP8 KV</text>
+<rect x="236.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#eaeef2"/>
+<rect x="236.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#257de0"/>
+<text x="254.0" y="46.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">Decode, code</text>
+<text x="254.0" y="86.0" font-size="30" fill="#1f2328" text-anchor="start" font-weight="650">328</text>
+<text x="254.0" y="112.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">tok/s with DFlash2</text>
+<rect x="448.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#eaeef2"/>
+<rect x="448.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#257de0"/>
+<text x="466.0" y="46.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">Prefill at 254K</text>
+<text x="466.0" y="86.0" font-size="30" fill="#1f2328" text-anchor="start" font-weight="650">10.9K</text>
+<text x="466.0" y="112.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">tok/s, 23 s to first token</text>
+<rect x="660.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#eaeef2"/>
+<rect x="660.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#257de0"/>
+<text x="678.0" y="46.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">GSM8K, 200 problems</text>
+<text x="678.0" y="86.0" font-size="30" fill="#1f2328" text-anchor="start" font-weight="650">98.5%</text>
+<text x="678.0" y="112.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">197/200, thinking, temp 0</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="366" viewBox="0 0 880 366" role="img" aria-label="KV cache capacity per configuration" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>KV cache capacity per configuration</title>
+<rect width="880" height="366" rx="12" fill="#0d1117"/>
+<text x="24.0" y="36.0" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="600">Context that fits in 32 GB</text>
+<text x="24.0" y="58.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">KV tokens allocated at startup; dashed rule marks one full 262,144-token request</text>
+<text x="316.0" y="108.0" font-size="13" fill="#9198a1" text-anchor="end" font-weight="400">Cookbook recipe: DFlash2, BF16 KV, vision</text>
+<path d="M330.0,94.0 h20.4 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-20.4 z" fill="#656c76"/>
+<text x="362.4" y="109.0" font-size="13" fill="#e6edf3" text-anchor="start" font-weight="600">32,768</text>
+<text x="316.0" y="154.0" font-size="13" fill="#9198a1" text-anchor="end" font-weight="400">DFlash2, FP8 KV, vision</text>
+<path d="M330.0,140.0 h132.2 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-132.2 z" fill="#656c76"/>
+<text x="474.2" y="155.0" font-size="13" fill="#e6edf3" text-anchor="start" font-weight="600">182,592</text>
+<text x="316.0" y="200.0" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="600">DFlash2, FP8 KV, text only (default)</text>
+<path d="M330.0,186.0 h191.5 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-191.5 z" fill="#338ced"/>
+<text x="533.5" y="201.0" font-size="13" fill="#e6edf3" text-anchor="start" font-weight="600">262,144</text>
+<text x="316.0" y="246.0" font-size="13" fill="#9198a1" text-anchor="end" font-weight="400">No speculation, FP8 KV, vision</text>
+<path d="M330.0,232.0 h191.5 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-191.5 z" fill="#656c76"/>
+<text x="533.5" y="247.0" font-size="13" fill="#e6edf3" text-anchor="start" font-weight="600">262,144</text>
+<text x="316.0" y="292.0" font-size="13" fill="#9198a1" text-anchor="end" font-weight="400">No speculation, FP4 KV, vision</text>
+<path d="M330.0,278.0 h466.0 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-466.0 z" fill="#656c76"/>
+<text x="808.0" y="293.0" font-size="13" fill="#e6edf3" text-anchor="start" font-weight="600">630,208</text>
+<line x1="525.5" y1="86" x2="525.5" y2="308" stroke="#9198a1" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="525.5" y="326.0" font-size="12" fill="#9198a1" text-anchor="middle" font-weight="400">262,144</text>
+</svg>

@@ -1,0 +1,1 @@
+{"check": "needle", "pass": true, "expected": "31242672", "content": "31242672", "usage": {"prompt_tokens": 254965, "total_tokens": 255001, "completion_tokens": 36, "prompt_tokens_details": {"cached_tokens": 0}, "reasoning_tokens": 27, "completion_tokens_details": {"reasoning_tokens": 27}}, "seconds": 23.1}

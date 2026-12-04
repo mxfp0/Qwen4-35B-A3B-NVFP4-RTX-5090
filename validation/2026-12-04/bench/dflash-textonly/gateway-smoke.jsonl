@@ -1,0 +1,6 @@
+{"check": "text_reasoning", "pass": true, "content": "391", "reasoning_chars": 54, "usage": {"prompt_tokens": 37, "total_tokens": 88, "completion_tokens": 51, "
+{"check": "thinking_off", "pass": true, "content": "Paris", "reasoning_chars": 0}
+{"check": "stream", "pass": true, "chunks": 143, "content": "**Compute**\n\nthousands of small cores—\neach a tiny sun, ablaze;\nthe fan hums all night.", "re
+{"check": "tool_call", "pass": true, "tool_calls": [{"id": "call_09d83702eb694873be7ff3d3", "index": 0, "type": "function", "function": {"name": "get_weather", 
+{"check": "tool_result_roundtrip", "pass": true, "content": "It's currently **19°C** with **clear skies** in Lisbon. Enjoy the weather! 🌞"}
+{"check": "concurrent", "pass": true, "results": [[2, "4", 0.19], [3, "6", 0.58], [4, "8", 0.71], [5, "10", 0.86]]}

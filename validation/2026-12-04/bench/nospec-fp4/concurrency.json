@@ -1,0 +1,26 @@
+{
+ "suite": "concurrency",
+ "label": "",
+ "started_unix": 1796398930.2759736,
+ "duration_s": 18.500468015670776,
+ "runs": [
+  {
+   "streams": 1,
+   "aggregate_tok_s": 185.3011131216998,
+   "per_stream_tok_s": 188.8333371032,
+   "ttft_p50_s": 0.10698484699969413
+  },
+  {
+   "streams": 2,
+   "aggregate_tok_s": 324.519594997129,
+   "per_stream_tok_s": 166.71754271079828,
+   "ttft_p50_s": 0.1737558020004144
+  },
+  {
+   "streams": 4,
+   "aggregate_tok_s": 614.7201731602009,
+   "per_stream_tok_s": 157.71556719055357,
+   "ttft_p50_s": 0.17492257300091296
+  }
+ ]
+}

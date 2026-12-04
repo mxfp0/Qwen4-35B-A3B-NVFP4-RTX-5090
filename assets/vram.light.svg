@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="232" viewBox="0 0 880 232" role="img" aria-label="VRAM budget of the default configuration" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>VRAM budget of the default configuration</title>
+<rect width="880" height="232" rx="12" fill="#ffffff"/>
+<text x="24.0" y="36.0" font-size="17" fill="#1f2328" text-anchor="start" font-weight="600">Where the 32 GB go</text>
+<text x="24.0" y="58.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">Default configuration at startup: DFlash2, FP8 KV, 262,144-token context, text only</text>
+<rect x="24.0" y="84.0" width="586.2" height="30.0" rx="4" fill="#257de0"/>
+<rect x="612.2" y="84.0" width="31.4" height="30.0" rx="4" fill="#f47230"/>
+<rect x="645.6" y="84.0" width="79.5" height="30.0" rx="4" fill="#00b894"/>
+<rect x="727.2" y="84.0" width="72.2" height="30.0" rx="4" fill="#afb8c1"/>
+<rect x="801.4" y="84.0" width="52.6" height="30.0" rx="4" fill="#eaeef2"/>
+<text x="856.0" y="134.0" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">31.84 GiB total</text>
+<rect x="24.0" y="152.0" width="12.0" height="12.0" rx="3" fill="#257de0"/>
+<text x="44.0" y="162.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="600">22.51 GiB</text>
+<text x="116.0" y="162.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">Target weights (NVFP4 experts, BF16 attention)</text>
+<rect x="454.0" y="152.0" width="12.0" height="12.0" rx="3" fill="#f47230"/>
+<text x="474.0" y="162.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="600">1.28 GiB</text>
+<text x="546.0" y="162.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">DFlash2 draft model</text>
+<rect x="24.0" y="178.0" width="12.0" height="12.0" rx="3" fill="#00b894"/>
+<text x="44.0" y="188.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="600">3.12 GiB</text>
+<text x="116.0" y="188.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">KV cache, FP8, 262,144 tokens (target + draft)</text>
+<rect x="454.0" y="178.0" width="12.0" height="12.0" rx="3" fill="#afb8c1"/>
+<text x="474.0" y="188.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="600">2.84 GiB</text>
+<text x="546.0" y="188.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">CUDA context, recurrent state, CUDA graphs</text>
+<rect x="24.0" y="204.0" width="12.0" height="12.0" rx="3" fill="#eaeef2"/>
+<text x="44.0" y="214.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="600">2.09 GiB</text>
+<text x="116.0" y="214.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">Free headroom for long-prompt prefill</text>
+</svg>

@@ -1,0 +1,4 @@
+[language_model_only] Qwen4 load_weights: skipped 333 visual weights
+Load weight end. elapsed=33.76 s, type=Qwen4ExpForConditionalGeneration, quant=modelopt_mixed, quant_algo=MIXED_PRECISION, avail mem=8.16 GB, mem usage=22.51 GB.
+Load weight end. elapsed=0.14 s, type=DFlash2DraftModel, avail mem=6.88 GB, mem usage=1.28 GB.
+max_total_num_tokens=262144, chunked_prefill_size=1024, max_prefill_tokens=16384, max_running_requests=1, context_len=262144, available_gpu_mem=2.09 GB

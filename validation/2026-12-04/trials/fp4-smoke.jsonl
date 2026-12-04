@@ -1,0 +1,7 @@
+{"check": "text_reasoning", "pass": true, "content": "391", "reasoning_chars": 60, "usage": {"prompt_tokens": 37, "total_tokens": 91, "completion_tokens": 54, "prompt_tokens_details": {"cached_tokens"
+{"check": "thinking_off", "pass": true, "content": "Paris", "reasoning_chars": 0}
+{"check": "stream", "pass": true, "chunks": 805, "content": "Each core a small sun—\nparallel, they dawn on glass\na thousand snowflakes", "reasoning_chars": 2243, "usage": {"prompt_tokens": 29, "to
+{"check": "tool_call", "pass": true, "tool_calls": [{"id": "call_93204e0a119a43bea5936def", "index": 0, "type": "function", "function": {"name": "get_weather", "arguments": "{\"city\": \"Lisbon\"}"}}]
+{"check": "tool_result_roundtrip", "pass": true, "content": "The current weather in Lisbon is **19°C** with **clear skies**. ☀️ A lovely day!"}
+{"check": "image", "pass": true, "content": "a red circle.", "usage": {"prompt_tokens": 100, "total_tokens": 163, "completion_tokens": 63, "prompt_tokens_details": {"cached_tokens": 0, "image_tokens":
+{"check": "concurrent", "pass": true, "results": [[2, "4", 0.26], [3, "6", 0.32], [4, "8", 0.34], [5, "10", 0.41]]}

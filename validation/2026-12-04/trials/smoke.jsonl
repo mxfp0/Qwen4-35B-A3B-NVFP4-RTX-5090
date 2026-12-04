@@ -1,0 +1,6 @@
+{"check": "thinking_off", "pass": true, "content": "Paris", "reasoning_chars": 0}
+{"check": "stream", "pass": true, "chunks": 126, "content": "Silent fans spin hot:\nten thousand tiny suns wake\nto render the sea.", "reasoning_chars": 1223, "usage": {"prompt_tokens": 29, "total_tokens": 399, "completion_tokens": 370, "prompt_tokens_details": {"cached_tokens": 0}, "reasoning_tokens": 350, "completion_tokens_details": {"reasoning_tokens": 350}}}
+{"check": "tool_call", "pass": true, "tool_calls": [{"id": "call_d9cb19e587c34eec8a708fe9", "index": 0, "type": "function", "function": {"name": "get_weather", "arguments": "{\"city\": \"Lisbon\"}"}}], "finish_reason": "tool_calls"}
+{"check": "tool_result_roundtrip", "pass": true, "content": "The weather in Lisbon right now is **19°C (66°F)** with a **clear sky**. Looks like a lovely day! 🌞"}
+{"check": "image", "pass": true, "content": "a red circle.", "usage": {"prompt_tokens": 100, "total_tokens": 171, "completion_tokens": 71, "prompt_tokens_details": {"cached_tokens": 0, "image_tokens": 64}, "reasoning_tokens": 66, "completion_tokens_details": {"reasoning_tokens": 66}}}
+{"check": "concurrent", "pass": true, "results": [[2, "4", 0.71], [3, "6", 0.62], [4, "8", 0.84], [5, "10", 0.88]]}

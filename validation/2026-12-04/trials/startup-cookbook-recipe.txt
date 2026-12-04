@@ -1,0 +1,6 @@
+[2026-12-04 13:40:31 PID70] Load weight end. elapsed=39.52 s, type=Qwen4ExpForConditionalGeneration, quant=modelopt_mixed, quant_algo=MIXED_PRECISION, avail mem=7.30 GB, mem usage=23.37 GB.
+[2026-12-04 13:40:32 PID70] Load weight end. elapsed=0.14 s, type=DFlash2DraftModel, avail mem=5.87 GB, mem usage=1.28 GB.
+[2026-12-04 13:40:33 PID70] max_running_requests is capped to 2 by the mamba state cache (max_mamba_cache_size=12, 5 state slots per request). To raise it: increase --mamba-full-memory-ratio or --max-mamba-cache-size, or halve the state size with --mamba-ssm-dtype bfloat16.
+[2026-12-04 13:40:35 PID70] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 32768, K size: 0.31 GB, V size: 0.31 GB
+[2026-12-04 13:40:35 PID70] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 32768, K size: 0.08 GB, V size: 0.08 GB
+[2026-12-04 13:46:50 PID70] max_total_num_tokens=32768, chunked_prefill_size=2048, max_prefill_tokens=16384, max_running_requests=2, context_len=1048576, available_gpu_mem=2.82 GB

@@ -1,0 +1,7 @@
+{"check": "text_reasoning", "pass": true, "content": "391", "reasoning_chars": 14, "usage": {"prompt_tokens": 37, "total_tokens": 54, "completion_tokens": 17, "prompt_tokens_details": {"cached_tokens": 0}, "reasoning_tokens": 13, "completion_tokens_details": {"reasoning_tokens": 13}}, "seconds": 106
+{"check": "thinking_off", "pass": true, "content": "Paris", "reasoning_chars": 0}
+{"check": "stream", "pass": true, "chunks": 595, "content": "ten thousand small suns—\na matrix blooms into light\nwhile the fans hum low", "reasoning_chars": 1817, "usage": {"prompt_tokens": 29, "total_tokens": 624, "completion_tokens": 595, "prompt_tokens_details": {"cached_tokens": 0}, "reasoni
+{"check": "tool_call", "pass": true, "tool_calls": [{"id": "call_69091502d5074567b06d67d7", "index": 0, "type": "function", "function": {"name": "get_weather", "arguments": "{\"city\": \"Lisbon\"}"}}], "finish_reason": "tool_calls"}
+{"check": "tool_result_roundtrip", "pass": true, "content": "The current weather in Lisbon is **19°C with clear skies** ☀️ — looks like a lovely day!"}
+{"check": "image", "pass": true, "content": "a red circle.", "usage": {"prompt_tokens": 100, "total_tokens": 175, "completion_tokens": 75, "prompt_tokens_details": {"cached_tokens": 0, "image_tokens": 64}, "reasoning_tokens": 70, "completion_tokens_details": {"reasoning_tokens": 70}}}
+{"check": "concurrent", "pass": true, "results": [[2, "4", 0.17], [3, "6", 0.34], [4, "8", 0.56], [5, "10", 0.73]]}

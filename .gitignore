@@ -1,0 +1,5 @@
+server-*.log
+server-*.pid
+install.log
+__pycache__/
+*.pyc

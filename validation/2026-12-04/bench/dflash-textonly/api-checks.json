@@ -1,0 +1,62 @@
+{
+ "reasoning_effort": {
+  "off": {
+   "reasoning_tokens": 0,
+   "completion_tokens": 25,
+   "content": "27 \u00f7 3 = 9 groups of 3 pens\n\n9 \u00d7 $4 = **36**"
+  },
+  "low": {
+   "reasoning_tokens": 18,
+   "completion_tokens": 23,
+   "content": "**36**"
+  },
+  "high": {
+   "reasoning_tokens": 28,
+   "completion_tokens": 66,
+   "content": "ns \u00f7 3 = 9 groups, and each group costs $4: 9 \u00d7 $4 = **$36**"
+  },
+  "xhigh": {
+   "reasoning_tokens": 35,
+   "completion_tokens": 80,
+   "content": "ups, and each group costs $4, the total is 9 \u00d7 $4 = **$36**."
+  }
+ },
+ "multiturn_60k": [
+  {
+   "turn": 0,
+   "prompt_tokens": 60059,
+   "cached_tokens": 0,
+   "ttft_s": 5.28
+  },
+  {
+   "turn": 1,
+   "prompt_tokens": 60083,
+   "cached_tokens": 60032,
+   "ttft_s": 0.16
+  },
+  {
+   "turn": 2,
+   "prompt_tokens": 60109,
+   "cached_tokens": 60032,
+   "ttft_s": 0.13
+  },
+  {
+   "turn": 3,
+   "prompt_tokens": 60133,
+   "cached_tokens": 60096,
+   "ttft_s": 0.12
+  },
+  {
+   "turn": 4,
+   "prompt_tokens": 60212,
+   "cached_tokens": 60096,
+   "ttft_s": 0.12
+  },
+  {
+   "turn": 5,
+   "prompt_tokens": 60248,
+   "cached_tokens": 60160,
+   "ttft_s": 0.13
+  }
+ ]
+}
