@@ -1,0 +1,6 @@
+{"check": "text_reasoning", "pass": true, "content": "391", "reasoning_chars": 60, "usage": {"prompt_tokens": 37, "total_tokens": 91, "completion_tokens": 54, "prompt_tokens_details": {"cached_tokens": 0}, "reasoning_tokens": 50, "completion_tokens_details": {"reasoning_tokens": 50}}, "seconds": 0.39}
+{"check": "thinking_off", "pass": true, "content": "Paris", "reasoning_chars": 0}
+{"check": "stream", "pass": true, "chunks": 226, "content": "Ten thousand small suns\nwake in the silicon dark—\nthe fans breathe like wind.", "reasoning_chars": 2234, "usage": {"prompt_tokens": 29, "total_tokens": 729, "completion_tokens": 700, "prompt_tokens_details": {"cached_tokens": 0}, "reasoning_tokens": 680, "completion_tokens_details": {"reasoning_tokens": 680}}}
+{"check": "tool_call", "pass": true, "tool_calls": [{"id": "call_cc4e48173b18407d893b8ebc", "index": 0, "type": "function", "function": {"name": "get_weather", "arguments": "{\"city\": \"Lisbon\"}"}}], "finish_reason": "tool_calls"}
+{"check": "tool_result_roundtrip", "pass": true, "content": "The weather in Lisbon right now:\n\n- **Temperature:** 19°C\n- **Sky:** Clear skies\n\nLooks like a pleasant day in Lisbon! ☀️"}
+{"check": "concurrent", "pass": true, "results": [[2, "4", 0.27], [3, "6", 0.15], [4, "8", 0.42], [5, "10", 0.54]]}

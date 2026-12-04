@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BENCH = ROOT / "validation/2026-12-04/bench"
 OUT = ROOT / "assets"
+DEFAULT = "dflash-patched"
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
 THEMES = {
     "light": {"surface": "#ffffff", "text": "#1f2328", "muted": "#59636e", "grid": "#d1d9e0",
@@ -81,15 +82,14 @@ def nice_ticks(maximum, count=5):
 
 
 def hero(theme):
-    decode_med = load("dflash-textonly/decode.json")["median"]
-    prefill_rows = load("dflash-textonly/prefill.json")["median"]
-    gsm = load("dflash-textonly/gsm8k.json")
-    stress = load("dflash-textonly/stress.json")
+    decode_med = load(f"{DEFAULT}/decode.json")["median"]
+    prefill_rows = load(f"{DEFAULT}/prefill.json")["median"]
+    gsm = load(f"{DEFAULT}/gsm8k.json")
     t = THEMES[theme]
     tiles = [
         ("Context, one request", "262,144", "tokens, FP8 KV"),
         ("Decode, code", f"{decode_med['code']['decode_tok_s']:.0f}", "tok/s with DFlash2"),
-        ("Prefill at 254K", f"{prefill_rows[-1]['prefill_tok_s'] / 1000:.1f}K", "tok/s, 23 s to first token"),
+        ("Prefill at 254K", f"{prefill_rows[-1]['prefill_tok_s'] / 1000:.1f}K", f"tok/s, {prefill_rows[-1]['ttft_s']:.0f} s to first token"),
         ("GSM8K, 200 problems", f"{100 * gsm['passed'] / gsm['total']:.1f}%", f"{gsm['passed']}/{gsm['total']}, thinking, temp 0"),
     ]
     svg = Svg(880, 150, theme, "Qwen4 35B-A3B on one RTX 5090: headline numbers")
@@ -139,9 +139,9 @@ def context(theme):
     full_x = x0 + 262144 * scale
     for index, config in enumerate(configs):
         y = top + index * 46
-        fill = t["series"][0] if config["id"] == "dflash-textonly" else t["neutral"]
-        svg.text(x0 - 14, y + 16, config["label"], 13, "text" if config["id"] == "dflash-textonly" else "muted",
-                 "end", 600 if config["id"] == "dflash-textonly" else 400)
+        fill = t["series"][0] if config["id"] == DEFAULT else t["neutral"]
+        svg.text(x0 - 14, y + 16, config["label"], 13, "text" if config["id"] == DEFAULT else "muted",
+                 "end", 600 if config["id"] == DEFAULT else 400)
         w = config["kv_tokens"] * scale
         svg.bar(x0, y + 2, w, 20, fill)
         svg.text(x0 + w + 8, y + 17, f"{config['kv_tokens']:,}", 13, weight=600)
@@ -153,8 +153,8 @@ def context(theme):
 
 
 def decode(theme):
-    series = [("dflash-textonly", "DFlash2, 262K, text only (default)"), ("recipe", "Cookbook recipe: DFlash2, 32K"),
-              ("nospec-vision", "No speculation, 262K, vision")]
+    series = [(DEFAULT, "DFlash2, patched (default)"), ("dflash-textonly", "DFlash2, stock SGLang"),
+              ("recipe", "Cookbook recipe, 32K"), ("nospec-vision", "No speculation, vision")]
     kinds = ["prose", "code", "reasoning"]
     values = {sid: load(f"{sid}/decode.json")["median"] for sid, _ in series if (BENCH / sid / "decode.json").exists()}
     t = THEMES[theme]
@@ -180,7 +180,7 @@ def decode(theme):
             svg.text(x + 12, y0 - value * scale - 8, f"{value:.0f}", 12, weight=600, anchor="middle")
         svg.text(cx, y0 + 22, kind.capitalize(), 13, anchor="middle")
     for si, (sid, label) in enumerate(series):
-        lx = 24 + si * 280
+        lx = 24 + si * 212
         svg.rect(lx, 76, 12, 12, t["series"][si], rx=3)
         svg.text(lx + 20, 86, label, 13, "muted")
     svg.save("decode", theme)
@@ -221,7 +221,7 @@ def line_chart(theme, name, title, subtitle, points_by_series, y_label_fmt, x_ti
 
 def prefill(theme):
     series = {}
-    for sid, label in (("dflash-textonly", "DFlash2, text only (default)"), ("nospec-vision", "No speculation, vision")):
+    for sid, label in ((DEFAULT, "DFlash2, patched (default)"), ("nospec-vision", "No speculation, vision")):
         path = BENCH / sid / "prefill.json"
         if path.exists():
             series[label] = [(row["prompt_tokens"], row["prefill_tok_s"]) for row in json.loads(path.read_text())["median"]]
@@ -232,12 +232,14 @@ def prefill(theme):
 
 
 def depth(theme):
-    rows = load("dflash-textonly/depth-decode-short.json")["runs"] + load("dflash-textonly/depth-decode.json")["runs"]
-    points = [(row["prompt_tokens"], row["decode_tok_s"]) for row in rows]
+    series = {}
+    for sid, label in ((DEFAULT, "DFlash2, patched (default)"), ("dflash-textonly", "DFlash2, stock SGLang")):
+        rows = load(f"{sid}/depth-decode-short.json")["runs"] + load(f"{sid}/depth-decode.json")["runs"]
+        series[label] = [(row["prompt_tokens"], row["decode_tok_s"]) for row in rows]
     ticks = [(1024, "1K"), (8192, "8K"), (32768, "32K"), (131072, "128K"), (262144, "256K")]
     line_chart(theme, "depth", "Decode speed as the context fills",
-               "Default configuration, thinking off, 1,024-token story after a filler prompt, tok/s",
-               {"DFlash2, text only": points}, lambda v: f"{v:,.0f}", ticks)
+               "Thinking off, 1,024-token story after a filler prompt, tok/s",
+               series, lambda v: f"{v:,.0f}", ticks)
 
 
 if __name__ == "__main__":

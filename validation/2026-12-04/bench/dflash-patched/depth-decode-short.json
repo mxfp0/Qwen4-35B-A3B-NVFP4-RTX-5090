@@ -1,0 +1,22 @@
+{
+ "suite": "depth_decode",
+ "label": "",
+ "started_unix": 1796425243.2753131,
+ "duration_s": 9.805420160293579,
+ "runs": [
+  {
+   "target": 1024,
+   "prompt_tokens": 1067,
+   "completion_tokens": 1024,
+   "ttft_s": 0.20017452900356147,
+   "decode_tok_s": 232.67372435595001
+  },
+  {
+   "target": 8192,
+   "prompt_tokens": 8249,
+   "completion_tokens": 1024,
+   "ttft_s": 0.7978231810047873,
+   "decode_tok_s": 232.10690674988277
+  }
+ ]
+}

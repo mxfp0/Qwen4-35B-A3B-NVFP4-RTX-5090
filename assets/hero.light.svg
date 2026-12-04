@@ -9,12 +9,12 @@
 <rect x="236.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#eaeef2"/>
 <rect x="236.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#257de0"/>
 <text x="254.0" y="46.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">Decode, code</text>
-<text x="254.0" y="86.0" font-size="30" fill="#1f2328" text-anchor="start" font-weight="650">328</text>
+<text x="254.0" y="86.0" font-size="30" fill="#1f2328" text-anchor="start" font-weight="650">421</text>
 <text x="254.0" y="112.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">tok/s with DFlash2</text>
 <rect x="448.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#eaeef2"/>
 <rect x="448.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#257de0"/>
 <text x="466.0" y="46.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">Prefill at 254K</text>
-<text x="466.0" y="86.0" font-size="30" fill="#1f2328" text-anchor="start" font-weight="650">10.9K</text>
+<text x="466.0" y="86.0" font-size="30" fill="#1f2328" text-anchor="start" font-weight="650">11.2K</text>
 <text x="466.0" y="112.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">tok/s, 23 s to first token</text>
 <rect x="660.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#eaeef2"/>
 <rect x="660.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#257de0"/>

@@ -1,25 +1,77 @@
 {
  "note": "KV token capacity from each startup log line max_total_num_tokens (SGLang 0.5.24.dev1, RTX 5090 32 GB, December 4 2026).",
  "configs": [
-  {"id": "recipe", "label": "Cookbook recipe: DFlash2, BF16 KV, vision", "kv_tokens": 32768, "requests": 2,
-   "note": "Recipe caps the pool with --max-total-tokens 32768; SGLang caps 16 requests to 2 by Mamba slots."},
-  {"id": "dflash-vision", "label": "DFlash2, FP8 KV, vision", "kv_tokens": 182592, "requests": 1,
-   "note": "Memory fraction 0.90. At 0.94 a 262,144 pool allocated but QSA prefill packing ran out of memory near 163K."},
-  {"id": "dflash-textonly", "label": "DFlash2, FP8 KV, text only (default)", "kv_tokens": 262144, "requests": 1,
-   "note": "Memory fraction 0.91, vision tower not loaded."},
-  {"id": "nospec-vision", "label": "No speculation, FP8 KV, vision", "kv_tokens": 262144, "requests": 1,
-   "note": "Memory fraction 0.90."},
-  {"id": "nospec-fp4", "label": "No speculation, FP4 KV, vision", "kv_tokens": 630208, "requests": 4,
-   "note": "SGLang's Qwen4 default KV format; pool shared by four requests, each capped at 262,144."}
+  {
+   "id": "recipe",
+   "label": "Cookbook recipe: DFlash2, BF16 KV, vision",
+   "kv_tokens": 32768,
+   "requests": 2,
+   "note": "Recipe caps the pool with --max-total-tokens 32768; SGLang caps 16 requests to 2 by Mamba slots."
+  },
+  {
+   "id": "dflash-vision",
+   "label": "DFlash2, FP8 KV, vision",
+   "kv_tokens": 182592,
+   "requests": 1,
+   "note": "Memory fraction 0.90. At 0.94 a 262,144 pool allocated but QSA prefill packing ran out of memory near 163K."
+  },
+  {
+   "id": "dflash-textonly",
+   "label": "DFlash2, FP8 KV, text only, stock SGLang",
+   "kv_tokens": 262144,
+   "requests": 1,
+   "note": "Memory fraction 0.91, vision tower not loaded, no speed patches (SPEED_PATCHES=0)."
+  },
+  {
+   "id": "dflash-patched",
+   "label": "DFlash2, FP8 KV, text only (default)",
+   "kv_tokens": 262144,
+   "requests": 1,
+   "note": "Speed patches, Triton attention backends, memory fraction 0.925, vision tower not loaded."
+  },
+  {
+   "id": "nospec-vision",
+   "label": "No speculation, FP8 KV, vision",
+   "kv_tokens": 262144,
+   "requests": 1,
+   "note": "Memory fraction 0.90."
+  },
+  {
+   "id": "nospec-fp4",
+   "label": "No speculation, FP4 KV, vision",
+   "kv_tokens": 630208,
+   "requests": 4,
+   "note": "SGLang's Qwen4 default KV format; pool shared by four requests, each capped at 262,144."
+  }
  ],
  "vram_default_gib": {
-  "note": "From the default startup log (SGLang reports GB as GiB-sized units). Total is the device's 32,607 MiB.",
+  "note": "From the default (patched) startup log (SGLang reports GB as GiB-sized units). Runtime is the remainder of the device's 32,607 MiB.",
   "segments": [
-   {"id": "weights", "label": "Target weights (NVFP4 experts, BF16 attention)", "gib": 22.51},
-   {"id": "draft", "label": "DFlash2 draft model", "gib": 1.28},
-   {"id": "kv", "label": "KV cache, FP8, 262,144 tokens (target + draft)", "gib": 3.12},
-   {"id": "runtime", "label": "CUDA context, recurrent state, CUDA graphs", "gib": 2.84},
-   {"id": "free", "label": "Free headroom for long-prompt prefill", "gib": 2.09}
+   {
+    "id": "weights",
+    "label": "Target weights (NVFP4 experts, BF16 attention)",
+    "gib": 22.51
+   },
+   {
+    "id": "draft",
+    "label": "DFlash2 draft, partly FP8, and its FP8 lm_head copy",
+    "gib": 1.87
+   },
+   {
+    "id": "kv",
+    "label": "KV cache, FP8, 262,144 tokens (target + draft)",
+    "gib": 3.12
+   },
+   {
+    "id": "runtime",
+    "label": "CUDA context, recurrent state, CUDA graphs",
+    "gib": 2.21
+   },
+   {
+    "id": "free",
+    "label": "Free headroom for long-prompt prefill",
+    "gib": 2.13
+   }
   ]
  }
 }

@@ -1,0 +1,29 @@
+{
+ "suite": "depth_decode",
+ "label": "",
+ "started_unix": 1796425253.1354375,
+ "duration_s": 49.83619999885559,
+ "runs": [
+  {
+   "target": 32768,
+   "prompt_tokens": 32798,
+   "completion_tokens": 1024,
+   "ttft_s": 2.8865773629950127,
+   "decode_tok_s": 231.23074600429135
+  },
+  {
+   "target": 131072,
+   "prompt_tokens": 131104,
+   "completion_tokens": 1024,
+   "ttft_s": 11.317115912002919,
+   "decode_tok_s": 214.67151010649656
+  },
+  {
+   "target": 245760,
+   "prompt_tokens": 245866,
+   "completion_tokens": 1024,
+   "ttft_s": 21.651241916995787,
+   "decode_tok_s": 220.03189445110766
+  }
+ ]
+}

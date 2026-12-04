@@ -13,31 +13,39 @@
 <text x="60.0" y="174.0" font-size="12" fill="#9198a1" text-anchor="end" font-weight="400">600</text>
 <line x1="70.0" y1="120.0" x2="850.0" y2="120.0" stroke="#3d444d" stroke-width="1"/>
 <text x="60.0" y="124.0" font-size="12" fill="#9198a1" text-anchor="end" font-weight="400">800</text>
-<path d="M154.0,320.0 v-50.1 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v50.1 z" fill="#338ced"/>
-<text x="166.0" y="257.9" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">216</text>
-<path d="M188.0,320.0 v-50.9 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v50.9 z" fill="#e76624"/>
-<text x="200.0" y="257.1" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">220</text>
-<path d="M222.0,320.0 v-43.7 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v43.7 z" fill="#00a888"/>
-<text x="234.0" y="264.3" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">191</text>
+<path d="M137.0,320.0 v-58.1 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v58.1 z" fill="#338ced"/>
+<text x="149.0" y="249.9" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">248</text>
+<path d="M171.0,320.0 v-50.1 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v50.1 z" fill="#e76624"/>
+<text x="183.0" y="257.9" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">216</text>
+<path d="M205.0,320.0 v-50.9 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v50.9 z" fill="#00a888"/>
+<text x="217.0" y="257.1" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">220</text>
+<path d="M239.0,320.0 v-43.7 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v43.7 z" fill="#d28e05"/>
+<text x="251.0" y="264.3" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">191</text>
 <text x="200.0" y="342.0" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="400">Prose</text>
-<path d="M414.0,320.0 v-78.0 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v78.0 z" fill="#338ced"/>
-<text x="426.0" y="230.0" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">328</text>
-<path d="M448.0,320.0 v-83.8 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v83.8 z" fill="#e76624"/>
-<text x="460.0" y="224.2" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">351</text>
-<path d="M482.0,320.0 v-43.7 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v43.7 z" fill="#00a888"/>
-<text x="494.0" y="264.3" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">191</text>
+<path d="M397.0,320.0 v-101.3 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v101.3 z" fill="#338ced"/>
+<text x="409.0" y="206.7" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">421</text>
+<path d="M431.0,320.0 v-78.0 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v78.0 z" fill="#e76624"/>
+<text x="443.0" y="230.0" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">328</text>
+<path d="M465.0,320.0 v-83.8 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v83.8 z" fill="#00a888"/>
+<text x="477.0" y="224.2" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">351</text>
+<path d="M499.0,320.0 v-43.7 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v43.7 z" fill="#d28e05"/>
+<text x="511.0" y="264.3" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">191</text>
 <text x="460.0" y="342.0" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="400">Code</text>
-<path d="M674.0,320.0 v-137.9 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v137.9 z" fill="#338ced"/>
-<text x="686.0" y="170.1" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">568</text>
-<path d="M708.0,320.0 v-142.9 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v142.9 z" fill="#e76624"/>
-<text x="720.0" y="165.1" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">587</text>
-<path d="M742.0,320.0 v-43.7 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v43.7 z" fill="#00a888"/>
-<text x="754.0" y="264.3" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">191</text>
+<path d="M657.0,320.0 v-161.0 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v161.0 z" fill="#338ced"/>
+<text x="669.0" y="147.0" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">660</text>
+<path d="M691.0,320.0 v-137.9 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v137.9 z" fill="#e76624"/>
+<text x="703.0" y="170.1" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">568</text>
+<path d="M725.0,320.0 v-142.9 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v142.9 z" fill="#00a888"/>
+<text x="737.0" y="165.1" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">587</text>
+<path d="M759.0,320.0 v-43.7 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v43.7 z" fill="#d28e05"/>
+<text x="771.0" y="264.3" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">191</text>
 <text x="720.0" y="342.0" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="400">Reasoning</text>
 <rect x="24.0" y="76.0" width="12.0" height="12.0" rx="3" fill="#338ced"/>
-<text x="44.0" y="86.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">DFlash2, 262K, text only (default)</text>
-<rect x="304.0" y="76.0" width="12.0" height="12.0" rx="3" fill="#e76624"/>
-<text x="324.0" y="86.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">Cookbook recipe: DFlash2, 32K</text>
-<rect x="584.0" y="76.0" width="12.0" height="12.0" rx="3" fill="#00a888"/>
-<text x="604.0" y="86.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">No speculation, 262K, vision</text>
+<text x="44.0" y="86.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">DFlash2, patched (default)</text>
+<rect x="236.0" y="76.0" width="12.0" height="12.0" rx="3" fill="#e76624"/>
+<text x="256.0" y="86.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">DFlash2, stock SGLang</text>
+<rect x="448.0" y="76.0" width="12.0" height="12.0" rx="3" fill="#00a888"/>
+<text x="468.0" y="86.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">Cookbook recipe, 32K</text>
+<rect x="660.0" y="76.0" width="12.0" height="12.0" rx="3" fill="#d28e05"/>
+<text x="680.0" y="86.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">No speculation, vision</text>
 </svg>
