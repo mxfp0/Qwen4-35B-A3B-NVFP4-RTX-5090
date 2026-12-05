@@ -312,8 +312,9 @@ Activity columns.
   tool-result histories from any Python source tree.
 
 Raw JSONs and run logs live under [validation/](validation/2026-12-05/README.md).
-Version history and prior SGLang/Hyperflare comparisons are in
-[CHANGELOG.md](CHANGELOG.md).
+Version history is in [CHANGELOG.md](CHANGELOG.md), and the full log of
+profiling, microbenchmarks, and rejected options is in
+[EXPERIMENTS.md](EXPERIMENTS.md).
 
 ## Credits
 
@@ -349,6 +350,7 @@ Version history and prior SGLang/Hyperflare comparisons are in
 | `assets/` | Banner and light/dark SVG charts |
 | `validation/` | Raw benchmark JSONs and run logs |
 | `CHANGELOG.md` | Release history and comparisons with earlier builds |
+| `EXPERIMENTS.md` | Profiling breakdown, A/B wins, and pruned dead ends on SM120 |
 | `examples/llama-swap.yaml` | Gateway entry |
 
 ## License

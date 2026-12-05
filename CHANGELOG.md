@@ -1,7 +1,9 @@
 # Changelog
 
 All notable changes to this serving recipe on a single 32 GB RTX 5090 (SM120).
-Raw benchmark JSONs and logs live under [validation/](validation).
+Raw benchmark JSONs and logs live under [validation/](validation); profiling
+breakdowns and rejected experiments are documented in
+[EXPERIMENTS.md](EXPERIMENTS.md).
 
 ## 2026-12-05 — Hybrid checkpoint, Hyperflare v0.6.1, MXFP8 draft head, and 16 streams
 
