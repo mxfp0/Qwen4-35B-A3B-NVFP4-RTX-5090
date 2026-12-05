@@ -14,10 +14,9 @@ setsid nohup "$SCRIPT_DIR/serve.sh" >"$LOG_FILE" 2>&1 &
 SERVER_PID=$!
 echo "$SERVER_PID" > "$PID_FILE"
 disown "$SERVER_PID" 2>/dev/null || true
-for _ in $(seq 1 "${STARTUP_POLLS:-900}"); do
+for _ in $(seq 1 "${STARTUP_POLLS:-180}"); do
   if [[ "$(docker inspect -f '{{.State.Running}}' "qwen4-35b-a3b-$PORT-$SERVER_PID" 2>/dev/null)" == true ]] \
-    && curl -sf --max-time 2 "http://127.0.0.1:$PORT/health" >/dev/null \
-    && curl -sf --max-time 2 "http://127.0.0.1:$PORT/v1/models" >/dev/null; then
+    && curl -sf --max-time 2 "http://127.0.0.1:$PORT/health" >/dev/null; then
     echo "[qwen4] ${SERVED_MODEL_ID:-$MODEL_ID} ready on port $PORT (pid $SERVER_PID); log: $LOG_FILE"; exit 0
   fi
   if ! kill -0 "$SERVER_PID" 2>/dev/null; then

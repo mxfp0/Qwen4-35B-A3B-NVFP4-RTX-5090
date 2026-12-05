@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/config.sh"
+command -v docker >/dev/null || { echo "[qwen4] Docker is required" >&2; exit 1; }
+
+exec docker build \
+  --build-arg "HYPERFLARE_REPO=$HYPERFLARE_REPO" \
+  --build-arg "HYPERFLARE_REV=$HYPERFLARE_REV" \
+  --build-arg "RECIPES_REPO=$RECIPES_REPO" \
+  --build-arg "RECIPES_REV=$RECIPES_REV" \
+  --build-arg "FLASHINFER_REV=$FLASHINFER_REV" \
+  -t "$IMAGE" \
+  "$SCRIPT_DIR"

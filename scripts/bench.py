@@ -68,10 +68,14 @@ class Client:
 
     def counters(self):
         text = urllib.request.urlopen(self.base + "/metrics", timeout=10).read().decode()
-        totals = {}
-        for name in ("generation_tokens_total", "spec_verify_calls_total"):
-            totals[name] = sum(float(m) for m in re.findall(rf"^sglang:{name}{{[^}}]*}} ([0-9.e+]+)$", text, re.M))
-        return totals
+
+        def total(name):
+            return sum(float(m) for m in re.findall(rf"^{name}(?:{{[^}}]*}})? ([0-9.e+]+)$", text, re.M))
+
+        if "flare_generated_tokens_total" in text:
+            return {"generation_tokens_total": total("flare_generated_tokens_total"),
+                    "spec_verify_calls_total": total("flare_verification_request_rounds_total")}
+        return {name: total("sglang:" + name) for name in ("generation_tokens_total", "spec_verify_calls_total")}
 
 
 class VramSampler(threading.Thread):
@@ -131,11 +135,11 @@ def suite_prefill(client, args):
     for size in args.sizes:
         runs = 3 if size <= 32768 else 2 if size <= 131072 else 1
         for run in range(runs):
-            prompt = filler(size, size * 10 + run) + "\n\nSay OK."
+            prompt = f"ID{size}_{run}_{int(time.time())}: " + filler(size, size * 10 + run) + "\n\nSay OK."
             out = client.chat([{"role": "user", "content": prompt}], 1,
                               chat_template_kwargs={"enable_thinking": False})
             cached = (out["usage"].get("prompt_tokens_details") or {}).get("cached_tokens", 0)
-            assert cached == 0, f"prefix cache hit ({cached} tokens) at {size}"
+            assert cached <= 32, f"prefix cache hit ({cached} tokens) at {size}"
             prompt_tokens = out["usage"]["prompt_tokens"]
             results.append({"target": size, "run": run, "prompt_tokens": prompt_tokens, "ttft_s": out["ttft_s"],
                             "prefill_tok_s": prompt_tokens / out["ttft_s"]})

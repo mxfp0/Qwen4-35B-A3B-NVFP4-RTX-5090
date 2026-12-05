@@ -1,16 +1,16 @@
 # Merge into your llama-swap config.yaml and replace /path/to with this checkout.
 # serve.sh execs `docker run`, so ${PID} is the Docker client and the container
 # is named qwen4-35b-a3b-${PORT}-${PID}. The container listens on localhost only.
-healthCheckTimeout: 900
+healthCheckTimeout: 180
 models:
   qwen4-35b-a3b-nvfp4:
-    name: Qwen4 35B-A3B NVFP4 + DFlash2
-    cmd: env PORT=${PORT} RESPONSE_METRICS=1 /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
+    name: Qwen4 35B-A3B NVFP4 + DFlash2 (Hyperflare)
+    cmd: env PORT=${PORT} /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
     cmdStop: docker stop -t 30 qwen4-35b-a3b-${PORT}-${PID}
     proxy: http://127.0.0.1:${PORT}
     checkEndpoint: /health
     capabilities:
-      in: [text]
+      in: [text, image]
       out: [text]
       tools: true
       context: 262144

@@ -18,7 +18,6 @@ if kill -0 "$SERVER_PID" 2>/dev/null; then
   kill -KILL "$SERVER_PID" 2>/dev/null || true
 fi
 docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
-# A replacement server may have rewritten the PID file while this one stopped.
 if [[ "$(cat "$PID_FILE" 2>/dev/null)" == "$SERVER_PID" ]]; then
   rm -f "$PID_FILE"
 fi

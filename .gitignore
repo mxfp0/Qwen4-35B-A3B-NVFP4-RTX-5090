@@ -1,5 +1,6 @@
 server-*.log
 server-*.pid
 install.log
+export.log
 __pycache__/
 *.pyc

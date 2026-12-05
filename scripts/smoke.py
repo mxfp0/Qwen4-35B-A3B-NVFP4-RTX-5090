@@ -115,7 +115,7 @@ def concurrent_requests(count=4):
 
 if __name__ == "__main__":
     selected = sys.argv[3].split(",") if len(sys.argv) > 3 else [
-        "text", "thinking_off", "stream", "tools", "concurrent_requests"]
+        "text", "thinking_off", "stream", "tools", "image", "concurrent_requests"]
     outcomes = []
     for name in selected:
         try:

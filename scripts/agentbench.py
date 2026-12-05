@@ -74,6 +74,9 @@ def counters(base):
     def total(name):
         return sum(float(v) for v in re.findall(rf"^{name}(?:{{[^}}]*}})? ([0-9.e+]+)$", text, re.M))
 
+    if "flare_generated_tokens_total" in text:
+        return {"generation_tokens_total": total("flare_generated_tokens_total"),
+                "spec_verify_calls_total": total("flare_verification_request_rounds_total")}
     if "vllm:" in text:
         drafts = total("vllm:spec_decode_num_drafts_total")
         return {"generation_tokens_total": total("vllm:generation_tokens_total"), "spec_verify_calls_total": drafts}
