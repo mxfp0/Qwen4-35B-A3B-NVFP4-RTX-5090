@@ -160,6 +160,31 @@ BF16 checkpoint (which does not fit in 32 GB VRAM).
 
 ### Hyperflare / SM120 kernel and flag experiments (December 5)
 
+- **Custom FlashInfer fork for `M > 24` MoE (`nvfp4_decode_tc` widened to `512` routed rows + `w4a16` multi-mode, `E401`):**
+  Earlier eager Layer 0 microbenchmarks showed an apparent jump at `M=32`
+  (`288 -> 635 us`) and a `407 us` gap at `M=4096` (`692` vs. `1,099 us`).
+  Re-measuring Layer 0 under **`torch.cuda.CUDAGraph()` replay** with `192 MiB`
+  cold-DRAM L2 flushes (matching how `flare` actually serves) showed that
+  `~100–430 us` of that gap was eager Python host-dispatch overhead inside
+  `PreparedRoutedExperts`:
+
+  | `M` | `S3-TC` stock (`a4`) | `S3-A16` (`w4a16` + `a4_prefill`) | Widened `nvfp4_decode_tc` (`MAX=512`) |
+  | ---: | ---: | ---: | ---: |
+  | `8 / 16 / 24` | `75.8 / 131.0 / 170.0 us` (`tc`) | — | `75.8 / 131.1 / 170.0 us` |
+  | `32` | `206.8 us` (`dynamic`) | `202.8 us` (`w4a16`) | **`194.5 us`** (`-0.49 ms`/40L, `1.06x`, `cos=0.99997`) |
+  | `48` | `264.2 us` (`dynamic`) | `254.0 us` (`w4a16`) | **`247.8 us`** (`-0.66 ms`/40L, `1.07x`, `cos=0.99997`) |
+  | `64` | `290.8 us` (`dynamic`) | `280.5 us` (`w4a16`) | **`276.5 us`** (`-0.57 ms`/40L, `1.05x`, `cos=0.99997`) |
+  | `96 / 128` | **`305.2 / 313.3 us`** (`dynamic`) | `— / 315.4 us` (`a4_prefill`) | `315.4 / 350.2 us` (`tc` loses above `M=64`) |
+  | `4096` | `667.6 us` (`dynamic`) | **`538.6 us`** (`a4_prefill`, `MMA_PACKED`) | — |
+
+  `w4a16` multi-mode was pruned (even `MMA_PACKED` `w4a16` trails widened `tc`
+  at `M=32..64`, and `a4_prefill`'s `M=4096` advantage requires an incompatible
+  `MMA_PACKED` weight layout vs. `SOURCE_NATIVE` `nvfp4_decode_tc`). Widening
+  `NVFP4_DECODE_TC_MAX_ROUTED_ROWS` from `256` to `512` is a real `+5–7%` MoE
+  win at `M=32..64` (`~3–5%` `C=8..16` only, `0%` on `C=1`, agent, or prefill),
+  which is not worth maintaining a custom FlashInfer fork. Revisit when
+  upstream `b12x` raises the cap to `512` or adds a faster `SOURCE_NATIVE`
+  `M=4096` prefill path.
 - **Online CSF expert scale compression (`a16_csf`, FlashInfer `#214` + `#218`):**
   Bitwise-exact (`max_abs=0.0000, cos=1.000000`) and saved `682 MiB` net VRAM
   across 40 layers (`16.88 -> 16.16 GiB` + `48 MiB` shared scratch, ~`+53K` KV
