@@ -24,10 +24,24 @@
   },
   {
    "id": "hyperflare",
-   "label": "Hyperflare: DFlash2, vision, 8 streams (default)",
+   "label": "Hyperflare v1: RadixArk, DFlash2, vision, 8 streams",
    "kv_tokens": 450560,
    "requests": 8,
-   "note": "Default: 7,040 KV pages (450,560 tokens), 62 shared snapshot slots, C=8, vision + DFlash2, plus 28 GiB compressed host DRAM prefix cache."
+   "note": "Initial Hyperflare build on RadixArk NVFP4: 7,040 KV pages, 62 snapshot slots, C=8."
+  },
+  {
+   "id": "hyperflare-v2",
+   "label": "Hyperflare v2: Hybrid, DFlash2, vision, 16 streams (default)",
+   "kv_tokens": 475136,
+   "requests": 16,
+   "note": "Default: JMNI-Labs NVFP4-Hybrid + Hyperflare v0.6.1 + PRs #732/#734/#736/#160/#166 + MXFP8 draft head; 7,424 KV pages (475,136 tokens), 65 snapshot slots, C=16, vision + DFlash2, plus 28 GiB compressed host DRAM prefix cache."
+  },
+  {
+   "id": "hyperflare-v2-c8",
+   "label": "Hyperflare v2: Hybrid, DFlash2, vision, 8 streams (opt-in)",
+   "kv_tokens": 544768,
+   "requests": 8,
+   "note": "Same recipe exported with MAX_CONCURRENCY=8: 8,512 KV pages (544,768 tokens), 75 snapshot slots."
   },
   {
    "id": "nospec-fp4",
@@ -38,27 +52,27 @@
   }
  ],
  "vram_default_gib": {
-  "note": "From Hyperflare startup log (25.56 GiB loaded, 5.14 GiB cache budget, 32,018 MiB resident in nvidia-smi, 32,607 MiB total visible). Resident VRAM stays flat at 32,018 MiB across 254K prompts.",
+  "note": "From Hyperflare v2 startup log (23.1 GiB weights, 24.73 GiB loaded, 5.97 GiB cache budget, 31,994 MiB resident in nvidia-smi, 32,607 MiB total visible). Resident VRAM stays flat at 31,994 MiB across 254K stress.",
   "segments": [
    {
     "id": "weights",
-    "label": "Weights: NVFP4 target, vision & DFlash2 draft",
-    "gib": 24.00
+    "label": "Weights: NVFP4 MoE, MXFP8 dense, vision & DFlash2",
+    "gib": 23.10
    },
    {
     "id": "runtime",
-    "label": "Kernels, 83 CUDA graphs, scratch & context",
-    "gib": 2.13
+    "label": "Kernels, 107 CUDA graphs, scratch & context",
+    "gib": 2.17
    },
    {
     "id": "kv",
-    "label": "KV cache & 62 snapshot slots (450,560 tokens, C=8)",
-    "gib": 5.14
+    "label": "KV cache & 65 snapshot slots (475,136 tokens, C=16)",
+    "gib": 5.97
    },
    {
     "id": "free",
     "label": "Unallocated device headroom",
-    "gib": 0.57
+    "gib": 0.60
    }
   ]
  }

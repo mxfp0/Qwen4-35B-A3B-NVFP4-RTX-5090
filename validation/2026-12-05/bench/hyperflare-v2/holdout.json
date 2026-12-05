@@ -1,0 +1,191 @@
+{
+  "label": "hyperflare-v2",
+  "holdout": {
+    "passed": 20,
+    "total": 20,
+    "seconds": 11.68,
+    "runs": [
+      {
+        "id": "nt_mod",
+        "cat": "math",
+        "expected": "9",
+        "got": "9",
+        "pass": true,
+        "completion_tokens": 158,
+        "content": "#### 9"
+      },
+      {
+        "id": "comb_1",
+        "cat": "math",
+        "expected": "84",
+        "got": "84",
+        "pass": true,
+        "completion_tokens": 362,
+        "content": "om{9}{3} = \\frac{9 \\cdot 8 \\cdot 7}{3 \\cdot 2 \\cdot 1} = \\frac{504}{6} = 84$$\n\n*(Equivalently: line up 10 balls, choose 3 of the 9 gaps between them to insert dividers: $\\binom{9}{3} = 84$.)*\n\n#### 84"
+      },
+      {
+        "id": "alg_sum",
+        "cat": "math",
+        "expected": "110",
+        "got": "110",
+        "pass": true,
+        "completion_tokens": 460,
+        "content": "$$\n\n## Check (alternative route)\n\n$x^2 + \\frac{1}{x^2} = 5^2 - 2 = 23$, and\n\n$$x^3+\\frac{1}{x^3} = \\left(x+\\frac1x\\right)\\left(x^2 - 1 + \\frac{1}{x^2}\\right) = 5(23 - 1) = 110 \\;\\checkmark$$\n\n#### 110"
+      },
+      {
+        "id": "geo_tri",
+        "cat": "math",
+        "expected": "6",
+        "got": "6",
+        "pass": true,
+        "completion_tokens": 269,
+        "content": "dius:**\n$$r = \\frac{20 + 21 - 29}{2} = \\frac{12}{2} = 6$$\n\n**Check (using area):** Area $= \\tfrac12(20)(21) = 210$, semiperimeter $s = \\tfrac{20+21+29}{2} = 35$, so $r = \\frac{210}{35} = 6$. \u2713\n\n#### 6"
+      },
+      {
+        "id": "prob_1",
+        "cat": "math",
+        "expected": "161",
+        "got": "161",
+        "pass": true,
+        "completion_tokens": 534,
+        "content": "|---|---|\n| 1 | $1$ |\n| 2 | $6$ |\n| 3 | $15$ |\n| 4 | $28$ |\n| 5 | $45$ |\n| 6 | $66$ |\n\nSum: $1+6+15+28+45+66 = 161$\n\n$$E[\\max] = \\frac{161}{36}$$\n\n## Final Answer\n\n$$36 \\cdot E[\\max] = 161$$\n\n#### 161"
+      },
+      {
+        "id": "nt_gcd",
+        "cat": "math",
+        "expected": "401",
+        "got": "401",
+        "pass": true,
+        "completion_tokens": 526,
+        "content": "ady counted in the 467):\n$$467 - 66 = 401$$\n\n## Check (direct count)\n\n- Divisible by 3 but not 15: $333 - 66 = 267$\n- Divisible by 5 but not 15: $200 - 66 = 134$\n- Total: $267 + 134 = 401$ \u2713\n\n#### 401"
+      },
+      {
+        "id": "seq_rec",
+        "cat": "math",
+        "expected": "1535",
+        "got": "1535",
+        "pass": true,
+        "completion_tokens": 664,
+        "content": "1=47$ \u2713 |\n| 6 | $141-46=95$ | |\n| 7 | $285-94=191$ | |\n| 8 | $573-190=383$ | |\n| 9 | $1149-382=767$ | |\n| 10 | $2301-766=1535$ | |\n\n## Answer\n\n$$a_{10} = 3 \\cdot 2^9 - 1 = 1536 - 1 = 1535$$\n\n#### 1535"
+      },
+      {
+        "id": "poly_vieta",
+        "cat": "math",
+        "expected": "36",
+        "got": "36",
+        "pass": true,
+        "completion_tokens": 380,
+        "content": "11) + 3(6)$$\n$$= 216 - 198 + 18$$\n$$= 36$$\n\n## Verification\n\nFactoring: $x^3 - 6x^2 + 11x - 6 = (x-1)(x-2)(x-3)$, so the roots are $1, 2, 3$.\n\n$$1^3 + 2^3 + 3^3 = 1 + 8 + 27 = 36 \\checkmark$$\n\n#### 36"
+      },
+      {
+        "id": "log_sys",
+        "cat": "math",
+        "expected": "24",
+        "got": "24",
+        "pass": true,
+        "completion_tokens": 329,
+        "content": "00/5 \\rfloor = 20$ \u2014 multiples of 5: 5, 10, 15, \u2026, 100\n- $\\lfloor 100/25 \\rfloor = 4$ \u2014 extra factor from 25, 50, 75, 100\n- $\\lfloor 100/125 \\rfloor = 0$ \u2014 stop here\n\n**Total:** $20 + 4 = 24$\n\n#### 24"
+      },
+      {
+        "id": "matrix_det",
+        "cat": "math",
+        "expected": "56",
+        "got": "56",
+        "pass": true,
+        "completion_tokens": 559,
+        "content": "## Combining\n\n$$\\det(A) = 2(-7) - 3(-23) + 1(1) = -14 + 69 + 1 = 56$$\n\n**Check (Sarrus' rule):** $2(1)(3) + 3(5)(7) + 1(4)(2) - 1(1)(7) - 2(5)(2) - 3(4)(3) = 6 + 105 + 8 - 7 - 20 - 36 = 56$ \u2713\n\n#### 56"
+      },
+      {
+        "id": "code_trace_1",
+        "cat": "code",
+        "expected": "171",
+        "got": "171",
+        "pass": true,
+        "completion_tokens": 657,
+        "content": "171.)\n\nThe mutable default argument `memo={}` would be a bug if `f` were called repeatedly with different values, but here it's a single call, so it doesn't affect the result.\n\n**Output:**\n```\n171\n```"
+      },
+      {
+        "id": "code_trace_2",
+        "cat": "code",
+        "expected": "8",
+        "got": "8",
+        "pass": true,
+        "completion_tokens": 720,
+        "content": ", 2, 6\n- 5 > 2 \u2713 \u2192 **1**\n\n**i = 5 (value 9):** compare to 2, 6\n- 9 > 2 \u2713, 9 > 6 \u2713 \u2192 **2**\n\n**i = 6 (value 2):** compare to 6 \u2192 **0**\n\n**Total:** 3 + 0 + 2 + 0 + 1 + 2 + 0 = **8**\n\n## Output\n\n```\n8\n```"
+      },
+      {
+        "id": "code_trace_3",
+        "cat": "code",
+        "expected": "206",
+        "got": "206",
+        "pass": true,
+        "completion_tokens": 776,
+        "content": "0110110  ->  10110 = 22\n```\n\n(182 // 8 = 22 \u2713)\n\n## Step 5: XOR\n\n```\n  11011000   (216)\n^ 00010110   (22)\n-----------\n  11001110\n```\n\n`11001110` = 128 + 64 + 8 + 4 + 2 = **206**\n\n## Output\n\n```\n206\n```"
+      },
+      {
+        "id": "code_trace_4",
+        "cat": "code",
+        "expected": "11",
+        "got": "11",
+        "pass": true,
+        "completion_tokens": 566,
+        "content": "`[2, 5, 6, 9, 3]` \u2192 3 at index 4, parent 5 \u2192 swap \u2192 `[2, 3, 6, 9, 5]` \u2192 3 at index 1, parent 2 \u2192 3 > 2, stop\n\n**Final heap:** `[2, 3, 6, 9, 5]`\n\n## Summing indices 0, 1, 2\n\n2 + 3 + 6 = **11**\n\n#### 11"
+      },
+      {
+        "id": "code_trace_5",
+        "cat": "code",
+        "expected": "4",
+        "got": "4",
+        "pass": true,
+        "completion_tokens": 416,
+        "content": " | 3 | 3 |\n| **A** | 0 | 1 | 2 | 2 | 3 | 3 | 4 |\n| **B** | 0 | 1 | 2 | 2 | 3 | 4 | 4 |\n\nThe bottom-right cell gives the answer: **4**\n\n**Example LCS:** `BCBA` (also `BDAB`, `BCAB`) \u2014 length 4.\n\n#### 4"
+      },
+      {
+        "id": "logic_1",
+        "cat": "logic",
+        "expected": "1",
+        "got": "1",
+        "pass": true,
+        "completion_tokens": 4279,
+        "content": "to B forced into seats 1\u20132, D must take seat 4, so the \"D left of C\" condition can only be read from the sitters' own left\u2013right orientation \u2014 every other clue points to the same arrangement.)\n\n#### 1"
+      },
+      {
+        "id": "logic_2",
+        "cat": "logic",
+        "expected": "15",
+        "got": "15",
+        "pass": true,
+        "completion_tokens": 282,
+        "content": " \\times 0.5\u00b0 = 90\u00b0 + 7.5\u00b0 = 97.5\u00b0$$\n\n## Finding the Angle\n\n$$|97.5\u00b0 - 90\u00b0| = 7.5\u00b0$$\n\nSince 7.5\u00b0 is already acute, this is our answer for the angle.\n\n## Multiplying by 2\n\n$$7.5 \\times 2 = 15$$\n\n#### 15"
+      },
+      {
+        "id": "logic_3",
+        "cat": "logic",
+        "expected": "31",
+        "got": "31",
+        "pass": true,
+        "completion_tokens": 226,
+        "content": "hes |\n|-------|---------|---------|\n| Round 1 | 32 \u2192 16 | 16 |\n| Round 2 | 16 \u2192 8 | 8 |\n| Quarterfinals | 8 \u2192 4 | 4 |\n| Semifinals | 4 \u2192 2 | 2 |\n| Final | 2 \u2192 1 | 1 |\n| **Total** | | **31** |\n\n#### 31"
+      },
+      {
+        "id": "logic_4",
+        "cat": "logic",
+        "expected": "9",
+        "got": "9",
+        "pass": true,
+        "completion_tokens": 1089,
+        "content": "e top when:\n\n$$2(n-1) + 5 \\ge 20 \\implies 2(n-1) \\ge 15 \\implies n \\ge 8.5$$\n\nSo $n = 9$. On day 8 it only gets to 19 m (one meter short), then on day 9 it starts at 16 m and climbs past 20 m.\n\n#### 9"
+      },
+      {
+        "id": "logic_5",
+        "cat": "logic",
+        "expected": "36",
+        "got": "36",
+        "pass": true,
+        "completion_tokens": 444,
+        "content": "-|\n| 1\u00d71 | 3 \u00d7 3 | 9 |\n| 1\u00d72 | 3 \u00d7 2 | 6 |\n| 1\u00d73 | 3 \u00d7 1 | 3 |\n| 2\u00d72 | 2 \u00d7 2 | 4 |\n| 2\u00d73 | 2 \u00d7 1 | 2 |\n| 3\u00d73 | 1 \u00d7 1 | 1 |\n\nTotal: $9+6+3+4+2+1 = 36$ \u2713\n\n(Of these, 14 are squares: 9 + 4 + 1.)\n\n#### 36"
+      }
+    ]
+  },
+  "gsm8k": null
+}

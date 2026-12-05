@@ -1,0 +1,97 @@
+{
+ "reasoning_effort": {
+  "off": {
+   "content": "**9 sheep.**\n\n\"All but 9 run away\" means that all of them ran away *except* 9 \u2014 so 9 remain.",
+   "reasoning_chars": 0,
+   "reasoning_tokens": 0,
+   "seconds": 0.093,
+   "pass": true
+  },
+  "low": {
+   "content": "**9 sheep.**\n\nThe trick is in the phrasing: \"all but 9 run away\" means every sheep ran away *except* 9 of them \u2014 so those 9 are the ones left behind.",
+   "reasoning_chars": 56,
+   "reasoning_tokens": 18,
+   "seconds": 0.136,
+   "pass": true
+  },
+  "high": {
+   "content": "**9 sheep.**\n\nThe phrase \"all but 9 run away\" means that every sheep ran away *except* 9 of them. So those 9 are the ones left behind.\n\n(It's a classic trick of wording \u2014 it's easy to jump to 17 \u2212 9 = 8, but the sentence isn't saying \"9 ran away,\" it's saying \"all of them ran away, with the exception of 9.\")",
+   "reasoning_chars": 101,
+   "reasoning_tokens": 31,
+   "seconds": 0.268,
+   "pass": true
+  },
+  "xhigh": {
+   "content": "**9 sheep are left.**\n\nThe trick is in the phrase \"all but 9.\" It doesn't mean \"all of them, minus 9 ran away\" \u2014 it means \"all of them *except* 9 ran away.\" So the 9 that didn't run away are the ones remaining.\n\nThe instinctive answer is usually 0 (if you think all ran away) or 8 (if you mistakenly subtract 9 from 17). Neither is right.",
+   "reasoning_chars": 531,
+   "reasoning_tokens": 155,
+   "seconds": 0.602,
+   "pass": true
+  }
+ },
+ "multi_image": {
+  "content": "Image 1: Red circle\nImage 2: Blue square",
+  "usage": {
+   "prompt_tokens": 169,
+   "completion_tokens": 72,
+   "total_tokens": 241,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "multimodal_tokens": {
+     "image": 128
+    }
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 57
+   }
+  },
+  "seconds": 0.246,
+  "pass": true,
+  "repeat_cached_tokens": 169,
+  "repeat_seconds": 0.214
+ },
+ "six_turn_60k": [
+  {
+   "turn": 0,
+   "prompt_tokens": 60019,
+   "cached_tokens": 0,
+   "seconds": 2.088,
+   "content": "OK"
+  },
+  {
+   "turn": 1,
+   "prompt_tokens": 60040,
+   "cached_tokens": 60020,
+   "seconds": 0.043,
+   "content": "1"
+  },
+  {
+   "turn": 2,
+   "prompt_tokens": 60061,
+   "cached_tokens": 60041,
+   "seconds": 0.052,
+   "content": "2"
+  },
+  {
+   "turn": 3,
+   "prompt_tokens": 60082,
+   "cached_tokens": 60062,
+   "seconds": 0.053,
+   "content": "3"
+  },
+  {
+   "turn": 4,
+   "prompt_tokens": 60103,
+   "cached_tokens": 60083,
+   "seconds": 0.049,
+   "content": "4"
+  },
+  {
+   "turn": 5,
+   "prompt_tokens": 60124,
+   "cached_tokens": 60104,
+   "seconds": 0.053,
+   "content": "5"
+  }
+ ]
+}
