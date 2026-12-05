@@ -35,7 +35,7 @@ for profiling and A/B history.
 | Coding-agent decode (`8K / 32K / 100K`) | **426 / 400 / 562 tok/s** (**491 tok/s** pooled, **6.53 ms/step** across 30 turns) |
 | Depth decode (`1K -> 246K`, thinking off) | **309 / 305 / 288 / 277 / 257 tok/s** |
 | Long context | **9/9** needle retrieval up to 254K; 248K cached follow-up turns in **0.21–0.24 s** |
-| Synthetic quality & tools | **197/200 (98.5%)** GSM8K in **19.5 s** at `C=16`; **20/20** math/code/logic holdout; **10/10** tool-calling & static code checks |
+| Quality, tools & reasoning | **197/200 (98.5%)** GSM8K (`19.5 s` at `C=16`); **99/100** MATH-500 L4–L5; **23/30** AIME 2024 (`23/23` finished); **91/100** CRUXEval-O; **30/30** multi-turn tool & schema suite ([audit](EXPERIMENTS.md#precision-and-hard-eval-audit-s3-tc-w4a4-vs-s3-a16-w4a16-vs-bf16-a16-radixark)) |
 | Cold start | **~24–30 s** (static core load, zero runtime JIT) |
 | VRAM (`254K` stress) | **32,032 of 32,607 MiB** flat (**0** allocator retries or OOMs) |
 | Features | Reasoning on by default, `reasoning_effort`, thinking off, tools, vision, streaming, GPU + DRAM prefix cache, `/metrics` |
@@ -214,8 +214,9 @@ at 131K, and **257 tok/s** at 246K tokens.
 | Three-turn conversation on a 248K-token prefix | **3/3 exact**; turns 2 and 3 reused 248,057 / 248,088 cached tokens in **0.24 s / 0.21 s** |
 | Six-turn conversation on a 60K-token prefix | Turns 2–6 reused 60,020–60,104 cached tokens in **0.04–0.05 s** each |
 | Vision checks (single image + two-image prompt) | Passed; repeat two-image prompt hit 169/169 `cached_tokens` (`128` image tokens) |
-| Deterministic tool-calling & static code suite ([scripts/tool_code_eval.py](scripts/tool_code_eval.py)) | **10/10 passed** (typed tools, parallel 2-tool, abstention, multi-turn tool roundtrip, strict JSON schema, C++/Python/Rust/VRAM static checks) |
+| Deterministic tool-calling & static code suites ([scripts/tool_code_eval.py](scripts/tool_code_eval.py) + 30-case multi-turn BFCL-style suite) | **10/10** and **30/30** passed (typed tools, parallel fan-out, 3-turn chains, error recovery, abstention, strict JSON schemas, C++/Python/Rust static checks) |
 | GSM8K, first 200 test problems, thinking on, temperature 0 (`C=16`) | **197/200 (98.5%)** in **19.5 s**; **20/20** untouched math/code/logic holdout |
+| Hard reasoning, code tracing & 3-way precision audit (`T=0`, thinking on; [EXPERIMENTS.md](EXPERIMENTS.md#precision-and-hard-eval-audit-s3-tc-w4a4-vs-s3-a16-w4a16-vs-bf16-a16-radixark)) | **99/100** MATH-500 L4–L5 (`1` cap, `0` wrong), **23/30** AIME 2024 (`23/23` finished, `7` cap), **91/100** CRUXEval-O; `243/260` vs. `245/260` (`W4A16`) and `241/260` (`RadixArk` BF16-dense); `+1.08%` decode PPL vs. `W4A16` and `+0.38%` vs. `RadixArk` |
 | Peak sampled VRAM during the 254K stress run | **32,032 of 32,607 MiB** (flat; **0** allocator retries or OOMs) |
 
 All three GSM8K misses (`#12, #119, #147`) come from ambiguous word-problem

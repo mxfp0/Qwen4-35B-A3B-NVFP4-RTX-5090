@@ -113,6 +113,49 @@ streaming concurrency under adaptive DFlash2 verification spends enough steps at
 `M <= 24` that `S3-TC` won every decode and concurrency point through `C=16`,
 losing only `30 ms` on a cold 32K prefill.
 
+### Precision and hard-eval audit: `S3-TC` (W4A4) vs. `S3-A16` (W4A16) vs. `BF16-A16` (`RadixArk`)
+
+To measure the exact precision impact of Stage 3's routed-MoE decode activation
+quantization (`W4A16 -> W4A4` via `nvfp4_decode_tc`) and Stage 2's checkpoint
+switch (`RadixArk` BF16-dense -> `JMNI-Labs` Hybrid MXFP8-dense + calibrated FP8
+KV), all three configurations were evaluated on the same Stage 3 Docker image
+without executing model-generated code or tool calls
+([validation/2026-12-05/precision-audit/comparison_report.json](validation/2026-12-05/precision-audit/comparison_report.json)).
+
+Teacher-forced decode logprobs (`1,350` steps at `C=1`, `top_logprobs=20`;
+`~1,330` at `M <= 24` via 1-token prefix caching across 450 real code, 450
+disjoint MATH-500 L4–L5 solution, and 450 WikiText-2 test tokens):
+
+| Comparison (`cand` vs. `ref`) | Mean KL (med) | JSD | Top-1 Match | Top-5 Overlap | PPL Δ (`M <= 24` shared / bounded) | Code / Math / Prose PPL Δ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `S3-TC` (W4A4) vs. `S3-A16` (W4A16) | `0.0681` (`0.0098`) | `0.0137` | `91.64%` (`94.2%` code) | `84.28%` | `+1.08%` / `+1.04%` | `+1.16%` / `+2.26%` / `+0.68%` |
+| `S3-A16` (Hybrid) vs. `BF16-A16` (`RadixArk`) | `0.0681` (`0.0094`) | `0.0152` | `91.89%` (`95.8%` code) | `84.56%` | `-0.87%` / `-0.91%` | `-1.76%` / `-2.91%` / `+2.33%` |
+| `S3-TC` (default) vs. `BF16-A16` (`RadixArk`) | `0.0683` (`0.0091`) | `0.0143` | `91.19%` (`94.9%` code) | `84.08%` | `+0.38%` / `+0.19%` | `-0.27%` / `-0.72%` / `+3.25%` |
+
+Free-running greedy decoding (`T=0`, `C=1`, live DFlash2 `M <= 8`, 28 prompts)
+diverged at a median of token `14` (non-thinking) / `30` (thinking) across all
+three pairs, with pre-divergence DFlash2 KL `0.025–0.031` mean (`0.00004–0.00010`
+median).
+
+Downstream hard benchmarks (`260` tasks, `T=0`, thinking enabled, canonical
+SymPy / `ast.literal_eval` grading with every failure verified by hand):
+
+| Benchmark | `S3-TC` (W4A4 default) | `S3-A16` (W4A16 control) | `BF16-A16` (`RadixArk`) | Notes |
+| --- | ---: | ---: | ---: | --- |
+| Multi-turn BFCL tools & strict schema (`30`) | `30/30` (`12.2 s`) | `30/30` (`10.4 s`) | `30/30` (`12.0 s`) | 100% across single, parallel, 3-turn chains, error recovery, abstention, strict JSON |
+| CRUXEval-O Python tracing (`100`, `2K` cap) | `91/100` (`16.3 s`) | `92/100` (`17.5 s`) | `89/100` (`24.3 s`) | Paired TC vs. A16: `89` both, `3` A16-only, `2` TC-only |
+| MATH-500 hard: 50 L4 + 50 L5 (`100`, `8K` cap) | `99/100` (`54.0 s`) | `98/100` (`56.6 s`) | `98/100` (`83.7 s`) | `0` wrong answers on any model; all misses hit `8,192`-tok cap (`1 / 2 / 2`) |
+| AIME 2024 Olympiad (`30`, `16K` cap) | `23/30` (`91.6 s`) | `25/30` (`116.0 s`) | `24/30` (`137.8 s`) | Finished accuracy: TC `23/23` (`7` cap), A16 `25/25` (`5` cap), BF16 `24/26` (`2` wrong, `4` cap) |
+| **Total (`260` tasks)** | **`243/260 (93.5%)`** | **`245/260 (94.2%)`** | **`241/260 (92.7%)`** | Pairwise deltas within ±1–2 tasks; `S3-TC` ran `17.4%` faster than `S3-A16` on the 230-task batch |
+
+Moving routed-MoE decode activations from `W4A16` to `W4A4` adds a small
+`+1.08%` decode perplexity delta (`0.068` nats KL) over `S3-A16`, which is
+largely offset by `JMNI-Labs`'s calibrated FP8 KV scales (`-0.87%` vs.
+`RadixArk`). Shipped `S3-TC` stays ahead of `RadixArk` BF16-dense on code and
+math perplexity and across the 260-task hard suite. All three models share NVFP4
+routed-expert weights; this audit does not compare against a full unquantized
+BF16 checkpoint (which does not fit in 32 GB VRAM).
+
 ## What did not work (pruned — do not re-test without a new kernel/engine change)
 
 ### Hyperflare / SM120 kernel and flag experiments (December 5)
