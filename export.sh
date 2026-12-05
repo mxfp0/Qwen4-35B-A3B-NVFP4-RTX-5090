@@ -4,9 +4,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/config.sh"
 
 GPU="${GPU_UUID:-${GPU:-0}}"
-MAX_CONCURRENCY="${MAX_CONCURRENCY:-8}"
+MAX_CONCURRENCY="${MAX_CONCURRENCY:-16}"
 PREFILL_CHUNK="${PREFILL_CHUNK:-4096}"
 AUTOTUNE_EFFORT="${AUTOTUNE_EFFORT:-default}"
+DRAFT_HEAD_QUANT="${DRAFT_HEAD_QUANT:-mxfp8}"
 SPEC="${SPEC:-dflash2}"
 DEFAULT_WORKERS="$(nproc 2>/dev/null || echo 8)"
 (( DEFAULT_WORKERS > 12 )) && DEFAULT_WORKERS=12
@@ -25,7 +26,7 @@ case "$SPEC" in
   dflash2)
     EXTRA_EXPORT_ARGS=(
       --speculative-method dflash2 --mtp-draft-tokens 7 --mtp-only
-      --force-moe-decode-a16 --online-mxfp8 --draft-head-quantization nvfp4
+      --force-moe-decode-a16 --online-mxfp8 --draft-head-quantization "$DRAFT_HEAD_QUANT"
     )
     ;;
   mtp)

@@ -20,7 +20,7 @@ docker image inspect "$IMAGE" >/dev/null 2>&1 || die "Image $IMAGE missing; run 
 
 CORE_REL="${CORE_PATH:-}"
 if [[ -z "$CORE_REL" ]]; then
-  CORE_HOST="$(find "$FLARE_CACHE_DIR/cache/flare/cores" -name model.safetensors -type f 2>/dev/null | head -n 1 || true)"
+  CORE_HOST="$(find "$FLARE_CACHE_DIR/cache/flare/cores" -name model.safetensors -type f 2>/dev/null | sort | tail -n 1 || true)"
   [[ -n "$CORE_HOST" ]] || die "No exported core found under $FLARE_CACHE_DIR/cache/flare/cores; run $SCRIPT_DIR/export.sh first"
   CORE_REL="/root/.cache/${CORE_HOST#"$FLARE_CACHE_DIR/cache/"}"
 fi

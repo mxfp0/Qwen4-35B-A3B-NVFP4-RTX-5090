@@ -18,7 +18,7 @@ fetch "$DRAFT_REPO" "$DRAFT_REVISION" "$DRAFT_DIR"
 fetch "$MODEL_REPO" "$MODEL_REVISION" "$MODEL_DIR"
 
 if [[ "${SKIP_EXPORT:-0}" != 1 ]]; then
-  EXISTING_CORE="$(find "$FLARE_CACHE_DIR/cache/flare/cores" -name model.safetensors -type f 2>/dev/null | head -n 1 || true)"
+  EXISTING_CORE="$(find "$FLARE_CACHE_DIR/cache/flare/cores" -name model.safetensors -type f 2>/dev/null | sort | tail -n 1 || true)"
   if [[ -z "$EXISTING_CORE" || "${FORCE_EXPORT:-0}" == 1 ]]; then
     "$SCRIPT_DIR/export.sh"
   else
