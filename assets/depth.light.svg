@@ -23,23 +23,15 @@
 <circle cx="752.2" cy="158.9" r="6" fill="#ffffff"/><circle cx="752.2" cy="158.9" r="4" fill="#257de0"/>
 <circle cx="840.0" cy="179.4" r="6" fill="#ffffff"/><circle cx="840.0" cy="179.4" r="4" fill="#257de0"/>
 <text x="840.0" y="167.4" font-size="12" fill="#1f2328" text-anchor="end" font-weight="600">220</text>
-<polyline points="80.0,158.9 365.7,167.9 558.6,159.4 752.2,175.1 840.0,184.9" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="80.0" cy="158.9" r="6" fill="#ffffff"/><circle cx="80.0" cy="158.9" r="4" fill="#f47230"/>
-<circle cx="365.7" cy="167.9" r="6" fill="#ffffff"/><circle cx="365.7" cy="167.9" r="4" fill="#f47230"/>
-<circle cx="558.6" cy="159.4" r="6" fill="#ffffff"/><circle cx="558.6" cy="159.4" r="4" fill="#f47230"/>
-<circle cx="752.2" cy="175.1" r="6" fill="#ffffff"/><circle cx="752.2" cy="175.1" r="4" fill="#f47230"/>
-<circle cx="840.0" cy="184.9" r="6" fill="#ffffff"/><circle cx="840.0" cy="184.9" r="4" fill="#f47230"/>
-<polyline points="80.0,171.5 365.7,171.9 558.6,172.4 752.2,182.6 840.0,179.3" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="80.0" cy="171.5" r="6" fill="#ffffff"/><circle cx="80.0" cy="171.5" r="4" fill="#00b894"/>
-<circle cx="365.7" cy="171.9" r="6" fill="#ffffff"/><circle cx="365.7" cy="171.9" r="4" fill="#00b894"/>
-<circle cx="558.6" cy="172.4" r="6" fill="#ffffff"/><circle cx="558.6" cy="172.4" r="4" fill="#00b894"/>
-<circle cx="752.2" cy="182.6" r="6" fill="#ffffff"/><circle cx="752.2" cy="182.6" r="4" fill="#00b894"/>
-<circle cx="840.0" cy="179.3" r="6" fill="#ffffff"/><circle cx="840.0" cy="179.3" r="4" fill="#00b894"/>
+<polyline points="80.0,171.5 365.7,171.9 558.6,172.4 752.2,182.6 840.0,179.3" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="80.0" cy="171.5" r="6" fill="#ffffff"/><circle cx="80.0" cy="171.5" r="4" fill="#f47230"/>
+<circle cx="365.7" cy="171.9" r="6" fill="#ffffff"/><circle cx="365.7" cy="171.9" r="4" fill="#f47230"/>
+<circle cx="558.6" cy="172.4" r="6" fill="#ffffff"/><circle cx="558.6" cy="172.4" r="4" fill="#f47230"/>
+<circle cx="752.2" cy="182.6" r="6" fill="#ffffff"/><circle cx="752.2" cy="182.6" r="4" fill="#f47230"/>
+<circle cx="840.0" cy="179.3" r="6" fill="#ffffff"/><circle cx="840.0" cy="179.3" r="4" fill="#f47230"/>
 <text x="840.0" y="197.3" font-size="12" fill="#1f2328" text-anchor="end" font-weight="600">220</text>
 <rect x="24.0" y="74.0" width="12.0" height="12.0" rx="3" fill="#257de0"/>
-<text x="42.0" y="84.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">Hyperflare v2 (default, vision, C=16)</text>
+<text x="42.0" y="84.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">Hyperflare (default, vision, C=16)</text>
 <rect x="424.0" y="74.0" width="12.0" height="12.0" rx="3" fill="#f47230"/>
-<text x="442.0" y="84.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">Hyperflare v1 (RadixArk, vision, C=8)</text>
-<rect x="24.0" y="94.0" width="12.0" height="12.0" rx="3" fill="#00b894"/>
-<text x="42.0" y="104.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">SGLang patched (text only, C=1)</text>
+<text x="442.0" y="84.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">SGLang patched (text only, C=1)</text>
 </svg>

@@ -113,7 +113,7 @@ def vram(theme):
     t = THEMES[theme]
     fills = {"weights": t["series"][0], "runtime": t["neutral"], "kv": t["series"][2], "free": t["free"]}
     svg = Svg(880, 214, theme, "VRAM budget of the Hyperflare default configuration")
-    svg.header("Where the 32 GB go", "Hyperflare v2 static allocation: Hybrid NVFP4/MXFP8 target, vision, DFlash2, 475,136 KV tokens, C=16")
+    svg.header("Where the 32 GB go", "Hyperflare static allocation: Hybrid NVFP4/MXFP8 target, vision, DFlash2, 475,136 KV tokens, C=16")
     total = sum(s["gib"] for s in data)
     x0, width, y = 24, 832, 84
     x = x0
@@ -132,7 +132,11 @@ def vram(theme):
 
 
 def context(theme):
-    configs = load("configs.json")["configs"]
+    configs = [c for c in load("configs.json")["configs"] if c["id"] != "hyperflare"]
+    labels = {
+        "hyperflare-v2": "Hyperflare: Hybrid, DFlash2, vision, 16 streams (default)",
+        "hyperflare-v2-c8": "Hyperflare: Hybrid, DFlash2, vision, 8 streams (opt-in)",
+    }
     t = THEMES[theme]
     svg = Svg(880, 96 + 44 * len(configs) + 40, theme, "KV cache capacity per configuration")
     svg.header("Context that fits in 32 GB", "KV tokens allocated at startup; dashed rule marks one full 262,144-token request")
@@ -144,7 +148,7 @@ def context(theme):
         y = top + index * 44
         is_def = config["id"] == DEFAULT
         fill = t["series"][0] if is_def else (t["series"][2] if config["id"] == "hyperflare-v2-c8" else t["neutral"])
-        svg.text(x0 - 14, y + 16, config["label"], 12, "text" if is_def else "muted",
+        svg.text(x0 - 14, y + 16, labels.get(config["id"], config["label"]), 12, "text" if is_def else "muted",
                  "end", 600 if is_def else 400)
         w = config["kv_tokens"] * scale
         svg.bar(x0, y + 2, w, 20, fill)
@@ -158,10 +162,10 @@ def context(theme):
 
 def decode(theme):
     series = [
-        ("hyperflare-v2", "Hyperflare v2 (default, vision, C=16)", BENCH_HF),
-        ("hyperflare", "Hyperflare v1 (RadixArk, vision, C=8)", BENCH_HF),
+        ("hyperflare-v2", "Hyperflare (default, vision, C=16)", BENCH_HF),
         ("dflash-patched", "SGLang patched (text only, C=1)", BENCH_SG),
         ("dflash-textonly", "SGLang stock (text only, C=1)", BENCH_SG),
+        ("nospec-vision", "SGLang no spec (vision, C=1)", BENCH_SG),
     ]
     kinds = ["prose", "code", "reasoning"]
     values = {sid: load(f"{sid}/decode.json", root)["median"] for sid, _, root in series}
@@ -195,15 +199,13 @@ def decode(theme):
 
 def concurrency(theme):
     hf_runs = load(f"{DEFAULT}/concurrency.json")["runs"]
-    hf1_runs = load("hyperflare/concurrency.json")["runs"]
     fp4_runs = load("nospec-fp4/concurrency.json", BENCH_SG)["runs"]
     t = THEMES[theme]
-    svg = Svg(880, 375, theme, "Multi-stream aggregate decode throughput")
+    svg = Svg(880, 355, theme, "Multi-stream aggregate decode throughput")
     svg.header("Concurrent decode throughput", "Simultaneous 1,024-token prose streams, thinking on, aggregate tok/s")
-    x0, y0, plot_w, plot_h = 70, 325, 780, 185
+    x0, y0, plot_w, plot_h = 70, 305, 780, 185
     streams_list = [1, 2, 4, 8, 12, 16]
     hf_map = {r["streams"]: r for r in hf_runs}
-    hf1_map = {r["streams"]: r for r in hf1_runs}
     fp4_map = {r["streams"]: r for r in fp4_runs}
     maximum = max(r["aggregate_tok_s"] for r in hf_runs)
     ticks = nice_ticks(maximum * 1.1)
@@ -216,12 +218,10 @@ def concurrency(theme):
     for gi, s in enumerate(streams_list):
         cx = x0 + group_w * (gi + 0.5)
         bars = [(hf_map[s]["aggregate_tok_s"], t["series"][0])]
-        if s in hf1_map:
-            bars.append((hf1_map[s]["aggregate_tok_s"], t["series"][2]))
         if s in fp4_map:
             bars.append((fp4_map[s]["aggregate_tok_s"], t["series"][1]))
-        bw = 26
-        gap = 4
+        bw = 32
+        gap = 6
         total_w = len(bars) * bw + (len(bars) - 1) * gap
         start_x = cx - total_w / 2
         for bi, (val, color) in enumerate(bars):
@@ -232,15 +232,13 @@ def concurrency(theme):
         svg.text(cx, y0 + 20, f"{s} stream{'s' if s > 1 else ''}", 13, anchor="middle")
         svg.text(cx, y0 + 36, f"({per:.0f} tok/s each)", 11, "muted", anchor="middle")
     legend = [
-        (t["series"][0], "Hyperflare v2: Hybrid, DFlash2, vision, 475K KV, C=16 (default)"),
-        (t["series"][2], "Hyperflare v1: RadixArk, DFlash2, vision, 450K KV (max 8)"),
+        (t["series"][0], "Hyperflare: DFlash2, vision, 475K KV, C=16 (default)"),
         (t["series"][1], "SGLang: no speculation, FP4 KV, vision (max 4)"),
     ]
     for si, (color, label) in enumerate(legend):
-        col, row = si % 2, si // 2
-        lx, ly = 24 + col * 430, 74 + row * 20
-        svg.rect(lx, ly, 12, 12, color, rx=3)
-        svg.text(lx + 18, ly + 10, label, 12, "muted")
+        lx = 24 + si * 420
+        svg.rect(lx, 76, 12, 12, color, rx=3)
+        svg.text(lx + 18, 86, label, 12, "muted")
     svg.save("concurrency", theme)
 
 
@@ -281,11 +279,8 @@ def line_chart(theme, name, title, subtitle, points_by_series, y_label_fmt, x_ti
 
 def prefill(theme):
     series = {
-        "Hyperflare v2: Hybrid, DFlash2, vision (default)": [
+        "Hyperflare: DFlash2, vision (default)": [
             (row["prompt_tokens"], row["prefill_tok_s"]) for row in load(f"{DEFAULT}/prefill.json")["median"]
-        ],
-        "Hyperflare v1: RadixArk, DFlash2, vision": [
-            (row["prompt_tokens"], row["prefill_tok_s"]) for row in load("hyperflare/prefill.json")["median"]
         ],
         "SGLang patched: DFlash2, text only": [
             (row["prompt_tokens"], row["prefill_tok_s"]) for row in load("dflash-patched/prefill.json", BENCH_SG)["median"]
@@ -299,13 +294,9 @@ def prefill(theme):
 
 def depth(theme):
     series = {
-        "Hyperflare v2 (default, vision, C=16)": [
+        "Hyperflare (default, vision, C=16)": [
             (row["prompt_tokens"], row["decode_tok_s"])
             for row in load(f"{DEFAULT}/depth-decode-short.json")["runs"] + load(f"{DEFAULT}/depth-decode.json")["runs"]
-        ],
-        "Hyperflare v1 (RadixArk, vision, C=8)": [
-            (row["prompt_tokens"], row["decode_tok_s"])
-            for row in load("hyperflare/depth-decode-short.json")["runs"] + load("hyperflare/depth-decode.json")["runs"]
         ],
         "SGLang patched (text only, C=1)": [
             (row["prompt_tokens"], row["decode_tok_s"])

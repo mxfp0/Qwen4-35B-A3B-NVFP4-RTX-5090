@@ -2,7 +2,7 @@
 <title>VRAM budget of the Hyperflare default configuration</title>
 <rect width="880" height="214" rx="12" fill="#0d1117"/>
 <text x="24.0" y="36.0" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="600">Where the 32 GB go</text>
-<text x="24.0" y="58.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">Hyperflare v2 static allocation: Hybrid NVFP4/MXFP8 target, vision, DFlash2, 475,136 KV tokens, C=16</text>
+<text x="24.0" y="58.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">Hyperflare static allocation: Hybrid NVFP4/MXFP8 target, vision, DFlash2, 475,136 KV tokens, C=16</text>
 <rect x="24.0" y="84.0" width="601.6" height="30.0" rx="4" fill="#338ced"/>
 <rect x="627.6" y="84.0" width="54.7" height="30.0" rx="4" fill="#656c76"/>
 <rect x="684.3" y="84.0" width="154.0" height="30.0" rx="4" fill="#00a888"/>
