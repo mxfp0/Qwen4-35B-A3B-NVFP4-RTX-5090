@@ -1,11 +1,11 @@
 diff --git a/helios/src/server/runtime/phase_tests.rs b/helios/src/server/runtime/phase_tests.rs
-index d4e11bdb..0675fd85 100644
+index d4e11bdb..578cd64c 100644
 --- a/helios/src/server/runtime/phase_tests.rs
 +++ b/helios/src/server/runtime/phase_tests.rs
-@@ -12440,4 +12440,152 @@ fn fresh_and_deferred_collision_with_progress_processes_once_and_credits_retry_s
-         fixture.metrics.host_retry_success.load(Ordering::Relaxed),
+@@ -12441,3 +12441,152 @@ fn fresh_and_deferred_collision_with_progress_processes_once_and_credits_retry_s
          1
      );
+ }
 +
 +#[test]
 +fn admit_with_host_store_zeros_reclaimed_snapshot_pages_before_fetch() {
@@ -114,7 +114,7 @@ index d4e11bdb..0675fd85 100644
 +            },
 +            &mut store,
 +            HostAdmissionProbe {
-+                spec: incoming.spec(),
++                spec: incoming.spec(false),
 +                prefill_spans: &incoming.prompt.data.spans,
 +                conditioned_images: &incoming.prompt.conditioned_inputs,
 +                core_parameters: &incoming.prompt.core_parameters,
@@ -154,4 +154,4 @@ index d4e11bdb..0675fd85 100644
 +            );
 +        }
 +    }
- }
++}

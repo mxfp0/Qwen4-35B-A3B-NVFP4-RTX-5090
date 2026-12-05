@@ -9,21 +9,22 @@ MODEL_DIR="${MODEL_DIR:-$MODEL_ROOT/JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid}"
 DRAFT_DIR="${DRAFT_DIR:-$MODEL_ROOT/RadixArk/Qwen4-35B-A3B-Dflash2}"
 
 # Pinned Hyperflare stack (inspected 2026-12-05):
-# - NVIDIA/hyperflare-inference v0.6.1 + PRs #732 (FP8 PLE), #736 (VMM snapshot zeroing), #734 (parallel startup)
-# - local-inference-lab/hyperflare-recipes PRs #167 (Qwen4-35B), #160 (SM120 fused prefill), #166 (6-way DFlash2 fusion)
-# - local-inference-lab/flashinfer 3c5c7b1488 (Qwen4-35B SM120 kernels)
+# - NVIDIA/hyperflare-inference main (v0.6.2 + PRs #732 FP8 PLE, #734 parallel startup, #742, #746, #749 SM120 H2D fix)
+#   + PR #736 (VMM snapshot zeroing)
+# - local-inference-lab/hyperflare-recipes PRs #167 (Qwen4-35B), #160 (SM120 fused prefill),
+#   #166 (6-way DFlash2 fusion + multimodal M-RoPE), #170 (SM120 PDL decode HC + parallel GDN verify)
+# - local-inference-lab/flashinfer fe69d2ee71 (SM120 nvfp4_decode_tc MoE, parallel PDL GDN verify, 4-warp FP8 QSA QK^T)
 HYPERFLARE_REPO="https://github.com/NVIDIA/hyperflare-inference.git"
-HYPERFLARE_REV="f46a99220a4895f1089731ef18807e69d5f4ede2"
-HYPERFLARE_PR732_REV="02ba76299910cca20265e4d78562879f877ab239"
-HYPERFLARE_PR736_REV="500b7746f7f514adce221d32bf9995a658632973"
-HYPERFLARE_PR734_REV="b7bd3fa9032f4ee306f0995495ed6dd463818ada"
+HYPERFLARE_REV="7e8da3b6503e103d7f388d4e15e7f0bd6e1fb91d"
+HYPERFLARE_PR736_REV="644d34ddf79097401855fbecdf89aaefb94ae4ef"
 
 RECIPES_REPO="https://github.com/local-inference-lab/hyperflare-recipes.git"
 RECIPES_PR167_REV="3b19a3e0f1e3eeaca9f09891a90a267f3245867b"
 RECIPES_PR160_REV="08435fcecad3e8ca3d0da571feed043bdf224538"
-RECIPES_PR166_REV="aa5e809bad1b9d24e1446a62f04be111e5b74ca2"
+RECIPES_PR166_REV="1ded66db0beb852855ef7ffde49e85be0892e42c"
+RECIPES_PR170_REV="a81105a508abf1e14c3bd4227db6e14bc46f0308"
 
-FLASHINFER_REV="3c5c7b1488"
+FLASHINFER_REV="fe69d2ee71ad54f5e49baf80dc58481642381a71"
 
-IMAGE="${IMAGE:-qwen4-hyperflare-rtx5090:v0.6.1-pr732-pr160-pr166}"
+IMAGE="${IMAGE:-qwen4-hyperflare-rtx5090:v0.6.2-pr736-pr160-pr166-pr170}"
 FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-qwen4}"

@@ -8,6 +8,7 @@ MAX_CONCURRENCY="${MAX_CONCURRENCY:-16}"
 PREFILL_CHUNK="${PREFILL_CHUNK:-4096}"
 AUTOTUNE_EFFORT="${AUTOTUNE_EFFORT:-default}"
 DRAFT_HEAD_QUANT="${DRAFT_HEAD_QUANT:-mxfp8}"
+FORCE_MOE_A16="${FORCE_MOE_A16:-0}"
 SPEC="${SPEC:-dflash2}"
 DEFAULT_WORKERS="$(nproc 2>/dev/null || echo 8)"
 (( DEFAULT_WORKERS > 12 )) && DEFAULT_WORKERS=12
@@ -26,8 +27,9 @@ case "$SPEC" in
   dflash2)
     EXTRA_EXPORT_ARGS=(
       --speculative-method dflash2 --mtp-draft-tokens 7 --mtp-only
-      --force-moe-decode-a16 --online-mxfp8 --draft-head-quantization "$DRAFT_HEAD_QUANT"
+      --online-mxfp8 --draft-head-quantization "$DRAFT_HEAD_QUANT"
     )
+    [[ "$FORCE_MOE_A16" == 1 ]] && EXTRA_EXPORT_ARGS+=(--force-moe-decode-a16)
     ;;
   mtp)
     EXTRA_EXPORT_ARGS=(
