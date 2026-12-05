@@ -22,8 +22,9 @@ Hyperflare `v0.6.2+` (FP8 PLE, parallel startup, SM120 H2D deadlock fix, VMM
 snapshot zeroing), SM120 `nvfp4_decode_tc` Tensor-Core MoE, 3-kernel PDL decode
 hyperconnections, parallel PDL scalar-GDN verify, 4-warp FP8 QSA `QK^T`, fused
 DFlash2 with multimodal M-RoPE alignment, and an `mxfp8` draft head. See
-[CHANGELOG.md](CHANGELOG.md) for earlier builds and [EXPERIMENTS.md](EXPERIMENTS.md)
-for profiling and A/B history.
+[CHANGELOG.md](CHANGELOG.md) for earlier builds, [EXPERIMENTS.md](EXPERIMENTS.md)
+for profiling and A/B history, and [WATCHLIST.md](WATCHLIST.md) for tracked
+upstream PRs.
 
 | | Default configuration |
 | --- | --- |
