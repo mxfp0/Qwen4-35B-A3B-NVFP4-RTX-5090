@@ -1,0 +1,97 @@
+{
+ "reasoning_effort": {
+  "off": {
+   "content": "**9 sheep.**\n\n\"All but 9 run away\" means that 9 sheep did **not** run away. So 9 sheep are left.",
+   "reasoning_chars": 0,
+   "reasoning_tokens": 0,
+   "seconds": 0.092,
+   "pass": true
+  },
+  "low": {
+   "content": "**9 sheep.**\n\n\"All but 9 run away\" means that every sheep left the barn *except* 9 of them \u2014 so 9 remain.",
+   "reasoning_chars": 43,
+   "reasoning_tokens": 15,
+   "seconds": 0.13,
+   "pass": true
+  },
+  "high": {
+   "content": "**9 sheep.**\n\nThe trick is in the phrasing. \"All but 9 run away\" means that *everyone except 9* of them fled \u2014 so 9 sheep stayed behind.\n\nIt's tempting to do 17 \u2212 9 = 8, but that treats the \"9\" as the number that ran away, which is the opposite of what the sentence says.",
+   "reasoning_chars": 183,
+   "reasoning_tokens": 60,
+   "seconds": 0.282,
+   "pass": true
+  },
+  "xhigh": {
+   "content": "**9 sheep.**\n\nThe phrase \"all but 9 run away\" means *everyone except 9* ran away. So 8 sheep left, and 9 stayed behind.\n\nThe trick is that it's tempting to do the math (17 \u2212 9 = 8), but the sentence isn't saying \"9 ran away\" \u2014 it's saying the 9 are the exception to the running away.",
+   "reasoning_chars": 305,
+   "reasoning_tokens": 89,
+   "seconds": 0.334,
+   "pass": true
+  }
+ },
+ "multi_image": {
+  "content": "Image 1: Red circle.\nImage 2: Blue square.",
+  "usage": {
+   "prompt_tokens": 169,
+   "completion_tokens": 89,
+   "total_tokens": 258,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "multimodal_tokens": {
+     "image": 128
+    }
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 72
+   }
+  },
+  "seconds": 0.231,
+  "pass": true,
+  "repeat_cached_tokens": 169,
+  "repeat_seconds": 0.22
+ },
+ "six_turn_60k": [
+  {
+   "turn": 0,
+   "prompt_tokens": 60019,
+   "cached_tokens": 0,
+   "seconds": 2.04,
+   "content": "OK"
+  },
+  {
+   "turn": 1,
+   "prompt_tokens": 60040,
+   "cached_tokens": 60020,
+   "seconds": 0.046,
+   "content": "1"
+  },
+  {
+   "turn": 2,
+   "prompt_tokens": 60061,
+   "cached_tokens": 60041,
+   "seconds": 0.055,
+   "content": "2"
+  },
+  {
+   "turn": 3,
+   "prompt_tokens": 60082,
+   "cached_tokens": 60062,
+   "seconds": 0.047,
+   "content": "3"
+  },
+  {
+   "turn": 4,
+   "prompt_tokens": 60103,
+   "cached_tokens": 60083,
+   "seconds": 0.048,
+   "content": "4"
+  },
+  {
+   "turn": 5,
+   "prompt_tokens": 60124,
+   "cached_tokens": 60104,
+   "seconds": 0.048,
+   "content": "5"
+  }
+ ]
+}

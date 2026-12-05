@@ -5,31 +5,33 @@
 <text x="24.0" y="58.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">Thinking off, 1,024-token story after a filler prompt, tok/s</text>
 <line x1="80.0" y1="315.0" x2="840.0" y2="315.0" stroke="#d1d9e0" stroke-width="1"/>
 <text x="70.0" y="319.0" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">0</text>
-<line x1="80.0" y1="253.3" x2="840.0" y2="253.3" stroke="#d1d9e0" stroke-width="1"/>
-<text x="70.0" y="257.3" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">100</text>
-<line x1="80.0" y1="191.7" x2="840.0" y2="191.7" stroke="#d1d9e0" stroke-width="1"/>
-<text x="70.0" y="195.7" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">200</text>
+<line x1="80.0" y1="268.8" x2="840.0" y2="268.8" stroke="#d1d9e0" stroke-width="1"/>
+<text x="70.0" y="272.8" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">100</text>
+<line x1="80.0" y1="222.5" x2="840.0" y2="222.5" stroke="#d1d9e0" stroke-width="1"/>
+<text x="70.0" y="226.5" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">200</text>
+<line x1="80.0" y1="176.2" x2="840.0" y2="176.2" stroke="#d1d9e0" stroke-width="1"/>
+<text x="70.0" y="180.2" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">300</text>
 <line x1="80.0" y1="130.0" x2="840.0" y2="130.0" stroke="#d1d9e0" stroke-width="1"/>
-<text x="70.0" y="134.0" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">300</text>
+<text x="70.0" y="134.0" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">400</text>
 <text x="74.3" y="337.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">1K</text>
 <text x="364.8" y="337.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">8K</text>
 <text x="558.4" y="337.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">32K</text>
 <text x="752.1" y="337.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">128K</text>
 <text x="849.0" y="337.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">256K</text>
-<polyline points="80.0,149.9 365.7,157.5 558.6,160.8 752.2,158.9 840.0,179.4" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="80.0" cy="149.9" r="6" fill="#ffffff"/><circle cx="80.0" cy="149.9" r="4" fill="#257de0"/>
-<circle cx="365.7" cy="157.5" r="6" fill="#ffffff"/><circle cx="365.7" cy="157.5" r="4" fill="#257de0"/>
-<circle cx="558.6" cy="160.8" r="6" fill="#ffffff"/><circle cx="558.6" cy="160.8" r="4" fill="#257de0"/>
-<circle cx="752.2" cy="158.9" r="6" fill="#ffffff"/><circle cx="752.2" cy="158.9" r="4" fill="#257de0"/>
-<circle cx="840.0" cy="179.4" r="6" fill="#ffffff"/><circle cx="840.0" cy="179.4" r="4" fill="#257de0"/>
-<text x="840.0" y="167.4" font-size="12" fill="#1f2328" text-anchor="end" font-weight="600">220</text>
-<polyline points="80.0,171.5 365.7,171.9 558.6,172.4 752.2,182.6 840.0,179.3" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="80.0" cy="171.5" r="6" fill="#ffffff"/><circle cx="80.0" cy="171.5" r="4" fill="#f47230"/>
-<circle cx="365.7" cy="171.9" r="6" fill="#ffffff"/><circle cx="365.7" cy="171.9" r="4" fill="#f47230"/>
-<circle cx="558.6" cy="172.4" r="6" fill="#ffffff"/><circle cx="558.6" cy="172.4" r="4" fill="#f47230"/>
-<circle cx="752.2" cy="182.6" r="6" fill="#ffffff"/><circle cx="752.2" cy="182.6" r="4" fill="#f47230"/>
-<circle cx="840.0" cy="179.3" r="6" fill="#ffffff"/><circle cx="840.0" cy="179.3" r="4" fill="#f47230"/>
-<text x="840.0" y="197.3" font-size="12" fill="#1f2328" text-anchor="end" font-weight="600">220</text>
+<polyline points="80.0,172.1 365.7,174.0 558.6,182.0 752.2,186.7 840.0,196.3" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="80.0" cy="172.1" r="6" fill="#ffffff"/><circle cx="80.0" cy="172.1" r="4" fill="#257de0"/>
+<circle cx="365.7" cy="174.0" r="6" fill="#ffffff"/><circle cx="365.7" cy="174.0" r="4" fill="#257de0"/>
+<circle cx="558.6" cy="182.0" r="6" fill="#ffffff"/><circle cx="558.6" cy="182.0" r="4" fill="#257de0"/>
+<circle cx="752.2" cy="186.7" r="6" fill="#ffffff"/><circle cx="752.2" cy="186.7" r="4" fill="#257de0"/>
+<circle cx="840.0" cy="196.3" r="6" fill="#ffffff"/><circle cx="840.0" cy="196.3" r="4" fill="#257de0"/>
+<text x="840.0" y="184.3" font-size="12" fill="#1f2328" text-anchor="end" font-weight="600">257</text>
+<polyline points="80.0,207.4 365.7,207.7 558.6,208.1 752.2,215.7 840.0,213.2" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="80.0" cy="207.4" r="6" fill="#ffffff"/><circle cx="80.0" cy="207.4" r="4" fill="#f47230"/>
+<circle cx="365.7" cy="207.7" r="6" fill="#ffffff"/><circle cx="365.7" cy="207.7" r="4" fill="#f47230"/>
+<circle cx="558.6" cy="208.1" r="6" fill="#ffffff"/><circle cx="558.6" cy="208.1" r="4" fill="#f47230"/>
+<circle cx="752.2" cy="215.7" r="6" fill="#ffffff"/><circle cx="752.2" cy="215.7" r="4" fill="#f47230"/>
+<circle cx="840.0" cy="213.2" r="6" fill="#ffffff"/><circle cx="840.0" cy="213.2" r="4" fill="#f47230"/>
+<text x="840.0" y="231.2" font-size="12" fill="#1f2328" text-anchor="end" font-weight="600">220</text>
 <rect x="24.0" y="74.0" width="12.0" height="12.0" rx="3" fill="#257de0"/>
 <text x="42.0" y="84.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">Hyperflare (default, vision, C=16)</text>
 <rect x="424.0" y="74.0" width="12.0" height="12.0" rx="3" fill="#f47230"/>

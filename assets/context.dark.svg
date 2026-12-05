@@ -13,8 +13,8 @@
 <path d="M405.0,182.0 h160.3 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-160.3 z" fill="#656c76"/>
 <text x="577.3" y="197.0" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="600">262,144</text>
 <text x="391.0" y="240.0" font-size="12" fill="#e6edf3" text-anchor="end" font-weight="600">Hyperflare: Hybrid, DFlash2, vision, 16 streams (default)</text>
-<path d="M405.0,226.0 h293.8 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-293.8 z" fill="#338ced"/>
-<text x="710.8" y="241.0" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="600">475,136</text>
+<path d="M405.0,226.0 h296.4 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-296.4 z" fill="#338ced"/>
+<text x="713.4" y="241.0" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="600">479,232</text>
 <text x="391.0" y="284.0" font-size="12" fill="#9198a1" text-anchor="end" font-weight="400">Hyperflare: Hybrid, DFlash2, vision, 8 streams (opt-in)</text>
 <path d="M405.0,270.0 h337.4 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-337.4 z" fill="#00a888"/>
 <text x="754.4" y="285.0" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="600">544,768</text>

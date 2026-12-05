@@ -2,22 +2,22 @@
 <title>VRAM budget of the Hyperflare default configuration</title>
 <rect width="880" height="214" rx="12" fill="#ffffff"/>
 <text x="24.0" y="36.0" font-size="17" fill="#1f2328" text-anchor="start" font-weight="600">Where the 32 GB go</text>
-<text x="24.0" y="58.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">Hyperflare static allocation: Hybrid NVFP4/MXFP8 target, vision, DFlash2, 475,136 KV tokens, C=16</text>
+<text x="24.0" y="58.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">Hyperflare static allocation: Hybrid NVFP4/MXFP8 target, vision, DFlash2, 479,232 KV tokens, C=16</text>
 <rect x="24.0" y="84.0" width="601.6" height="30.0" rx="4" fill="#257de0"/>
-<rect x="627.6" y="84.0" width="54.7" height="30.0" rx="4" fill="#afb8c1"/>
-<rect x="684.3" y="84.0" width="154.0" height="30.0" rx="4" fill="#00b894"/>
-<rect x="840.3" y="84.0" width="13.7" height="30.0" rx="4" fill="#eaeef2"/>
-<text x="856.0" y="134.0" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">31.84 GiB total (flat at 31.24 GiB across 254K stress)</text>
+<rect x="627.6" y="84.0" width="55.7" height="30.0" rx="4" fill="#afb8c1"/>
+<rect x="685.4" y="84.0" width="154.0" height="30.0" rx="4" fill="#00b894"/>
+<rect x="841.4" y="84.0" width="12.6" height="30.0" rx="4" fill="#eaeef2"/>
+<text x="856.0" y="134.0" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">31.84 GiB total (flat at 31.28 GiB across 254K stress)</text>
 <rect x="24.0" y="152.0" width="12.0" height="12.0" rx="3" fill="#257de0"/>
 <text x="44.0" y="162.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="600">23.10 GiB</text>
 <text x="112.0" y="162.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">Weights: NVFP4 MoE, MXFP8 dense, vision &amp; DFlash2</text>
 <rect x="460.0" y="152.0" width="12.0" height="12.0" rx="3" fill="#afb8c1"/>
-<text x="480.0" y="162.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="600">2.17 GiB</text>
+<text x="480.0" y="162.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="600">2.21 GiB</text>
 <text x="548.0" y="162.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">Kernels, 107 CUDA graphs, scratch &amp; context</text>
 <rect x="24.0" y="180.0" width="12.0" height="12.0" rx="3" fill="#00b894"/>
 <text x="44.0" y="190.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="600">5.97 GiB</text>
-<text x="112.0" y="190.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">KV cache &amp; 65 snapshot slots (475,136 tokens, C=16)</text>
+<text x="112.0" y="190.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">KV cache &amp; 66 snapshot slots (479,232 tokens, C=16)</text>
 <rect x="460.0" y="180.0" width="12.0" height="12.0" rx="3" fill="#eaeef2"/>
-<text x="480.0" y="190.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="600">0.60 GiB</text>
+<text x="480.0" y="190.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="600">0.56 GiB</text>
 <text x="548.0" y="190.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">Unallocated device headroom</text>
 </svg>

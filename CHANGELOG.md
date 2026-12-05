@@ -5,6 +5,69 @@ Raw benchmark JSONs and logs live under [validation/](validation); profiling
 breakdowns and rejected experiments are documented in
 [EXPERIMENTS.md](EXPERIMENTS.md).
 
+## 2026-12-05 — Hyperflare v0.6.2+, SM120 `nvfp4_decode_tc` MoE, PDL hyperconnections & parallel GDN verify
+
+Upgraded the entire Hyperflare/Recipes/FlashInfer stack to the latest SM120
+Blackwell decode and prefill kernels, switched default MoE decode to the new
+4-kernel PDL Tensor-Core path (`nvfp4_decode_tc`), and added multimodal M-RoPE
+alignment in DFlash2 plus SM120 engine deadlock fixes
+([validation/2026-12-05/bench/hyperflare-v3](validation/2026-12-05/bench/hyperflare-v3)).
+
+### Changed
+
+- **Engine (`NVIDIA/hyperflare-inference`):** Upgraded to `7e8da3b6` (`v0.6.2`
+  + merged PRs `#732` single-plane FP8 PLE, `#734` parallel startup disk scan,
+  `#742` capture buffer bound, `#746` `b12x` indexer cache seeding, and `#749`
+  SM120 `async_transfer` H2D deadlock fix) plus pinned PR `#736` (`644d34dd`,
+  VMM snapshot page zeroing). Dropped manual `#732`/`#734` merges from
+  `Dockerfile`.
+- **Recipes & FlashInfer (`local-inference-lab/hyperflare-recipes` & `flashinfer`):**
+  Bumped FlashInfer to `fe69d2ee71` (PRs `#230`, `#218`, `#214`), updated
+  recipes PR `#166` to `1ded66db` (bringing commit `40765483` multimodal M-RoPE
+  alignment and dynamic `STATE_ROWS` `rope_delta` fixes), and merged recipes PR
+  `#170` (`a81105a5`):
+  - **SM120 `nvfp4_decode_tc` MoE (`#230`):** 4-kernel PDL Tensor-Core direct
+    decode MoE for `M <= 24`, cutting Layer 0 MoE latency by `1.64x–2.00x`
+    (`365.6 -> 200.7 us` at `M=8`) and total `B=1` MoE step time by `-37%` in
+    `nsys`. Removed `--force-moe-decode-a16` from the default `export.sh` args
+    (retained as opt-in `FORCE_MOE_A16=1`).
+  - **SM120 3-kernel PDL decode hyperconnections (`#170`):** Fuses
+    `combine_norm`, MoE `routed + shared` add, `down` GEMV, and `gate` with PDL
+    overlap for Qwen4 (`H=2048, R=256`).
+  - **Parallel PDL scalar-GDN fused verify (`#230` + `#170`):** Parallelizes
+    scalar-GDN verify across value heads with 128-bit coalesced state loads
+    (`0` ULP bit-exact), cutting GDN verify in `nsys` from `440 -> 342 us/step`
+    (`-22%`).
+  - **4-warp FP8 QSA `QK^T` (`#218`):** Speeds up cold long-context prefill.
+- **Validation:** Added [scripts/tool_code_eval.py](scripts/tool_code_eval.py)
+  (10 deterministic `T=0` tool-calling, multi-turn roundtrip, strict JSON
+  schema, and static C++/Python/Rust/VRAM checks; zero model code executed).
+
+### Measured gains (vs. previous Hyperflare v2 default)
+
+| Metric | Previous (v2, `W4A16`) | Current (v3, `nvfp4_decode_tc`) |
+| --- | ---: | ---: |
+| GPU KV pool (+ 28 GiB host cache) | 475,136 (`65` snaps) | **479,232 (`66` snaps)** |
+| Coding-agent decode (`8K / 32K / 100K`, pooled) | 408 / 404 / 422 (`411`, `7.12 ms/step`) | **426 / 400 / 562 (`491`, `6.53 ms/step`)** |
+| Single-stream decode (prose / code / math) | 285 / 398 / 670 tok/s | **320 / 417 / 737 tok/s** |
+| Depth decode (`1K / 8K / 32K / 131K / 246K`) | 268 / 255 / 250 / 253 / 220 tok/s | **309 / 305 / 288 / 277 / 257 tok/s** |
+| Concurrent decode (`C=1 / 2 / 4 / 8 / 12 / 16`) | 270 / 487 / 757 / 1,251 / 1,579 / 2,143 | **310 / 551 / 859 / 1,366 / 1,769 / 2,173** (`2,288` on screen) |
+| Prefill (`32K` / `254K`) | 29,222 / 24,704 tok/s (`10.29 s`) | **29,867 / 25,198 tok/s (`10.09 s`)** |
+| Needle retrieval (`32K–254K`) | 9/9 (`1.2 / 4.8 / 10.2 s`) | **9/9 (`1.2 / 4.7 / 10.1 s`)** |
+| GSM8K-200 (`T=0`) / Holdout (20) / Tool+Code (10) | 195/200 (`24.0 s`) / 20/20 / — | **197/200 (`19.5 s`) / 20/20 / 10/10** |
+| Stress peak VRAM / retries | 31,994 MiB / 0 | **32,032 MiB / 0** |
+
+### Tested and rejected on SM120
+
+- **Online CSF expert scale compression (`#214` + `#218`):** Saved `682 MiB`
+  VRAM bitwise-exact (`max_abs=0.0, cos=1.0`), but slowed W4A16 decode by
+  `+130` to `+227 us/layer` (`+5–9 ms/step` across 40 layers).
+- **Keeping `--force-moe-decode-a16` (`S3-A16`) as default:** Scored `+2.8%`
+  higher 32K prefill (`30.58K` vs `29.76K`, `30 ms` difference), but lost to
+  `nvfp4_decode_tc` (`S3-TC`) across every decode and concurrency point
+  (`C=1..16` and coding agent `432` vs `457` tok/s pooled on soaked screens).
+  Retained as opt-in `FORCE_MOE_A16=1`.
+
 ## 2026-12-05 — Hybrid checkpoint, Hyperflare v0.6.1, MXFP8 draft head, and 16 streams
 
 Replaced the `RadixArk` checkpoint and initial Hyperflare build with the
