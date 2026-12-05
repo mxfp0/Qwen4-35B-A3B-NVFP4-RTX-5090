@@ -5,9 +5,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BENCH = ROOT / "validation/2026-12-04/bench"
+BENCH_HF = ROOT / "validation/2026-12-05/bench"
+BENCH_SG = ROOT / "validation/2026-12-04/bench"
 OUT = ROOT / "assets"
-DEFAULT = "dflash-patched"
+DEFAULT = "hyperflare"
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
 THEMES = {
     "light": {"surface": "#ffffff", "text": "#1f2328", "muted": "#59636e", "grid": "#d1d9e0",
@@ -19,8 +20,8 @@ THEMES = {
 }
 
 
-def load(path):
-    return json.loads((BENCH / path).read_text())
+def load(path, root=BENCH_HF):
+    return json.loads((root / path).read_text())
 
 
 def esc(text):
@@ -82,17 +83,20 @@ def nice_ticks(maximum, count=5):
 
 
 def hero(theme):
-    decode_med = load(f"{DEFAULT}/decode.json")["median"]
     prefill_rows = load(f"{DEFAULT}/prefill.json")["median"]
+    conc = load(f"{DEFAULT}/concurrency.json")["runs"]
     gsm = load(f"{DEFAULT}/gsm8k.json")
     t = THEMES[theme]
     tiles = [
-        ("Context, one request", "262,144", "tokens, FP8 KV"),
-        ("Decode, code", f"{decode_med['code']['decode_tok_s']:.0f}", "tok/s with DFlash2"),
-        ("Prefill at 254K", f"{prefill_rows[-1]['prefill_tok_s'] / 1000:.1f}K", f"tok/s, {prefill_rows[-1]['ttft_s']:.0f} s to first token"),
-        ("GSM8K, 200 problems", f"{100 * gsm['passed'] / gsm['total']:.1f}%", f"{gsm['passed']}/{gsm['total']}, thinking, temp 0"),
+        ("KV pool (C=8, vision)", "450,560", "tokens + 28 GiB host cache"),
+        ("Prefill at 254K", f"{prefill_rows[-1]['prefill_tok_s'] / 1000:.1f}K",
+         f"tok/s, {prefill_rows[-1]['ttft_s']:.1f} s TTFT (2x SGLang)"),
+        ("Aggregate decode, C=8", f"{conc[-1]['aggregate_tok_s']:,.0f}",
+         f"tok/s ({conc[-1]['per_stream_tok_s']:.0f} tok/s / stream)"),
+        ("GSM8K, 200 problems", f"{100 * gsm['passed'] / gsm['total']:.1f}%",
+         f"{gsm['passed']}/{gsm['total']} in {gsm['duration_s']:.0f} s at C=8"),
     ]
-    svg = Svg(880, 150, theme, "Qwen4 35B-A3B on one RTX 5090: headline numbers")
+    svg = Svg(880, 150, theme, "Qwen4 35B-A3B on one RTX 5090 with Hyperflare: headline numbers")
     tile_w = (880 - 48 - 3 * 16) / 4
     for index, (label, value, note) in enumerate(tiles):
         x = 24 + index * (tile_w + 16)
@@ -107,10 +111,9 @@ def hero(theme):
 def vram(theme):
     data = load("configs.json")["vram_default_gib"]["segments"]
     t = THEMES[theme]
-    fills = {"weights": t["series"][0], "draft": t["series"][1], "kv": t["series"][2],
-             "runtime": t["neutral"], "free": t["free"]}
-    svg = Svg(880, 232, theme, "VRAM budget of the default configuration")
-    svg.header("Where the 32 GB go", "Default configuration at startup: DFlash2, FP8 KV, 262,144-token context, text only")
+    fills = {"weights": t["series"][0], "runtime": t["neutral"], "kv": t["series"][2], "free": t["free"]}
+    svg = Svg(880, 214, theme, "VRAM budget of the Hyperflare default configuration")
+    svg.header("Where the 32 GB go", "Hyperflare static allocation: NVFP4 target, vision, DFlash2, 450,560 KV tokens, C=8")
     total = sum(s["gib"] for s in data)
     x0, width, y = 24, 832, 84
     x = x0
@@ -118,13 +121,13 @@ def vram(theme):
         w = segment["gib"] / total * width
         svg.rect(x, y, max(w - 2, 1), 30, fills[segment["id"]], rx=4)
         x += w
-    svg.text(x0 + width, y + 50, f"{total:.2f} GiB total", 12, "muted", "end")
+    svg.text(x0 + width, y + 50, f"{total:.2f} GiB total (flat at 31.27 GiB across 254K stress)", 12, "muted", "end")
     for index, segment in enumerate(data):
         column, row = index % 2, index // 2
-        lx, ly = 24 + column * 430, 162 + row * 26
+        lx, ly = 24 + column * 436, 162 + row * 28
         svg.rect(lx, ly - 10, 12, 12, fills[segment["id"]], rx=3)
         svg.text(lx + 20, ly, f"{segment['gib']:.2f} GiB", 13, weight=600)
-        svg.text(lx + 92, ly, segment["label"], 13, "muted")
+        svg.text(lx + 88, ly, segment["label"], 12, "muted")
     svg.save("vram", theme)
 
 
@@ -133,7 +136,7 @@ def context(theme):
     t = THEMES[theme]
     svg = Svg(880, 96 + 46 * len(configs) + 40, theme, "KV cache capacity per configuration")
     svg.header("Context that fits in 32 GB", "KV tokens allocated at startup; dashed rule marks one full 262,144-token request")
-    x0, plot_w, top = 330, 470, 92
+    x0, plot_w, top = 365, 435, 92
     maximum = max(c["kv_tokens"] for c in configs)
     scale = plot_w / maximum
     full_x = x0 + 262144 * scale
@@ -153,14 +156,18 @@ def context(theme):
 
 
 def decode(theme):
-    series = [(DEFAULT, "DFlash2, patched (default)"), ("dflash-textonly", "DFlash2, stock SGLang"),
-              ("recipe", "Cookbook recipe, 32K"), ("nospec-vision", "No speculation, vision")]
+    series = [
+        ("hyperflare", "Hyperflare (default, vision, C=8)", BENCH_HF),
+        ("dflash-patched", "SGLang patched (text only, C=1)", BENCH_SG),
+        ("dflash-textonly", "SGLang stock (text only, C=1)", BENCH_SG),
+        ("nospec-vision", "SGLang no spec (vision, C=1)", BENCH_SG),
+    ]
     kinds = ["prose", "code", "reasoning"]
-    values = {sid: load(f"{sid}/decode.json")["median"] for sid, _ in series if (BENCH / sid / "decode.json").exists()}
+    values = {sid: load(f"{sid}/decode.json", root)["median"] for sid, _, root in series}
     t = THEMES[theme]
-    svg = Svg(880, 370, theme, "Single-stream decode speed")
+    svg = Svg(880, 385, theme, "Single-stream decode speed")
     svg.header("Decode speed, one stream", "Median of three 1,024-token generations, thinking on, tok/s")
-    x0, y0, plot_w, plot_h = 70, 320, 780, 200
+    x0, y0, plot_w, plot_h = 70, 335, 780, 195
     maximum = max(v[k]["decode_tok_s"] for v in values.values() for k in kinds)
     ticks = nice_ticks(maximum * 1.1)
     scale = plot_h / ticks[-1]
@@ -171,19 +178,62 @@ def decode(theme):
     group_w = plot_w / len(kinds)
     for gi, kind in enumerate(kinds):
         cx = x0 + group_w * (gi + 0.5)
-        for si, (sid, _) in enumerate(series):
-            if sid not in values:
-                continue
+        for si, (sid, _, _) in enumerate(series):
             value = values[sid][kind]["decode_tok_s"]
-            x = cx + (si - len(series) / 2) * 34 + 5
-            svg.bar(x, y0 - value * scale, 24, value * scale, t["series"][si], horizontal=False)
-            svg.text(x + 12, y0 - value * scale - 8, f"{value:.0f}", 12, weight=600, anchor="middle")
-        svg.text(cx, y0 + 22, kind.capitalize(), 13, anchor="middle")
-    for si, (sid, label) in enumerate(series):
-        lx = 24 + si * 212
-        svg.rect(lx, 76, 12, 12, t["series"][si], rx=3)
-        svg.text(lx + 20, 86, label, 13, "muted")
+            x = cx + (si - len(series) / 2) * 36 + 6
+            svg.bar(x, y0 - value * scale, 26, value * scale, t["series"][si], horizontal=False)
+            svg.text(x + 13, y0 - value * scale - 8, f"{value:.0f}", 12, weight=600, anchor="middle")
+        svg.text(cx, y0 + 24, kind.capitalize(), 13, anchor="middle")
+    for si, (_, label, _) in enumerate(series):
+        col, row = si % 2, si // 2
+        lx, ly = 24 + col * 360, 76 + row * 22
+        svg.rect(lx, ly, 12, 12, t["series"][si], rx=3)
+        svg.text(lx + 20, ly + 10, label, 13, "muted")
     svg.save("decode", theme)
+
+
+def concurrency(theme):
+    hf_runs = load(f"{DEFAULT}/concurrency.json")["runs"]
+    fp4_runs = load("nospec-fp4/concurrency.json", BENCH_SG)["runs"]
+    t = THEMES[theme]
+    svg = Svg(880, 355, theme, "Multi-stream aggregate decode throughput")
+    svg.header("Concurrent decode throughput", "Simultaneous 1,024-token prose streams, thinking on, aggregate tok/s")
+    x0, y0, plot_w, plot_h = 70, 305, 780, 185
+    streams_list = [1, 2, 4, 8]
+    hf_map = {r["streams"]: r for r in hf_runs}
+    fp4_map = {r["streams"]: r for r in fp4_runs}
+    maximum = max(r["aggregate_tok_s"] for r in hf_runs)
+    ticks = nice_ticks(maximum * 1.1)
+    scale = plot_h / ticks[-1]
+    for tick in ticks:
+        y = y0 - tick * scale
+        svg.line(x0, y, x0 + plot_w, y)
+        svg.text(x0 - 10, y + 4, f"{tick:,.0f}", 12, "muted", "end")
+    group_w = plot_w / len(streams_list)
+    for gi, s in enumerate(streams_list):
+        cx = x0 + group_w * (gi + 0.5)
+        hf_v = hf_map[s]["aggregate_tok_s"]
+        if s in fp4_map:
+            fp4_v = fp4_map[s]["aggregate_tok_s"]
+            svg.bar(cx - 38, y0 - hf_v * scale, 34, hf_v * scale, t["series"][0], horizontal=False)
+            svg.text(cx - 21, y0 - hf_v * scale - 8, f"{hf_v:,.0f}", 12, weight=600, anchor="middle")
+            svg.bar(cx + 4, y0 - fp4_v * scale, 34, fp4_v * scale, t["series"][1], horizontal=False)
+            svg.text(cx + 21, y0 - fp4_v * scale - 8, f"{fp4_v:,.0f}", 12, weight=600, anchor="middle")
+        else:
+            svg.bar(cx - 17, y0 - hf_v * scale, 34, hf_v * scale, t["series"][0], horizontal=False)
+            svg.text(cx, y0 - hf_v * scale - 8, f"{hf_v:,.0f}", 12, weight=600, anchor="middle")
+        per = hf_map[s]["per_stream_tok_s"]
+        svg.text(cx, y0 + 20, f"{s} stream{'s' if s > 1 else ''}", 13, anchor="middle")
+        svg.text(cx, y0 + 36, f"({per:.0f} tok/s each)", 11, "muted", anchor="middle")
+    legend = [
+        (t["series"][0], "Hyperflare: DFlash2, vision, 450K KV (default)"),
+        (t["series"][1], "SGLang: no speculation, FP4 KV, vision (max 4 streams)"),
+    ]
+    for si, (color, label) in enumerate(legend):
+        lx = 24 + si * 400
+        svg.rect(lx, 76, 12, 12, color, rx=3)
+        svg.text(lx + 20, 86, label, 13, "muted")
+    svg.save("concurrency", theme)
 
 
 def line_chart(theme, name, title, subtitle, points_by_series, y_label_fmt, x_ticks):
@@ -208,34 +258,50 @@ def line_chart(theme, name, title, subtitle, points_by_series, y_label_fmt, x_ti
         svg.polyline(coords, t["series"][si])
         for x, y in coords:
             svg.circle(x, y, 4, t["series"][si])
-        if si == 0:
+        if si == 0 or (len(points_by_series) == 2 and abs(pts[-1][1] - next(iter(points_by_series.values()))[-1][1]) / ticks[-1] > 0.15):
             last_x, last_y = coords[-1]
-            svg.text(last_x, last_y - 14, y_label_fmt(pts[-1][1]), 12, weight=600, anchor="end")
+            dy = -14 if si == 0 else 18
+            svg.text(last_x, last_y + dy, y_label_fmt(pts[-1][1]), 12, weight=600, anchor="end")
     if len(points_by_series) > 1:
         for si, label in enumerate(points_by_series):
-            lx = 24 + si * 280
+            lx = 24 + si * 330
             svg.rect(lx, 76, 12, 12, t["series"][si], rx=3)
             svg.text(lx + 20, 86, label, 13, "muted")
     svg.save(name, theme)
 
 
 def prefill(theme):
-    series = {}
-    for sid, label in ((DEFAULT, "DFlash2, patched (default)"), ("nospec-vision", "No speculation, vision")):
-        path = BENCH / sid / "prefill.json"
-        if path.exists():
-            series[label] = [(row["prompt_tokens"], row["prefill_tok_s"]) for row in json.loads(path.read_text())["median"]]
+    series = {
+        "Hyperflare: DFlash2, vision (default)": [
+            (row["prompt_tokens"], row["prefill_tok_s"]) for row in load(f"{DEFAULT}/prefill.json")["median"]
+        ],
+        "SGLang patched: DFlash2, text only": [
+            (row["prompt_tokens"], row["prefill_tok_s"]) for row in load("dflash-patched/prefill.json", BENCH_SG)["median"]
+        ],
+    }
     ticks = [(1024, "1K"), (4096, "4K"), (16384, "16K"), (65536, "64K"), (262144, "256K")]
     line_chart(theme, "prefill", "Prefill throughput by prompt length",
-               "Prompt tokens divided by time to first token, no prefix-cache hits, tok/s",
+               "Prompt tokens divided by time to first token, cold prompt body, tok/s",
                series, lambda v: f"{v:,.0f}", ticks)
 
 
 def depth(theme):
-    series = {}
-    for sid, label in ((DEFAULT, "DFlash2, patched (default)"), ("dflash-textonly", "DFlash2, stock SGLang")):
-        rows = load(f"{sid}/depth-decode-short.json")["runs"] + load(f"{sid}/depth-decode.json")["runs"]
-        series[label] = [(row["prompt_tokens"], row["decode_tok_s"]) for row in rows]
+    series = {
+        "Hyperflare (default, vision)": [
+            (row["prompt_tokens"], row["decode_tok_s"])
+            for row in load(f"{DEFAULT}/depth-decode-short.json")["runs"] + load(f"{DEFAULT}/depth-decode.json")["runs"]
+        ],
+        "SGLang patched (text only)": [
+            (row["prompt_tokens"], row["decode_tok_s"])
+            for row in load("dflash-patched/depth-decode-short.json", BENCH_SG)["runs"]
+            + load("dflash-patched/depth-decode.json", BENCH_SG)["runs"]
+        ],
+        "SGLang stock (text only)": [
+            (row["prompt_tokens"], row["decode_tok_s"])
+            for row in load("dflash-textonly/depth-decode-short.json", BENCH_SG)["runs"]
+            + load("dflash-textonly/depth-decode.json", BENCH_SG)["runs"]
+        ],
+    }
     ticks = [(1024, "1K"), (8192, "8K"), (32768, "32K"), (131072, "128K"), (262144, "256K")]
     line_chart(theme, "depth", "Decode speed as the context fills",
                "Thinking off, 1,024-token story after a filler prompt, tok/s",
@@ -243,7 +309,7 @@ def depth(theme):
 
 
 if __name__ == "__main__":
-    for chart in sys.argv[1:] or ["hero", "vram", "context", "decode", "prefill", "depth"]:
+    for chart in sys.argv[1:] or ["hero", "vram", "context", "decode", "concurrency", "prefill", "depth"]:
         for theme in THEMES:
             globals()[chart](theme)
             print(f"assets/{chart}.{theme}.svg")

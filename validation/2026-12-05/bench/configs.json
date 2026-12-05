@@ -1,0 +1,65 @@
+{
+ "note": "KV token capacity at startup on one RTX 5090 32 GB (32,607 MiB visible). Hyperflare measured December 5, 2026; SGLang 0.5.24.dev1 baselines measured December 4, 2026.",
+ "configs": [
+  {
+   "id": "recipe",
+   "label": "SGLang cookbook: DFlash2, BF16 KV, vision",
+   "kv_tokens": 32768,
+   "requests": 2,
+   "note": "SGLang cookbook caps the pool at 32,768; Mamba slots cap concurrency to 2."
+  },
+  {
+   "id": "dflash-vision",
+   "label": "SGLang: DFlash2, FP8 KV, vision",
+   "kv_tokens": 182592,
+   "requests": 1,
+   "note": "Memory fraction 0.90. At 0.94 a 262,144 pool allocated but OOMed in QSA prefill near 163K."
+  },
+  {
+   "id": "dflash-patched",
+   "label": "SGLang patched: DFlash2, FP8 KV, text only",
+   "kv_tokens": 262144,
+   "requests": 1,
+   "note": "Previous SGLang default: five speed patches, Triton attention, vision tower skipped."
+  },
+  {
+   "id": "hyperflare",
+   "label": "Hyperflare: DFlash2, vision, 8 streams (default)",
+   "kv_tokens": 450560,
+   "requests": 8,
+   "note": "Default: 7,040 KV pages (450,560 tokens), 62 shared snapshot slots, C=8, vision + DFlash2, plus 28 GiB compressed host DRAM prefix cache."
+  },
+  {
+   "id": "nospec-fp4",
+   "label": "SGLang: no speculation, FP4 KV, vision, 4 streams",
+   "kv_tokens": 630208,
+   "requests": 4,
+   "note": "SGLang native FP4 KV without speculation."
+  }
+ ],
+ "vram_default_gib": {
+  "note": "From Hyperflare startup log (25.56 GiB loaded, 5.14 GiB cache budget, 32,018 MiB resident in nvidia-smi, 32,607 MiB total visible). Resident VRAM stays flat at 32,018 MiB across 254K prompts.",
+  "segments": [
+   {
+    "id": "weights",
+    "label": "Weights: NVFP4 target, vision & DFlash2 draft",
+    "gib": 24.00
+   },
+   {
+    "id": "runtime",
+    "label": "Kernels, 83 CUDA graphs, scratch & context",
+    "gib": 2.13
+   },
+   {
+    "id": "kv",
+    "label": "KV cache & 62 snapshot slots (450,560 tokens, C=8)",
+    "gib": 5.14
+   },
+   {
+    "id": "free",
+    "label": "Unallocated device headroom",
+    "gib": 0.57
+   }
+  ]
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "reasoning_effort": {
+  "off": {
+   "content": "9 sheep are left. (\"All but 9\" means 9 remained.)",
+   "reasoning_chars": 0,
+   "reasoning_tokens": 0,
+   "seconds": 0.097,
+   "pass": true
+  },
+  "low": {
+   "content": "**9** \u2014 \"all but 9\" means 9 stayed.",
+   "reasoning_chars": 48,
+   "reasoning_tokens": 17,
+   "seconds": 0.095,
+   "pass": true
+  },
+  "high": {
+   "content": "9.\n\n\"All but 9 run away\" means 9 didn't run \u2014 so 9 sheep remain.",
+   "reasoning_chars": 56,
+   "reasoning_tokens": 18,
+   "seconds": 0.128,
+   "pass": true
+  },
+  "xhigh": {
+   "content": "**9** \u2014 \"all but 9 run away\" means 9 stayed.",
+   "reasoning_chars": 86,
+   "reasoning_tokens": 29,
+   "seconds": 0.119,
+   "pass": true
+  }
+ },
+ "multi_image": {
+  "content": "Image 1: Red circle. Image 2: Blue square.",
+  "usage": {
+   "prompt_tokens": 169,
+   "completion_tokens": 83,
+   "total_tokens": 252,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "multimodal_tokens": {
+     "image": 128
+    }
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 67
+   }
+  },
+  "seconds": 0.264,
+  "pass": true
+ },
+ "six_turn_60k": [
+  {
+   "turn": 0,
+   "prompt_tokens": 59957,
+   "cached_tokens": 0,
+   "seconds": 2.564,
+   "content": "OK"
+  },
+  {
+   "turn": 1,
+   "prompt_tokens": 59974,
+   "cached_tokens": 59958,
+   "seconds": 0.049,
+   "content": "1"
+  },
+  {
+   "turn": 2,
+   "prompt_tokens": 59991,
+   "cached_tokens": 59975,
+   "seconds": 0.053,
+   "content": "2"
+  },
+  {
+   "turn": 3,
+   "prompt_tokens": 60008,
+   "cached_tokens": 59992,
+   "seconds": 0.052,
+   "content": "3"
+  },
+  {
+   "turn": 4,
+   "prompt_tokens": 60025,
+   "cached_tokens": 60009,
+   "seconds": 0.048,
+   "content": "4"
+  },
+  {
+   "turn": 5,
+   "prompt_tokens": 60042,
+   "cached_tokens": 60026,
+   "seconds": 0.044,
+   "content": "5"
+  }
+ ]
+}

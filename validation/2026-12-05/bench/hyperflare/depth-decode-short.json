@@ -1,0 +1,22 @@
+{
+ "suite": "depth_decode",
+ "label": "hyperflare",
+ "started_unix": 1796435067.1549332,
+ "duration_s": 8.793839931488037,
+ "runs": [
+  {
+   "target": 1024,
+   "prompt_tokens": 1067,
+   "completion_tokens": 1024,
+   "ttft_s": 0.08791745100461412,
+   "decode_tok_s": 253.17588532747638
+  },
+  {
+   "target": 8192,
+   "prompt_tokens": 8249,
+   "completion_tokens": 1024,
+   "ttft_s": 0.3728066760013462,
+   "decode_tok_s": 238.4837159463631
+  }
+ ]
+}
