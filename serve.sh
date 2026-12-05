@@ -12,6 +12,7 @@ PREFIX_CACHE_MEM="${PREFIX_CACHE_MEM:-32G}"
 KV_COMPRESSION="${KV_COMPRESSION:-cpu}"
 SCHEDULER_POLICY="${SCHEDULER_POLICY:-balanced}"
 AUTO_TRUST_LOCAL_DEV="${AUTO_TRUST_LOCAL_DEV:-1}"
+RESPONSE_METRICS="${RESPONSE_METRICS:-0}"
 
 die() { echo "[qwen4] $*" >&2; exit 1; }
 [[ "$GPU" != *,* ]] || die "Serve on exactly one GPU"
@@ -61,6 +62,7 @@ exec docker run --rm --name "qwen4-35b-a3b-$PORT-$$" \
   -v "$FLARE_CACHE_DIR/cache:/root/.cache" \
   -v "$FLARE_CACHE_DIR/config:/root/.config" \
   -e "AUTO_TRUST_LOCAL_DEV=$AUTO_TRUST_LOCAL_DEV" \
+  -e "FLARE_RESPONSE_METRICS=$RESPONSE_METRICS" \
   --entrypoint bash "$IMAGE" -lc '
     set -Eeuo pipefail
     TRUST_ARGS=()

@@ -32,7 +32,9 @@ RUN git clone --filter=blob:none "${HYPERFLARE_REPO}" /opt/hyperflare-inference 
     && git -C /opt/hyperflare-recipes checkout "${RECIPES_REV}"
 
 # Build native Rust `flare` binary (Helios runtime, zero Python dependency at serve time)
-RUN cargo build --release --manifest-path /opt/hyperflare-inference/flare-cli/Cargo.toml \
+COPY patches/flare_response_metrics.py /opt/patches/flare_response_metrics.py
+RUN python3 /opt/patches/flare_response_metrics.py \
+    && cargo build --release --manifest-path /opt/hyperflare-inference/flare-cli/Cargo.toml \
     && cp /opt/hyperflare-inference/flare-cli/target/release/flare /usr/local/bin/flare \
     && rm -rf /opt/hyperflare-inference/flare-cli/target /root/.cargo/registry /root/.cargo/git
 

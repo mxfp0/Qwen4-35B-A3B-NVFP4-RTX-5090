@@ -275,6 +275,7 @@ re-downloading a different checkpoint:
 | `KV_COMPRESSION` | `cpu` | Lossless KV checkpoint compression (`cpu`, `gpu`, or `off`) |
 | `SCHEDULER_POLICY` | `balanced` | `balanced` or `throughput` |
 | `AUTO_TRUST_LOCAL_DEV` | `1` | Auto-trust the locally generated `local-development` signing key on first run |
+| `RESPONSE_METRICS` | `0` | `1` adds vLLM-style `metrics` (`time_to_first_token_ms`, `mean_itl_ms`) to chat and completion responses for llama-swap's Prefill and Decode columns |
 | `MIN_FREE_MIB` | `31000` | Free VRAM required before starting |
 | `EXTRA_ARGS` | empty | Extra `flare run` flags (e.g. `--no-mtp-adaptive-verification`) |
 
@@ -283,10 +284,11 @@ re-downloading a different checkpoint:
 [examples/llama-swap.yaml](examples/llama-swap.yaml) runs `serve.sh` in the
 foreground. `serve.sh` execs `docker run` and `exec flare` inside the container,
 so `${PID}` is the Docker client and the container is named
-`qwen4-35b-a3b-${PORT}-${PID}`. `cmdStop` stops that container cleanly. Startup
-takes ~35 s, and `/health` returns HTTP 200 when ready. Note that `flare`
-exposes detailed telemetry on `/metrics` rather than vLLM-style per-response
-`metrics` fields.
+`qwen4-35b-a3b-${PORT}-${PID}`. `cmdStop` stops that container cleanly. Startup takes ~35 s, and `/health` returns HTTP 200 when ready. Setting
+`RESPONSE_METRICS=1` enables the opt-in patch
+([patches/flare_response_metrics.py](patches/flare_response_metrics.py)) so
+`flare` emits vLLM-style per-request `metrics` for llama-swap's Prefill and
+Decode Activity columns.
 
 ## Validation
 
