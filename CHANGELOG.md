@@ -5,20 +5,51 @@ Raw benchmark JSONs and logs live under [validation/](validation); profiling
 breakdowns and rejected experiments are documented in
 [EXPERIMENTS.md](EXPERIMENTS.md).
 
-## Unreleased — rebase onto upstream `main` (not yet rebuilt or benchmarked)
+## 2026-12-06 — Rebase onto upstream `main`, ragged packed verification, SM120 MoE PDL & 504K KV
+
+Moved all three upstream repositories onto `main` and validated the rebuilt
+core on the RTX 5090 ([validation/2026-12-06/bench/hyperflare-v4](validation/2026-12-06/bench/hyperflare-v4)).
 
 ### Changed
 
-- **Engine:** Hyperflare `main` `20560244` (adds merged `#757` cold-admission
-  retry and `#759` `b12x` device-constant allocator) plus PR `#736` (`bb64202f`).
-- **Recipes:** base moved from PR `#167` to `main` `ad286977`, which already
-  carries `#167`, `#160`, `#170` (as `#203`) and `#182`; only PR `#166`
-  (`0adbc868`) is merged on top. Dropped `patches/recipes_pr170_kimi3.patch`
-  and regenerated `patches/recipes_pr166_merge.patch` for `qwen38/bootstrap.py`.
-- **FlashInfer:** `main` `ac91d92a` (adds `#211` BF16 GEMV split-K floor and
-  `#236` `nvfp4_decode_tc` sub-capacity OOB fix).
+- **Engine (`NVIDIA/hyperflare-inference`):** Moved to `main` `20560244` (adds
+  merged `#757` cold-admission retry and `#759` `b12x` device-constant
+  allocator) plus PR `#736` (`bb64202f`, which wires single-GPU `Local` VMM
+  snapshot KV page zeroing).
+- **Recipes (`local-inference-lab/hyperflare-recipes`):** Base moved from PR
+  `#167` to `main` `ad286977`, which already carries `#167`, `#160`, `#170` (as
+  `#203`), `#182`, `ae3b3a0` (per-layer staged compilation and split
+  tuning/forward namespaces), and `c9e2dba` (Qwen-3.8/Qwen4 ragged
+  `packed_verification=True` and unified offload export). Merged PR `#166`
+  (`0adbc868`, adding sparse top-k target verification, single-CTA SM120 fused
+  speculative state commit, compact draft walk, and unified GDN commit) and PR
+  `#202` (`a78d2b4c`, `allow_pinned=True` on retired transient fixture/bootstrap
+  pools required by `#759`). Dropped `patches/recipes_pr170_kimi3.patch` and
+  regenerated `patches/recipes_pr166_merge.patch` for `qwen38/bootstrap.py`.
+- **FlashInfer (`local-inference-lab/flashinfer`):** Moved to `main` `ac91d92a`
+  (adds `#211` BF16 GEMV split-K floor, `#234` SM120 NVFP4 M=1 decode fast
+  path, `#236` `nvfp4_decode_tc` sub-capacity OOB fix, `#241` SM120 decode MoE
+  PDL + 1-CTA/multi-chunk route planning) plus PR `#245` (`519d04bb`,
+  `_Nvfp4DecodeTcBundle.__reduce__` pickling fix for multi-worker TorchInductor
+  compilation).
+- **Scripts:** Dropped the removed `--mtp-only` flag from `export.sh` (MTP-only
+  is now the upstream default; opt-in non-MTP graphs use `--include-no-mtp`).
+  Updated `serve.sh` so `AUTO_TRUST_LOCAL_DEV=1` checks whether the current
+  `development-publisher.json` key fingerprint is already in `trust.toml`
+  instead of skipping when an older `trust.toml` exists.
 
-Benchmarks and README numbers below are from the 2026-12-05 build.
+### Measured gains (vs. 2026-12-05 Hyperflare v3)
+
+| Metric | Previous (v3, Dec 5) | Current (v4, Dec 6) |
+| --- | ---: | ---: |
+| Exported CUDA graphs / kernels | 107 graphs (`7,243` kernels, `602 MiB` pool) | **66 graphs (`2,738` kernels, `582 MiB` pool)** |
+| GPU KV pool (+ 28 GiB host cache) | 479,232 (`66` snaps) | **503,808 (`69` snaps)** |
+| Single-stream decode (prose / code / math) | 320 / 417 / 737 tok/s | **360 / 449 / 814 tok/s** |
+| Coding-agent step latency (`8K / 32K / 100K`, 30 turns) | 6.53 ms/step (`426 / 400 / 562`, `491` pooled at `3.21` accept) | **6.10 ms/step** (`472 / 447 / 425`, `444` pooled at `2.71` accept) |
+| Depth decode (`1K / 8K / 32K / 131K / 246K`) | 309 / 305 / 288 / 277 / 257 tok/s | **346 / 330 / 325 / 281 / 272 tok/s** |
+| Concurrent decode (`C=1 / 2 / 4 / 8 / 12 / 16`) | 310 / 551 / 859 / 1,366 / 1,769 / 2,173 | **397 / 568 / 862 / 1,330 / 1,811 / 2,206** |
+| Prefill (`32K` / `131K` / `254K`) | 29,867 / 28,369 / 25,198 tok/s (`10.09 s`) | **29,940 / 28,800 / 26,803 tok/s (`9.48 s`)** |
+| Needle / GSM8K / Peak VRAM | 9/9 / 197/200 / `32,032 MiB` | **9/9 / 197/200 / `32,004 MiB`** |
 
 ## 2026-12-05 — Hyperflare v0.6.2+, SM120 `nvfp4_decode_tc` MoE, PDL hyperconnections & parallel GDN verify
 

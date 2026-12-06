@@ -23,22 +23,28 @@ patch file.
 | Repo / PR | Status | Pinned in `Dockerfile` as | Local patch to retire |
 | --- | --- | --- | --- |
 | [local-inference-lab/hyperflare-recipes#166](https://github.com/local-inference-lab/hyperflare-recipes/pull/166) — `perf(dflash2,gdn_recovery,qwen38): fuse draft/context kernels, stream GDN commits, and shard top-k target verification` | Open | `RECIPES_PR166_REV` | [patches/recipes_pr166_merge.patch](patches/recipes_pr166_merge.patch) |
+| [local-inference-lab/hyperflare-recipes#202](https://github.com/local-inference-lab/hyperflare-recipes/pull/202) — `fix(fixtures,recipes): pass allow_pinned=True on retired transient pools` | Open | `RECIPES_PR202_REV` | — (needed with Hyperflare `#759`) |
+| [local-inference-lab/flashinfer#245](https://github.com/local-inference-lab/flashinfer/pull/245) — `fix(b12x/moe): implement __reduce__ on _Nvfp4DecodeTcBundle for pickling` | Open | `FLASHINFER_REV` | — (1 commit on top of `ac91d92a`) |
 | [NVIDIA/hyperflare-inference#736](https://github.com/NVIDIA/hyperflare-inference/pull/736) — `fix(helios): zero reclaimed VMM-aliased snapshot KV pages before reuse` | Open | `HYPERFLARE_PR736_REV` | [patches/inference_pr736_tests.patch](patches/inference_pr736_tests.patch) |
 
 ## Adopted upstream (2026-12-06)
 
-The build now starts from upstream `main` of all three repos (same Hyperflare
-and FlashInfer SHAs as recipes `main`'s `uv.lock`), which carries:
+The build now starts from upstream `main` of all three repos, which carries:
 
 - Recipes [#167](https://github.com/local-inference-lab/hyperflare-recipes/pull/167),
   [#160](https://github.com/local-inference-lab/hyperflare-recipes/pull/160),
   [#170](https://github.com/local-inference-lab/hyperflare-recipes/pull/170)
-  (landed as [#203](https://github.com/local-inference-lab/hyperflare-recipes/pull/203)) and
+  (landed as [#203](https://github.com/local-inference-lab/hyperflare-recipes/pull/203)),
   [#182](https://github.com/local-inference-lab/hyperflare-recipes/pull/182)
-  (parallel scalar-GDN `q_norm_scratch`). Retired `patches/recipes_pr170_kimi3.patch`.
+  (parallel scalar-GDN `q_norm_scratch`), `ae3b3a0` (per-layer staged
+  compilation), and `c9e2dba` (Qwen-3.8/Qwen4 ragged `packed_verification=True`
+  and unified offload export). Retired `patches/recipes_pr170_kimi3.patch`.
 - FlashInfer [#211](https://github.com/local-inference-lab/flashinfer/pull/211)
-  (BF16 GEMV split-K floor) and [#236](https://github.com/local-inference-lab/flashinfer/pull/236)
-  (`nvfp4_decode_tc` sub-capacity OOB fix, device-constant registry).
+  (BF16 GEMV split-K floor), [#234](https://github.com/local-inference-lab/flashinfer/pull/234)
+  (SM120 NVFP4 M=1 decode fast path), [#236](https://github.com/local-inference-lab/flashinfer/pull/236)
+  (`nvfp4_decode_tc` sub-capacity OOB fix, device-constant registry), and
+  [#241](https://github.com/local-inference-lab/flashinfer/pull/241) (SM120
+  decode MoE PDL + 1-CTA/multi-chunk route planning).
 - Hyperflare [#757](https://github.com/NVIDIA/hyperflare-inference/pull/757)
   (cold-admission retry) and [#759](https://github.com/NVIDIA/hyperflare-inference/pull/759)
   (`b12x` device-constant allocator).
@@ -67,8 +73,10 @@ and FlashInfer SHAs as recipes `main`'s `uv.lock`), which carries:
 ```bash
 for spec in \
   "local-inference-lab/flashinfer:232" \
+  "local-inference-lab/flashinfer:245" \
   "NVIDIA/hyperflare-inference:736" \
-  "local-inference-lab/hyperflare-recipes:166"
+  "local-inference-lab/hyperflare-recipes:166" \
+  "local-inference-lab/hyperflare-recipes:202"
 do
   repo="${spec%%:*}"; pr="${spec##*:}"
   curl -s "https://api.github.com/repos/$repo/pulls/$pr" \

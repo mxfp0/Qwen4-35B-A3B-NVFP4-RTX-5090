@@ -5,10 +5,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BENCH_HF = ROOT / "validation/2026-12-05/bench"
+BENCH_HF = ROOT / "validation/2026-12-06/bench"
 BENCH_SG = ROOT / "validation/2026-12-04/bench"
 OUT = ROOT / "assets"
-DEFAULT = "hyperflare-v3"
+DEFAULT = "hyperflare-v4"
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
 THEMES = {
     "light": {"surface": "#ffffff", "text": "#1f2328", "muted": "#59636e", "grid": "#d1d9e0",
@@ -88,13 +88,13 @@ def hero(theme):
     agent = load(f"{DEFAULT}/agent.json")["summary"]
     t = THEMES[theme]
     tiles = [
-        ("KV pool (C=16, vision)", "479,232", "tokens + 28 GiB host cache"),
+        ("KV pool (C=16, vision)", "503,808", "tokens + 28 GiB host cache"),
         ("Prefill, 32K / 254K", f"{prefill_rows[3]['prefill_tok_s'] / 1000:.1f}K",
-         f"peak; 254K in {prefill_rows[-1]['ttft_s']:.1f} s ({prefill_rows[-1]['prefill_tok_s'] / 1000:.1f}K tok/s)"),
+         f"peak; 254K in {prefill_rows[-1]['ttft_s']:.2f} s ({prefill_rows[-1]['prefill_tok_s'] / 1000:.1f}K tok/s)"),
         ("Aggregate decode, C=16", f"{conc[-1]['aggregate_tok_s']:,.0f}",
          f"tok/s ({conc[-1]['per_stream_tok_s']:.0f} tok/s / stream)"),
         ("Agent decode, 8K-100K", f"{agent['decode_tok_s_pooled']:.0f}",
-         "tok/s pooled (6.53 ms/step)"),
+         "tok/s pooled (6.10 ms/step)"),
     ]
     svg = Svg(880, 150, theme, "Qwen4 35B-A3B on one RTX 5090 with Hyperflare: headline numbers")
     tile_w = (880 - 48 - 3 * 16) / 4
@@ -113,7 +113,7 @@ def vram(theme):
     t = THEMES[theme]
     fills = {"weights": t["series"][0], "runtime": t["neutral"], "kv": t["series"][2], "free": t["free"]}
     svg = Svg(880, 214, theme, "VRAM budget of the Hyperflare default configuration")
-    svg.header("Where the 32 GB go", "Hyperflare static allocation: Hybrid NVFP4/MXFP8 target, vision, DFlash2, 479,232 KV tokens, C=16")
+    svg.header("Where the 32 GB go", "Hyperflare static allocation: Hybrid NVFP4/MXFP8 target, vision, DFlash2, 503,808 KV tokens, C=16")
     total = sum(s["gib"] for s in data)
     x0, width, y = 24, 832, 84
     x = x0
@@ -121,7 +121,7 @@ def vram(theme):
         w = segment["gib"] / total * width
         svg.rect(x, y, max(w - 2, 1), 30, fills[segment["id"]], rx=4)
         x += w
-    svg.text(x0 + width, y + 50, f"{total:.2f} GiB total (flat at 31.28 GiB across 254K stress)", 12, "muted", "end")
+    svg.text(x0 + width, y + 50, f"{total:.2f} GiB total (flat at 31.25 GiB across 254K stress)", 12, "muted", "end")
     for index, segment in enumerate(data):
         column, row = index % 2, index // 2
         lx, ly = 24 + column * 436, 162 + row * 28
@@ -132,9 +132,9 @@ def vram(theme):
 
 
 def context(theme):
-    configs = [c for c in load("configs.json")["configs"] if c["id"] not in ("hyperflare", "hyperflare-v2")]
+    configs = [c for c in load("configs.json")["configs"] if c["id"] not in ("hyperflare", "hyperflare-v2", "hyperflare-v3")]
     labels = {
-        "hyperflare-v3": "Hyperflare: Hybrid, DFlash2, vision, 16 streams (default)",
+        "hyperflare-v4": "Hyperflare: Hybrid, DFlash2, vision, 16 streams (default)",
         "hyperflare-v2-c8": "Hyperflare: Hybrid, DFlash2, vision, 8 streams (opt-in)",
     }
     t = THEMES[theme]
@@ -162,7 +162,7 @@ def context(theme):
 
 def decode(theme):
     series = [
-        ("hyperflare-v3", "Hyperflare (default, vision, C=16)", BENCH_HF),
+        ("hyperflare-v4", "Hyperflare (default, vision, C=16)", BENCH_HF),
         ("dflash-patched", "SGLang patched (text only, C=1)", BENCH_SG),
         ("dflash-textonly", "SGLang stock (text only, C=1)", BENCH_SG),
         ("nospec-vision", "SGLang no spec (vision, C=1)", BENCH_SG),
@@ -232,7 +232,7 @@ def concurrency(theme):
         svg.text(cx, y0 + 20, f"{s} stream{'s' if s > 1 else ''}", 13, anchor="middle")
         svg.text(cx, y0 + 36, f"({per:.0f} tok/s each)", 11, "muted", anchor="middle")
     legend = [
-        (t["series"][0], "Hyperflare: DFlash2, vision, 479K KV, C=16 (default)"),
+        (t["series"][0], "Hyperflare: DFlash2, vision, 504K KV, C=16 (default)"),
         (t["series"][1], "SGLang: no speculation, FP4 KV, vision (max 4)"),
     ]
     for si, (color, label) in enumerate(legend):

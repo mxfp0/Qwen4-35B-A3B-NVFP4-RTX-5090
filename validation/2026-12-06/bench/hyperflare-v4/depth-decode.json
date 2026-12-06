@@ -1,0 +1,29 @@
+{
+ "suite": "depth_decode",
+ "label": "hyperflare-v4",
+ "started_unix": 1796575884.3059876,
+ "duration_s": 25.406280755996704,
+ "runs": [
+  {
+   "target": 32768,
+   "prompt_tokens": 32798,
+   "completion_tokens": 1024,
+   "ttft_s": 1.1013573879999967,
+   "decode_tok_s": 325.2970124610608
+  },
+  {
+   "target": 131072,
+   "prompt_tokens": 131104,
+   "completion_tokens": 1024,
+   "ttft_s": 4.559993752000082,
+   "decode_tok_s": 280.7137328146698
+  },
+  {
+   "target": 245760,
+   "prompt_tokens": 245866,
+   "completion_tokens": 1024,
+   "ttft_s": 9.077435697000055,
+   "decode_tok_s": 271.81080134259156
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{"check": "text_reasoning", "pass": true, "content": "391", "reasoning_chars": 14, "usage": {"prompt_tokens": 37, "completion_tokens": 17, "total_tokens": 54, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 12}}, "seconds": 0.07}
+{"check": "thinking_off", "pass": true, "content": "Paris", "reasoning_chars": 0}
+{"check": "stream", "pass": true, "chunks": 323, "content": "Ten thousand small suns\nwake in parallel—and then\nthe picture breathes.", "reasoning_chars": 1062, "usage": {"prompt_tokens": 29, "completion_tokens": 325, "total_tokens": 354, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 306}}}
+{"check": "tool_call", "pass": true, "tool_calls": [{"id": "call_bf15878bb330c967621b53c40b82f4ee", "type": "function", "function": {"name": "get_weather", "arguments": "{\"city\":\"Lisbon\"}"}}], "finish_reason": "tool_calls"}
+{"check": "tool_result_roundtrip", "pass": true, "content": "The weather in Lisbon right now:\n\n- **Temperature:** 19°C (about 66°F)\n- **Sky:** Clear ☀️\n\nLooks like a lovely day in Lisbon!"}
+{"check": "image", "pass": true, "content": "red circle.", "usage": {"prompt_tokens": 100, "completion_tokens": 78, "total_tokens": 178, "prompt_tokens_details": {"cached_tokens": 0, "multimodal_tokens": {"image": 64}}, "completion_tokens_details": {"reasoning_tokens": 73}}}
+{"check": "concurrent", "pass": true, "results": [[2, "4", 0.28], [3, "6", 0.16], [4, "8", 0.16], [5, "10", 0.21]]}

@@ -4,21 +4,21 @@
 <rect x="24.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#21262d"/>
 <rect x="24.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#338ced"/>
 <text x="42.0" y="46.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">KV pool (C=16, vision)</text>
-<text x="42.0" y="86.0" font-size="30" fill="#e6edf3" text-anchor="start" font-weight="650">479,232</text>
+<text x="42.0" y="86.0" font-size="30" fill="#e6edf3" text-anchor="start" font-weight="650">503,808</text>
 <text x="42.0" y="112.0" font-size="12" fill="#9198a1" text-anchor="start" font-weight="400">tokens + 28 GiB host cache</text>
 <rect x="236.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#21262d"/>
 <rect x="236.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#338ced"/>
 <text x="254.0" y="46.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">Prefill, 32K / 254K</text>
 <text x="254.0" y="86.0" font-size="30" fill="#e6edf3" text-anchor="start" font-weight="650">29.9K</text>
-<text x="254.0" y="112.0" font-size="12" fill="#9198a1" text-anchor="start" font-weight="400">peak; 254K in 10.1 s (25.2K tok/s)</text>
+<text x="254.0" y="112.0" font-size="12" fill="#9198a1" text-anchor="start" font-weight="400">peak; 254K in 9.48 s (26.8K tok/s)</text>
 <rect x="448.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#21262d"/>
 <rect x="448.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#338ced"/>
 <text x="466.0" y="46.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">Aggregate decode, C=16</text>
-<text x="466.0" y="86.0" font-size="30" fill="#e6edf3" text-anchor="start" font-weight="650">2,173</text>
-<text x="466.0" y="112.0" font-size="12" fill="#9198a1" text-anchor="start" font-weight="400">tok/s (154 tok/s / stream)</text>
+<text x="466.0" y="86.0" font-size="30" fill="#e6edf3" text-anchor="start" font-weight="650">2,206</text>
+<text x="466.0" y="112.0" font-size="12" fill="#9198a1" text-anchor="start" font-weight="400">tok/s (159 tok/s / stream)</text>
 <rect x="660.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#21262d"/>
 <rect x="660.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#338ced"/>
 <text x="678.0" y="46.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">Agent decode, 8K-100K</text>
-<text x="678.0" y="86.0" font-size="30" fill="#e6edf3" text-anchor="start" font-weight="650">491</text>
-<text x="678.0" y="112.0" font-size="12" fill="#9198a1" text-anchor="start" font-weight="400">tok/s pooled (6.53 ms/step)</text>
+<text x="678.0" y="86.0" font-size="30" fill="#e6edf3" text-anchor="start" font-weight="650">444</text>
+<text x="678.0" y="112.0" font-size="12" fill="#9198a1" text-anchor="start" font-weight="400">tok/s pooled (6.10 ms/step)</text>
 </svg>
