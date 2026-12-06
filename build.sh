@@ -4,6 +4,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/config.sh"
 command -v docker >/dev/null || { echo "[qwen4] Docker is required" >&2; exit 1; }
 
+export DOCKER_BUILDKIT=1
+
 exec docker build \
   --build-arg "HYPERFLARE_REPO=$HYPERFLARE_REPO" \
   --build-arg "HYPERFLARE_REV=$HYPERFLARE_REV" \
