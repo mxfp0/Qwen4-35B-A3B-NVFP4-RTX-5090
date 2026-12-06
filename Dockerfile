@@ -1,16 +1,14 @@
 FROM nvidia/cuda:13.2.1-devel-ubuntu24.04
 
 ARG HYPERFLARE_REPO=https://github.com/NVIDIA/hyperflare-inference.git
-ARG HYPERFLARE_REV=7e8da3b6503e103d7f388d4e15e7f0bd6e1fb91d
-ARG HYPERFLARE_PR736_REV=644d34ddf79097401855fbecdf89aaefb94ae4ef
+ARG HYPERFLARE_REV=20560244975e772ffc41d9a93ca3fcaf6e8276fd
+ARG HYPERFLARE_PR736_REV=bb64202f99fad460208d372478cb7f27ef715170
 
 ARG RECIPES_REPO=https://github.com/local-inference-lab/hyperflare-recipes.git
-ARG RECIPES_PR167_REV=3b19a3e0f1e3eeaca9f09891a90a267f3245867b
-ARG RECIPES_PR160_REV=08435fcecad3e8ca3d0da571feed043bdf224538
-ARG RECIPES_PR166_REV=1ded66db0beb852855ef7ffde49e85be0892e42c
-ARG RECIPES_PR170_REV=a81105a508abf1e14c3bd4227db6e14bc46f0308
+ARG RECIPES_REV=ad286977fa7c2466c56d0861332a8215991173b7
+ARG RECIPES_PR166_REV=0adbc868ec91c4d034205683116e3d521f8fdac1
 
-ARG FLASHINFER_REV=fe69d2ee71ad54f5e49baf80dc58481642381a71
+ARG FLASHINFER_REV=ac91d92a8a6d4847cbea724bc20deb42953b9791
 
 ENV DEBIAN_FRONTEND=noninteractive \
     CUDA_HOME=/usr/local/cuda \
@@ -33,10 +31,9 @@ WORKDIR /opt
 
 COPY patches/inference_pr736_tests.patch /opt/patches/inference_pr736_tests.patch
 COPY patches/recipes_pr166_merge.patch /opt/patches/recipes_pr166_merge.patch
-COPY patches/recipes_pr170_kimi3.patch /opt/patches/recipes_pr170_kimi3.patch
 COPY patches/flare_response_metrics.py /opt/patches/flare_response_metrics.py
 
-# Clone Hyperflare main (v0.6.2 + PRs #732, #734, #742, #746, #749) and merge pinned PR #736 (VMM snapshot zeroing)
+# Clone Hyperflare main (incl. merged #757 cold-admission retry, #759 b12x device-constant allocator) and merge pinned PR #736 (VMM snapshot zeroing)
 RUN git clone --filter=blob:none "${HYPERFLARE_REPO}" /opt/hyperflare-inference \
     && cd /opt/hyperflare-inference \
     && git config user.name "build" && git config user.email "build@local" \
@@ -49,36 +46,18 @@ RUN git clone --filter=blob:none "${HYPERFLARE_REPO}" /opt/hyperflare-inference 
     && test -z "$(git diff --name-only --diff-filter=U)" \
     && git commit -m "Merge PR #736"
 
-# Clone Hyperflare recipes PR #167 (Qwen4-35B) and merge pinned PRs #160 (SM120 prefill), #166 (DFlash2 fusion + M-RoPE), #170 (SM120 PDL HC + GDN)
+# Clone Hyperflare recipes main (incl. merged #167 Qwen4-35B, #160 SM120 prefill, #170/#203 SM120 PDL HC + GDN, #182 GDN q_norm scratch) and merge pinned PR #166 (DFlash2 fusion + M-RoPE)
 RUN git clone --filter=blob:none "${RECIPES_REPO}" /opt/hyperflare-recipes \
     && cd /opt/hyperflare-recipes \
     && git config user.name "build" && git config user.email "build@local" \
-    && git fetch origin "${RECIPES_PR167_REV}" \
-    && git checkout FETCH_HEAD \
-    && git fetch origin "${RECIPES_PR160_REV}" \
-    && git merge --no-edit FETCH_HEAD \
+    && git checkout "${RECIPES_REV}" \
     && git fetch origin "${RECIPES_PR166_REV}" \
     && (git merge --no-commit FETCH_HEAD || true) \
-    && git checkout HEAD -- \
-         hyperflare_recipes/components/dflash2_geometry.py \
-         hyperflare_recipes/recipes/qwen38/bootstrap.py \
-         hyperflare_recipes/recipes/qwen38/recipe.py \
-         hyperflare_recipes/recipes/qwen38/draft_config.py \
+    && git checkout HEAD -- hyperflare_recipes/recipes/qwen38/bootstrap.py \
     && git apply /opt/patches/recipes_pr166_merge.patch \
-    && git add \
-         hyperflare_recipes/components/dflash2_geometry.py \
-         hyperflare_recipes/recipes/qwen38/bootstrap.py \
-         hyperflare_recipes/recipes/qwen38/recipe.py \
-         hyperflare_recipes/recipes/qwen38/draft_config.py \
+    && git add hyperflare_recipes/recipes/qwen38/bootstrap.py \
     && test -z "$(git diff --name-only --diff-filter=U)" \
-    && git commit -m "Merge PR #166" \
-    && git fetch origin "${RECIPES_PR170_REV}" \
-    && (git merge --no-commit FETCH_HEAD || true) \
-    && git checkout HEAD -- hyperflare_recipes/recipes/kimi3/bootstrap.py \
-    && git apply /opt/patches/recipes_pr170_kimi3.patch \
-    && git add hyperflare_recipes/recipes/kimi3/bootstrap.py \
-    && test -z "$(git diff --name-only --diff-filter=U)" \
-    && git commit -m "Merge PR #170"
+    && git commit -m "Merge PR #166"
 
 # Build native Rust `flare` binary (Helios runtime, zero Python dependency at serve time)
 RUN python3 /opt/patches/flare_response_metrics.py \
@@ -86,7 +65,7 @@ RUN python3 /opt/patches/flare_response_metrics.py \
     && cp /opt/hyperflare-inference/flare-cli/target/release/flare /usr/local/bin/flare \
     && rm -rf /opt/hyperflare-inference/flare-cli/target /root/.cargo/registry /root/.cargo/git
 
-# Point recipes at local hyperflare-inference and pinned FlashInfer main (#230/#218/#214)
+# Point recipes at local hyperflare-inference and pinned FlashInfer main (incl. #236 nvfp4_decode_tc OOB fix, #211 BF16 GEMV split-K)
 RUN FLASHINFER_REV="${FLASHINFER_REV}" python3 - <<'PY'
 import os, re
 from pathlib import Path
