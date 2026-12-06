@@ -7,8 +7,9 @@ ARG HYPERFLARE_PR736_REV=bb64202f99fad460208d372478cb7f27ef715170
 ARG RECIPES_REPO=https://github.com/local-inference-lab/hyperflare-recipes.git
 ARG RECIPES_REV=ad286977fa7c2466c56d0861332a8215991173b7
 ARG RECIPES_PR166_REV=0adbc868ec91c4d034205683116e3d521f8fdac1
+ARG RECIPES_PR202_REV=a78d2b4c50a99d2b17eaf2910779673b6551300e
 
-ARG FLASHINFER_REV=ac91d92a8a6d4847cbea724bc20deb42953b9791
+ARG FLASHINFER_REV=519d04bb32ce0dd8e866fc7051c8d4a95b7c94dc
 
 ENV DEBIAN_FRONTEND=noninteractive \
     CUDA_HOME=/usr/local/cuda \
@@ -46,7 +47,7 @@ RUN git clone --filter=blob:none "${HYPERFLARE_REPO}" /opt/hyperflare-inference 
     && test -z "$(git diff --name-only --diff-filter=U)" \
     && git commit -m "Merge PR #736"
 
-# Clone Hyperflare recipes main (incl. merged #167 Qwen4-35B, #160 SM120 prefill, #170/#203 SM120 PDL HC + GDN, #182 GDN q_norm scratch) and merge pinned PR #166 (DFlash2 fusion + M-RoPE)
+# Clone Hyperflare recipes main (incl. merged #167, #160, #170/#203, #182, staged compile, packed verification) and merge pinned PRs #166 (DFlash2 fusion + sparse top-k verify) and #202 (allow_pinned=True on retired transient pools)
 RUN git clone --filter=blob:none "${RECIPES_REPO}" /opt/hyperflare-recipes \
     && cd /opt/hyperflare-recipes \
     && git config user.name "build" && git config user.email "build@local" \
@@ -57,7 +58,9 @@ RUN git clone --filter=blob:none "${RECIPES_REPO}" /opt/hyperflare-recipes \
     && git apply /opt/patches/recipes_pr166_merge.patch \
     && git add hyperflare_recipes/recipes/qwen38/bootstrap.py \
     && test -z "$(git diff --name-only --diff-filter=U)" \
-    && git commit -m "Merge PR #166"
+    && git commit -m "Merge PR #166" \
+    && git fetch origin "${RECIPES_PR202_REV}" \
+    && git merge --no-edit FETCH_HEAD
 
 # Build native Rust `flare` binary (Helios runtime, zero Python dependency at serve time)
 RUN python3 /opt/patches/flare_response_metrics.py \
@@ -65,7 +68,7 @@ RUN python3 /opt/patches/flare_response_metrics.py \
     && cp /opt/hyperflare-inference/flare-cli/target/release/flare /usr/local/bin/flare \
     && rm -rf /opt/hyperflare-inference/flare-cli/target /root/.cargo/registry /root/.cargo/git
 
-# Point recipes at local hyperflare-inference and pinned FlashInfer main (incl. #236 nvfp4_decode_tc OOB fix, #211 BF16 GEMV split-K)
+# Point recipes at local hyperflare-inference and pinned FlashInfer main + PR #245 (incl. #236 nvfp4_decode_tc OOB fix, #211 BF16 GEMV split-K, #241 SM120 decode MoE PDL, #245 bundle pickling)
 RUN FLASHINFER_REV="${FLASHINFER_REV}" python3 - <<'PY'
 import os, re
 from pathlib import Path

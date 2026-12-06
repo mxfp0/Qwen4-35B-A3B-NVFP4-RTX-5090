@@ -26,14 +26,14 @@ EXTRA_EXPORT_ARGS=()
 case "$SPEC" in
   dflash2)
     EXTRA_EXPORT_ARGS=(
-      --speculative-method dflash2 --mtp-draft-tokens 7 --mtp-only
+      --speculative-method dflash2 --mtp-draft-tokens 7
       --online-mxfp8 --draft-head-quantization "$DRAFT_HEAD_QUANT"
     )
     [[ "$FORCE_MOE_A16" == 1 ]] && EXTRA_EXPORT_ARGS+=(--force-moe-decode-a16)
     ;;
   mtp)
     EXTRA_EXPORT_ARGS=(
-      --speculative-method mtp --mtp-draft-tokens 7 --mtp-only
+      --speculative-method mtp --mtp-draft-tokens 7
       --mtp-expert-quantization nvfp4 --force-moe-decode-a16
     )
     ;;

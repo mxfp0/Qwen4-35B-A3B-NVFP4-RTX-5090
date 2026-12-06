@@ -11,6 +11,7 @@ exec docker build \
   --build-arg "RECIPES_REPO=$RECIPES_REPO" \
   --build-arg "RECIPES_REV=$RECIPES_REV" \
   --build-arg "RECIPES_PR166_REV=$RECIPES_PR166_REV" \
+  --build-arg "RECIPES_PR202_REV=$RECIPES_PR202_REV" \
   --build-arg "FLASHINFER_REV=$FLASHINFER_REV" \
   -t "$IMAGE" \
   "$SCRIPT_DIR"
