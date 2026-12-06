@@ -15,38 +15,38 @@
 <text x="60.0" y="161.0" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">2,000</text>
 <line x1="70.0" y1="120.0" x2="850.0" y2="120.0" stroke="#d1d9e0" stroke-width="1"/>
 <text x="60.0" y="124.0" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">2,500</text>
-<path d="M100.0,305.0 v-18.9 a4,4 0 0 1 4,-4 h24.0 a4,4 0 0 1 4,4 v18.9 z" fill="#257de0"/>
-<text x="116.0" y="275.1" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">310</text>
+<path d="M100.0,305.0 v-25.4 a4,4 0 0 1 4,-4 h24.0 a4,4 0 0 1 4,4 v25.4 z" fill="#257de0"/>
+<text x="116.0" y="268.6" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">397</text>
 <path d="M138.0,305.0 v-9.7 a4,4 0 0 1 4,-4 h24.0 a4,4 0 0 1 4,4 v9.7 z" fill="#f47230"/>
 <text x="154.0" y="284.3" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">185</text>
 <text x="135.0" y="325.0" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="400">1 stream</text>
-<text x="135.0" y="341.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(313 tok/s each)</text>
-<path d="M230.0,305.0 v-36.8 a4,4 0 0 1 4,-4 h24.0 a4,4 0 0 1 4,4 v36.8 z" fill="#257de0"/>
-<text x="246.0" y="257.2" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">551</text>
+<text x="135.0" y="341.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(405 tok/s each)</text>
+<path d="M230.0,305.0 v-38.0 a4,4 0 0 1 4,-4 h24.0 a4,4 0 0 1 4,4 v38.0 z" fill="#257de0"/>
+<text x="246.0" y="256.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">568</text>
 <path d="M268.0,305.0 v-20.0 a4,4 0 0 1 4,-4 h24.0 a4,4 0 0 1 4,4 v20.0 z" fill="#f47230"/>
 <text x="284.0" y="274.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">325</text>
 <text x="265.0" y="325.0" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="400">2 streams</text>
-<text x="265.0" y="341.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(277 tok/s each)</text>
-<path d="M360.0,305.0 v-59.6 a4,4 0 0 1 4,-4 h24.0 a4,4 0 0 1 4,4 v59.6 z" fill="#257de0"/>
-<text x="376.0" y="234.4" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">859</text>
+<text x="265.0" y="341.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(294 tok/s each)</text>
+<path d="M360.0,305.0 v-59.8 a4,4 0 0 1 4,-4 h24.0 a4,4 0 0 1 4,4 v59.8 z" fill="#257de0"/>
+<text x="376.0" y="234.2" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">862</text>
 <path d="M398.0,305.0 v-41.5 a4,4 0 0 1 4,-4 h24.0 a4,4 0 0 1 4,4 v41.5 z" fill="#f47230"/>
 <text x="414.0" y="252.5" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">615</text>
 <text x="395.0" y="325.0" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="400">4 streams</text>
-<text x="395.0" y="341.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(238 tok/s each)</text>
-<path d="M509.0,305.0 v-97.1 a4,4 0 0 1 4,-4 h24.0 a4,4 0 0 1 4,4 v97.1 z" fill="#257de0"/>
-<text x="525.0" y="196.9" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">1,366</text>
+<text x="395.0" y="341.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(246 tok/s each)</text>
+<path d="M509.0,305.0 v-94.5 a4,4 0 0 1 4,-4 h24.0 a4,4 0 0 1 4,4 v94.5 z" fill="#257de0"/>
+<text x="525.0" y="199.5" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">1,330</text>
 <text x="525.0" y="325.0" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="400">8 streams</text>
-<text x="525.0" y="341.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(189 tok/s each)</text>
-<path d="M639.0,305.0 v-126.9 a4,4 0 0 1 4,-4 h24.0 a4,4 0 0 1 4,4 v126.9 z" fill="#257de0"/>
-<text x="655.0" y="167.1" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">1,769</text>
+<text x="525.0" y="341.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(213 tok/s each)</text>
+<path d="M639.0,305.0 v-130.0 a4,4 0 0 1 4,-4 h24.0 a4,4 0 0 1 4,4 v130.0 z" fill="#257de0"/>
+<text x="655.0" y="164.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">1,811</text>
 <text x="655.0" y="325.0" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="400">12 streams</text>
-<text x="655.0" y="341.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(164 tok/s each)</text>
-<path d="M769.0,305.0 v-156.8 a4,4 0 0 1 4,-4 h24.0 a4,4 0 0 1 4,4 v156.8 z" fill="#257de0"/>
-<text x="785.0" y="137.2" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">2,173</text>
+<text x="655.0" y="341.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(179 tok/s each)</text>
+<path d="M769.0,305.0 v-159.2 a4,4 0 0 1 4,-4 h24.0 a4,4 0 0 1 4,4 v159.2 z" fill="#257de0"/>
+<text x="785.0" y="134.8" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">2,206</text>
 <text x="785.0" y="325.0" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="400">16 streams</text>
-<text x="785.0" y="341.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(154 tok/s each)</text>
+<text x="785.0" y="341.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(159 tok/s each)</text>
 <rect x="24.0" y="76.0" width="12.0" height="12.0" rx="3" fill="#257de0"/>
-<text x="42.0" y="86.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">Hyperflare: DFlash2, vision, 479K KV, C=16 (default)</text>
+<text x="42.0" y="86.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">Hyperflare: DFlash2, vision, 504K KV, C=16 (default)</text>
 <rect x="444.0" y="76.0" width="12.0" height="12.0" rx="3" fill="#f47230"/>
 <text x="462.0" y="86.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">SGLang: no speculation, FP4 KV, vision (max 4)</text>
 </svg>

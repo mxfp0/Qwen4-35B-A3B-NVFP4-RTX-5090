@@ -66,9 +66,11 @@ exec docker run --rm --name "qwen4-35b-a3b-$PORT-$$" \
   --entrypoint bash "$IMAGE" -lc '
     set -Eeuo pipefail
     TRUST_ARGS=()
-    if [[ "${AUTO_TRUST_LOCAL_DEV:-1}" == 1 && ! -f /root/.config/flare/trust.toml && -f /root/.config/flare/development-publisher.json ]]; then
+    if [[ "${AUTO_TRUST_LOCAL_DEV:-1}" == 1 && -f /root/.config/flare/development-publisher.json ]]; then
       FP="$(python3 -c "import hashlib, json; d = json.load(open(\"/root/.config/flare/development-publisher.json\")); print(hashlib.sha256(bytes(d[0][\"public_key\"])).hexdigest())")"
-      TRUST_ARGS=(--dangerously-approve-key "$FP" --dangerously-accept-publisher local-development)
+      if ! grep -qF "$FP" /root/.config/flare/trust.toml 2>/dev/null; then
+        TRUST_ARGS=(--dangerously-approve-key "$FP" --dangerously-accept-publisher local-development)
+      fi
     fi
     exec flare "$@" "${TRUST_ARGS[@]}"
   ' _ "${ARGS[@]}"

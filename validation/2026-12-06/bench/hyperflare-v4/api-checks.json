@@ -1,0 +1,36 @@
+{
+  "reasoning_effort": {
+    "off": {
+      "pass": true,
+      "content": "391",
+      "reasoning_chars": 0,
+      "seconds": 0.041
+    },
+    "low": {
+      "pass": true,
+      "content": "391",
+      "reasoning_chars": 3,
+      "seconds": 0.045
+    },
+    "high": {
+      "pass": true,
+      "content": "391",
+      "reasoning_chars": 14,
+      "seconds": 0.051
+    },
+    "xhigh": {
+      "pass": true,
+      "content": "391",
+      "reasoning_chars": 14,
+      "seconds": 0.051
+    }
+  },
+  "two_image": {
+    "first_pass": true,
+    "first_content": "red circle, blue square.",
+    "first_prompt_tokens": 162,
+    "repeat_cached_tokens": 162,
+    "first_s": 0.349,
+    "repeat_s": 0.294
+  }
+}
