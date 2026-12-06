@@ -256,16 +256,13 @@ and dynamic allocator fragmentation:
 ## Patches
 
 The `Dockerfile` fetches every upstream repository by immutable 40-character
-commit SHA and applies five small files from [patches/](patches):
+commit SHA and applies four small files from [patches/](patches):
 
 - [patches/inference_pr736_tests.patch](patches/inference_pr736_tests.patch):
-  cleanly rebases PR `#736`'s unit test in `phase_tests.rs` onto `v0.6.2+`.
+  cleanly rebases PR `#736`'s unit test in `phase_tests.rs` onto Hyperflare `main`.
 - [patches/recipes_pr166_merge.patch](patches/recipes_pr166_merge.patch):
-  resolves the overlap between PR `#167` (Qwen4-35B) and PR `#166` (6-way
-  DFlash2 fusion + multimodal M-RoPE alignment).
-- [patches/recipes_pr170_kimi3.patch](patches/recipes_pr170_kimi3.patch):
-  resolves the unrelated `kimi3/bootstrap.py` overlap when merging PR `#170`
-  (SM120 PDL decode hyperconnections + parallel GDN verify) on top of PR `#166`.
+  resolves the `qwen38/bootstrap.py` overlap between recipes `main` and PR
+  `#166` (6-way DFlash2 fusion + multimodal M-RoPE alignment).
 - [patches/flare_response_metrics.py](patches/flare_response_metrics.py):
   opt-in (`RESPONSE_METRICS=1`) vLLM-style per-request `metrics` for llama-swap.
 - [patches/radixark_ple_scale.py](patches/radixark_ple_scale.py): mounted at
@@ -339,19 +336,11 @@ profiling, microbenchmarks, and rejected options is in
 ## Credits
 
 - [NVIDIA/hyperflare-inference](https://github.com/NVIDIA/hyperflare-inference)
-  (`7e8da3b6` = `v0.6.2` + PRs [#732](https://github.com/NVIDIA/hyperflare-inference/pull/732),
-  [#734](https://github.com/NVIDIA/hyperflare-inference/pull/734),
-  [#742](https://github.com/NVIDIA/hyperflare-inference/pull/742),
-  [#746](https://github.com/NVIDIA/hyperflare-inference/pull/746),
-  [#749](https://github.com/NVIDIA/hyperflare-inference/pull/749), plus
-  [#736](https://github.com/NVIDIA/hyperflare-inference/pull/736)),
+  (`main` `20560244` plus PR [#736](https://github.com/NVIDIA/hyperflare-inference/pull/736)),
   [local-inference-lab/hyperflare-recipes](https://github.com/local-inference-lab/hyperflare-recipes)
-  (PRs [#167](https://github.com/local-inference-lab/hyperflare-recipes/pull/167),
-  [#160](https://github.com/local-inference-lab/hyperflare-recipes/pull/160),
-  [#166](https://github.com/local-inference-lab/hyperflare-recipes/pull/166),
-  [#170](https://github.com/local-inference-lab/hyperflare-recipes/pull/170)),
+  (`main` `ad286977` plus PR [#166](https://github.com/local-inference-lab/hyperflare-recipes/pull/166)),
   and [local-inference-lab/flashinfer](https://github.com/local-inference-lab/flashinfer)
-  (`fe69d2ee71`, PRs `#230`, `#218`, `#214`) for the Hyperflare runtime, Qwen4
+  (`main` `ac91d92a`) for the Hyperflare runtime, Qwen4
   Blackwell recipe, SM120 decode/prefill kernels, and FlashInfer backend.
 - [JMNI-Labs](https://huggingface.co/JMNI-Labs) for the `Qwen4-35B-A3B-NVFP4-Hybrid`
   checkpoint (combining RadixArk's ModelOpt NVFP4 routed MoE with calibrated

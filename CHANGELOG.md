@@ -5,6 +5,21 @@ Raw benchmark JSONs and logs live under [validation/](validation); profiling
 breakdowns and rejected experiments are documented in
 [EXPERIMENTS.md](EXPERIMENTS.md).
 
+## Unreleased — rebase onto upstream `main` (not yet rebuilt or benchmarked)
+
+### Changed
+
+- **Engine:** Hyperflare `main` `20560244` (adds merged `#757` cold-admission
+  retry and `#759` `b12x` device-constant allocator) plus PR `#736` (`bb64202f`).
+- **Recipes:** base moved from PR `#167` to `main` `ad286977`, which already
+  carries `#167`, `#160`, `#170` (as `#203`) and `#182`; only PR `#166`
+  (`0adbc868`) is merged on top. Dropped `patches/recipes_pr170_kimi3.patch`
+  and regenerated `patches/recipes_pr166_merge.patch` for `qwen38/bootstrap.py`.
+- **FlashInfer:** `main` `ac91d92a` (adds `#211` BF16 GEMV split-K floor and
+  `#236` `nvfp4_decode_tc` sub-capacity OOB fix).
+
+Benchmarks and README numbers below are from the 2026-12-05 build.
+
 ## 2026-12-05 — Hyperflare v0.6.2+, SM120 `nvfp4_decode_tc` MoE, PDL hyperconnections & parallel GDN verify
 
 Upgraded the entire Hyperflare/Recipes/FlashInfer stack to the latest SM120
