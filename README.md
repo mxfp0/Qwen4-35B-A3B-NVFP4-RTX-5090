@@ -122,7 +122,7 @@ Measured on December 6, 2026 with [scripts/bench.py](scripts/bench.py),
 `127.0.0.1:8041`. Raw results are in
 [validation/2026-12-06/bench/hyperflare-v4](validation/2026-12-06/bench/hyperflare-v4);
 all charts are generated from the committed JSON by [scripts/charts.py](scripts/charts.py).
-Earlier SGLang and Hyperflare baselines are documented in [CHANGELOG.md](CHANGELOG.md).
+Earlier builds are documented in [CHANGELOG.md](CHANGELOG.md).
 
 ### Prefill
 
@@ -248,7 +248,7 @@ and dynamic allocator fragmentation:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/context.dark.svg">
-  <img alt="KV tokens in 32 GB: Hyperflare C=16 default 503,808 and C=8 opt-in 544,768 compared with SGLang configurations" src="assets/context.light.svg">
+  <img alt="KV tokens in 32 GB: 503,808 with 16 streams (default) and 544,768 with MAX_CONCURRENCY=8" src="assets/context.light.svg">
 </picture>
 
 ## Patches
