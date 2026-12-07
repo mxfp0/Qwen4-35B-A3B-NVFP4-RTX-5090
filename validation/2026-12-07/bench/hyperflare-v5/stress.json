@@ -1,0 +1,65 @@
+{
+ "suite": "stress",
+ "label": "hyperflare-v5",
+ "started_unix": 1796654970.1907346,
+ "duration_s": 50.72067332267761,
+ "steps": [
+  {
+   "step": "distinct_250000",
+   "prompt_tokens": 250101,
+   "cached_tokens": 13,
+   "completion_tokens": 44,
+   "seconds": 10.027115340999444,
+   "pass": true
+  },
+  {
+   "step": "distinct_252000",
+   "prompt_tokens": 252125,
+   "cached_tokens": 13,
+   "completion_tokens": 46,
+   "seconds": 10.046645073998661,
+   "pass": true
+  },
+  {
+   "step": "distinct_254000",
+   "prompt_tokens": 254034,
+   "cached_tokens": 13,
+   "completion_tokens": 47,
+   "seconds": 10.1745956129962,
+   "pass": true
+  },
+  {
+   "step": "multiturn_0",
+   "prompt_tokens": 248057,
+   "cached_tokens": 13,
+   "completion_tokens": 110,
+   "seconds": 10.10649836200173,
+   "pass": true
+  },
+  {
+   "step": "multiturn_1",
+   "prompt_tokens": 248088,
+   "cached_tokens": 248057,
+   "completion_tokens": 284,
+   "seconds": 0.6770434040008695,
+   "pass": true
+  },
+  {
+   "step": "multiturn_2",
+   "prompt_tokens": 248139,
+   "cached_tokens": 248088,
+   "completion_tokens": 118,
+   "seconds": 0.21250104100181488,
+   "pass": true
+  },
+  {
+   "step": "long_output_238k",
+   "prompt_tokens": 238060,
+   "cached_tokens": 0,
+   "completion_tokens": 84,
+   "seconds": 9.084882317001757,
+   "pass": null
+  }
+ ],
+ "peak_vram_mib": 32022
+}

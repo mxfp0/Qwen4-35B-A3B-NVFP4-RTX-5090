@@ -1,0 +1,44 @@
+{
+ "suite": "concurrency",
+ "label": "hyperflare-v5",
+ "started_unix": 1796654892.4543598,
+ "duration_s": 29.773167848587036,
+ "runs": [
+  {
+   "streams": 1,
+   "aggregate_tok_s": 352.6460846661547,
+   "per_stream_tok_s": 357.4385082291175,
+   "ttft_p50_s": 0.04043026799627114
+  },
+  {
+   "streams": 2,
+   "aggregate_tok_s": 589.0675708308227,
+   "per_stream_tok_s": 304.2926384145615,
+   "ttft_p50_s": 0.017936512998858234
+  },
+  {
+   "streams": 4,
+   "aggregate_tok_s": 935.271664953895,
+   "per_stream_tok_s": 248.83195169426085,
+   "ttft_p50_s": 0.04068455349988653
+  },
+  {
+   "streams": 8,
+   "aggregate_tok_s": 1452.1041894594393,
+   "per_stream_tok_s": 217.67594147039603,
+   "ttft_p50_s": 0.15046726999935345
+  },
+  {
+   "streams": 12,
+   "aggregate_tok_s": 1866.5215792058889,
+   "per_stream_tok_s": 175.8234758382173,
+   "ttft_p50_s": 0.016700887001206866
+  },
+  {
+   "streams": 16,
+   "aggregate_tok_s": 2413.6797254823587,
+   "per_stream_tok_s": 163.95369848615445,
+   "ttft_p50_s": 0.00901867399807088
+  }
+ ]
+}
