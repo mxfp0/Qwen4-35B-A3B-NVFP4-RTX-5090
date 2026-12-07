@@ -92,7 +92,6 @@ The build now starts from upstream `main` of all three repos, which carries:
 ```bash
 for spec in \
   "local-inference-lab/flashinfer:232" \
-  "local-inference-lab/flashinfer:245" \
   "NVIDIA/hyperflare-inference:736" \
   "local-inference-lab/hyperflare-recipes:166" \
   "local-inference-lab/hyperflare-recipes:202"

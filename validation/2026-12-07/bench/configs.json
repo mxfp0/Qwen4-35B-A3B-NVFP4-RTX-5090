@@ -1,0 +1,100 @@
+{
+ "note": "KV token capacity at startup on one RTX 5090 32 GB (32,607 MiB visible). Hyperflare v5 measured December 7, 2026; v4 measured December 6, 2026; v1-v3 measured December 5, 2026; SGLang 0.5.24.dev1 baselines measured December 4, 2026.",
+ "configs": [
+  {
+   "id": "recipe",
+   "label": "SGLang cookbook: DFlash2, BF16 KV, vision",
+   "kv_tokens": 32768,
+   "requests": 2,
+   "note": "SGLang cookbook caps the pool at 32,768; Mamba slots cap concurrency to 2."
+  },
+  {
+   "id": "dflash-vision",
+   "label": "SGLang: DFlash2, FP8 KV, vision",
+   "kv_tokens": 182592,
+   "requests": 1,
+   "note": "Memory fraction 0.90. At 0.94 a 262,144 pool allocated but OOMed in QSA prefill near 163K."
+  },
+  {
+   "id": "dflash-patched",
+   "label": "SGLang patched: DFlash2, FP8 KV, text only",
+   "kv_tokens": 262144,
+   "requests": 1,
+   "note": "Previous SGLang default: five speed patches, Triton attention, vision tower skipped."
+  },
+  {
+   "id": "hyperflare",
+   "label": "Hyperflare v1: RadixArk, DFlash2, vision, 8 streams",
+   "kv_tokens": 450560,
+   "requests": 8,
+   "note": "Initial Hyperflare build on RadixArk NVFP4: 7,040 KV pages, 62 snapshot slots, C=8."
+  },
+  {
+   "id": "hyperflare-v2",
+   "label": "Hyperflare v2: Hybrid, DFlash2, vision, 16 streams",
+   "kv_tokens": 475136,
+   "requests": 16,
+   "note": "Hyperflare v0.6.1 build with W4A16 decode: 7,424 KV pages, 65 snapshot slots, C=16."
+  },
+  {
+   "id": "hyperflare-v3",
+   "label": "Hyperflare v3: Hybrid, DFlash2, vision, 16 streams",
+   "kv_tokens": 479232,
+   "requests": 16,
+   "note": "December 5 Hyperflare v0.6.2+ build: 7,488 KV pages (479,232 tokens), 66 snapshot slots, C=16."
+  },
+  {
+   "id": "hyperflare-v4",
+   "label": "Hyperflare v4: Hybrid, DFlash2, vision, 16 streams",
+   "kv_tokens": 503808,
+   "requests": 16,
+   "note": "December 6 build: 66 CUDA graphs (2,738 kernels), 7,872 KV pages (503,808 tokens), 69 snapshot slots, C=16."
+  },
+  {
+   "id": "hyperflare-v5",
+   "label": "Hyperflare: Hybrid, DFlash2, vision, 16 streams (default)",
+   "kv_tokens": 507904,
+   "requests": 16,
+   "note": "Default (Dec 7): JMNI-Labs NVFP4-Hybrid + Hyperflare main cb038670 (+ #736) + Recipes main 25492fac (+ #166, #202) + FlashInfer main 2041c6c4; 66 CUDA graphs (2,606 kernels, 560 MiB capture pool), 7,936 KV pages (507,904 tokens), 70 snapshot slots, C=16, vision + DFlash2, plus 28 GiB compressed host DRAM prefix cache."
+  },
+  {
+   "id": "hyperflare-v2-c8",
+   "label": "Hyperflare: Hybrid, DFlash2, vision, 8 streams (opt-in)",
+   "kv_tokens": 544768,
+   "requests": 8,
+   "note": "Exported with MAX_CONCURRENCY=8 (Dec 5 measurement): 8,512 KV pages (544,768 tokens), 75 snapshot slots."
+  },
+  {
+   "id": "nospec-fp4",
+   "label": "SGLang: no speculation, FP4 KV, vision, 4 streams",
+   "kv_tokens": 630208,
+   "requests": 4,
+   "note": "SGLang native FP4 KV without speculation."
+  }
+ ],
+ "vram_default_gib": {
+  "note": "From Hyperflare v5 startup log (23.1 GiB weights, 24.46 GiB loaded, 6.28 GiB cache budget, 32,022 MiB resident in nvidia-smi, 32,607 MiB total visible). Resident VRAM stays flat at 32,022 MiB across 254K stress.",
+  "segments": [
+   {
+    "id": "weights",
+    "label": "Weights: NVFP4 MoE, MXFP8 dense, vision & DFlash2",
+    "gib": 23.10
+   },
+   {
+    "id": "runtime",
+    "label": "Kernels, 66 CUDA graphs, scratch & context",
+    "gib": 1.89
+   },
+   {
+    "id": "kv",
+    "label": "KV cache & 70 snapshot slots (507,904 tokens, C=16)",
+    "gib": 6.28
+   },
+   {
+    "id": "free",
+    "label": "Unallocated device headroom",
+    "gib": 0.57
+   }
+  ]
+ }
+}

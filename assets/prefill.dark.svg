@@ -18,12 +18,12 @@
 <text x="459.1" y="292.0" font-size="12" fill="#9198a1" text-anchor="middle" font-weight="400">16K</text>
 <text x="651.7" y="292.0" font-size="12" fill="#9198a1" text-anchor="middle" font-weight="400">64K</text>
 <text x="844.3" y="292.0" font-size="12" fill="#9198a1" text-anchor="middle" font-weight="400">256K</text>
-<polyline points="80.0,191.6 267.6,161.9 459.5,144.5 555.8,139.0 747.9,144.0 840.0,152.7" fill="none" stroke="#338ced" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="80.0" cy="191.6" r="6" fill="#0d1117"/><circle cx="80.0" cy="191.6" r="4" fill="#338ced"/>
-<circle cx="267.6" cy="161.9" r="6" fill="#0d1117"/><circle cx="267.6" cy="161.9" r="4" fill="#338ced"/>
-<circle cx="459.5" cy="144.5" r="6" fill="#0d1117"/><circle cx="459.5" cy="144.5" r="4" fill="#338ced"/>
+<polyline points="80.0,192.3 267.6,154.0 459.5,141.8 555.8,139.0 747.9,144.4 840.0,152.8" fill="none" stroke="#338ced" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="80.0" cy="192.3" r="6" fill="#0d1117"/><circle cx="80.0" cy="192.3" r="4" fill="#338ced"/>
+<circle cx="267.6" cy="154.0" r="6" fill="#0d1117"/><circle cx="267.6" cy="154.0" r="4" fill="#338ced"/>
+<circle cx="459.5" cy="141.8" r="6" fill="#0d1117"/><circle cx="459.5" cy="141.8" r="4" fill="#338ced"/>
 <circle cx="555.8" cy="139.0" r="6" fill="#0d1117"/><circle cx="555.8" cy="139.0" r="4" fill="#338ced"/>
-<circle cx="747.9" cy="144.0" r="6" fill="#0d1117"/><circle cx="747.9" cy="144.0" r="4" fill="#338ced"/>
-<circle cx="840.0" cy="152.7" r="6" fill="#0d1117"/><circle cx="840.0" cy="152.7" r="4" fill="#338ced"/>
-<text x="840.0" y="140.7" font-size="12" fill="#e6edf3" text-anchor="end" font-weight="600">26,803</text>
+<circle cx="747.9" cy="144.4" r="6" fill="#0d1117"/><circle cx="747.9" cy="144.4" r="4" fill="#338ced"/>
+<circle cx="840.0" cy="152.8" r="6" fill="#0d1117"/><circle cx="840.0" cy="152.8" r="4" fill="#338ced"/>
+<text x="840.0" y="140.8" font-size="12" fill="#e6edf3" text-anchor="end" font-weight="600">26,789</text>
 </svg>

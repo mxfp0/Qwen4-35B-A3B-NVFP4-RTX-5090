@@ -1,0 +1,46 @@
+{
+  "reasoning_effort": {
+    "off": {
+      "pass": true,
+      "content": "391",
+      "reasoning_chars": 0,
+      "seconds": 0.039
+    },
+    "low": {
+      "pass": true,
+      "content": "391",
+      "reasoning_chars": 14,
+      "seconds": 0.048
+    },
+    "high": {
+      "pass": true,
+      "content": "391",
+      "reasoning_chars": 14,
+      "seconds": 0.026
+    },
+    "xhigh": {
+      "pass": true,
+      "content": "391",
+      "reasoning_chars": 14,
+      "seconds": 0.048
+    }
+  },
+  "two_image": {
+    "first_pass": true,
+    "first_content": "Red circle, blue square.",
+    "first_prompt_tokens": 166,
+    "repeat_cached_tokens": 166,
+    "first_s": 0.06,
+    "repeat_s": 0.026
+  },
+  "response_metrics": {
+    "time_to_first_token_ms": 13.533086999999998,
+    "mean_itl_ms": 3.864039333333334
+  },
+  "grammar_with_stop": {
+    "pass": true,
+    "content": "{\"answer\": 42, \"note\": \"hello ",
+    "finish_reason": "stop",
+    "seconds": 0.086
+  }
+}

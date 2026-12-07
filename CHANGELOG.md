@@ -5,21 +5,41 @@ Raw benchmark JSONs and logs live under [validation/](validation); profiling
 breakdowns and rejected experiments are documented in
 [EXPERIMENTS.md](EXPERIMENTS.md).
 
-## Unreleased — Move pins to recipes `main` lock set (FlashInfer #245 merged)
+## 2026-12-07 — Recipes `main` lock set, fused QSA output gate, 508K KV & 2,414 tok/s at C=16
 
-Not yet rebuilt or benchmarked on the RTX 5090.
+Moved all three upstream repositories to the coherent lock set from recipes
+`main` `25492fac` and validated the rebuilt core on the RTX 5090
+([validation/2026-12-07/bench/hyperflare-v5](validation/2026-12-07/bench/hyperflare-v5)).
 
 ### Changed
 
-- **FlashInfer:** `main` `2041c6c4` (PR `#245` merged unchanged, plus `#249`
-  prepare-phase fixes and other merged work) replaces the `#245` head pin.
-- **Recipes:** `main` `25492fac` (adds `#164`, `#206` fused QSA output gate,
+- **FlashInfer:** `main` `2041c6c4` (PR `#245` merged unchanged, plus `#229`
+  varlen attention register-spill pruning and `#249` prepare-phase fixes)
+  replaces the `#245` head pin.
+- **Recipes:** `main` `25492fac` (adds `#108` subspace steering sidecars,
+  `#164` DFlash2 fixes, `#206` fused QSA output gate and inactive-row masking,
   `#209`, `#215`) plus PR `#166` (`bd75cd50`) and PR `#202` (`b111f02f`); both
   heads now merge cleanly, so `patches/recipes_pr166_merge.patch` is removed.
-- **Engine:** Hyperflare `main` `cb038670` plus PR `#736` (`bb64202f`);
+- **Engine:** Hyperflare `main` `cb038670` (adds `#791` snapshot projection
+  scratch reuse, `#802`, `#808`, `#812` unified device probing, `#814` string
+  stops with strict grammars) plus PR `#736` (`bb64202f`);
   `patches/inference_pr736_tests.patch` is replaced by
-  `patches/inference_pr736_merge.patch`, which also resolves a new test-only
-  overlap in `cache_memory.rs`.
+  `patches/inference_pr736_merge.patch`, which resolves the test-module overlap
+  in `cache_memory.rs` and `phase_tests.rs`.
+
+### Measured gains (vs. 2026-12-06 Hyperflare v4)
+
+| Metric | Previous (v4, Dec 6) | Current (v5, Dec 7) |
+| --- | ---: | ---: |
+| Exported CUDA graphs / kernels | 66 graphs (`2,738` kernels, `582 MiB` pool) | **66 graphs (`2,606` kernels, `560 MiB` pool)** |
+| GPU KV pool (+ 28 GiB host cache) | 503,808 (`69` snaps) | **507,904 (`70` snaps)** |
+| Cold `flare run` startup | 29 s | **27 s** |
+| Single-stream decode (prose / code / math) | 360 / 449 / 814 tok/s | **367 / 536 / 922 tok/s** |
+| Coding-agent decode (`8K / 32K / 100K`, 30 turns) | 472 / 447 / 425 (`444` pooled, `6.10 ms/step`) | **494 / 480 / 442 (`468` pooled, `6.20 ms/step`)** |
+| Concurrent decode (`C=1 / 2 / 4 / 8 / 12 / 16`) | 397 / 568 / 862 / 1,330 / 1,811 / 2,206 | **353 / 589 / 935 / 1,452 / 1,867 / 2,414** |
+| Depth decode (`1K / 8K / 32K / 131K / 246K`) | 346 / 330 / 325 / 281 / 272 tok/s | **333 / 336 / 322 / 287 / 259 tok/s** |
+| Prefill (`4K / 16K / 32K / 131K / 254K`) | 24,697 / 28,695 / 29,940 / 28,800 / 26,803 tok/s (`9.48 s`) | **26,505 / 29,306 / 29,939 / 28,702 / 26,789 tok/s (`9.49 s`)** |
+| Needle / GSM8K / Peak VRAM | 9/9 / 197/200 / `32,004 MiB` | **9/9 / 196/200 / `32,022 MiB`** |
 
 ## 2026-12-06 — Rebase onto upstream `main`, ragged packed verification, SM120 MoE PDL & 504K KV
 
