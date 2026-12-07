@@ -5,6 +5,22 @@ Raw benchmark JSONs and logs live under [validation/](validation); profiling
 breakdowns and rejected experiments are documented in
 [EXPERIMENTS.md](EXPERIMENTS.md).
 
+## Unreleased — Move pins to recipes `main` lock set (FlashInfer #245 merged)
+
+Not yet rebuilt or benchmarked on the RTX 5090.
+
+### Changed
+
+- **FlashInfer:** `main` `2041c6c4` (PR `#245` merged unchanged, plus `#249`
+  prepare-phase fixes and other merged work) replaces the `#245` head pin.
+- **Recipes:** `main` `25492fac` (adds `#164`, `#206` fused QSA output gate,
+  `#209`, `#215`) plus PR `#166` (`bd75cd50`) and PR `#202` (`b111f02f`); both
+  heads now merge cleanly, so `patches/recipes_pr166_merge.patch` is removed.
+- **Engine:** Hyperflare `main` `cb038670` plus PR `#736` (`bb64202f`);
+  `patches/inference_pr736_tests.patch` is replaced by
+  `patches/inference_pr736_merge.patch`, which also resolves a new test-only
+  overlap in `cache_memory.rs`.
+
 ## 2026-12-06 — Rebase onto upstream `main`, ragged packed verification, SM120 MoE PDL & 504K KV
 
 Moved all three upstream repositories onto `main` and validated the rebuilt

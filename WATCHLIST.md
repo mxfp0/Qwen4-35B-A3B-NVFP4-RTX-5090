@@ -5,7 +5,7 @@ Tracked upstream PRs and checkpoint improvements relevant to serving Qwen4
 [Dockerfile](Dockerfile) instead of maintaining long-lived downstream forks;
 revisit and rebuild once these merge upstream.
 
-Last checked: **2026-12-06**
+Last checked: **2026-12-07**
 
 ## New PRs to adopt once merged
 
@@ -22,10 +22,29 @@ patch file.
 
 | Repo / PR | Status | Pinned in `Dockerfile` as | Local patch to retire |
 | --- | --- | --- | --- |
-| [local-inference-lab/hyperflare-recipes#166](https://github.com/local-inference-lab/hyperflare-recipes/pull/166) — `perf(dflash2,gdn_recovery,qwen38): fuse draft/context kernels, stream GDN commits, and shard top-k target verification` | Open | `RECIPES_PR166_REV` | [patches/recipes_pr166_merge.patch](patches/recipes_pr166_merge.patch) |
+| [local-inference-lab/hyperflare-recipes#166](https://github.com/local-inference-lab/hyperflare-recipes/pull/166) — `perf(dflash2,gdn_recovery,qwen38): fuse draft/context kernels, stream GDN commits, and shard top-k target verification` | Open | `RECIPES_PR166_REV` | — (head now merges `main` cleanly) |
 | [local-inference-lab/hyperflare-recipes#202](https://github.com/local-inference-lab/hyperflare-recipes/pull/202) — `fix(fixtures,recipes): pass allow_pinned=True on retired transient pools` | Open | `RECIPES_PR202_REV` | — (needed with Hyperflare `#759`) |
-| [local-inference-lab/flashinfer#245](https://github.com/local-inference-lab/flashinfer/pull/245) — `fix(b12x/moe): implement __reduce__ on _Nvfp4DecodeTcBundle for pickling` | Open | `FLASHINFER_REV` | — (1 commit on top of `ac91d92a`) |
-| [NVIDIA/hyperflare-inference#736](https://github.com/NVIDIA/hyperflare-inference/pull/736) — `fix(helios): zero reclaimed VMM-aliased snapshot KV pages before reuse` | Open | `HYPERFLARE_PR736_REV` | [patches/inference_pr736_tests.patch](patches/inference_pr736_tests.patch) |
+| [NVIDIA/hyperflare-inference#736](https://github.com/NVIDIA/hyperflare-inference/pull/736) — `fix(helios): zero reclaimed VMM-aliased snapshot KV pages before reuse` | Open | `HYPERFLARE_PR736_REV` | [patches/inference_pr736_merge.patch](patches/inference_pr736_merge.patch) |
+
+## Adopted upstream (2026-12-07)
+
+Pins moved to the coherent set that recipes `main` `25492fac` locks in `uv.lock`:
+
+- FlashInfer [#245](https://github.com/local-inference-lab/flashinfer/pull/245)
+  (`_Nvfp4DecodeTcBundle` pickling; merged unchanged as `6a98d923`) and
+  [#249](https://github.com/local-inference-lab/flashinfer/pull/249)
+  (b12x prepare-phase discovery starvation / HoL wait fixes), on `main` `2041c6c4`.
+- Recipes [#164](https://github.com/local-inference-lab/hyperflare-recipes/pull/164)
+  (DFlash2 draft config validation, M-RoPE alignment),
+  [#206](https://github.com/local-inference-lab/hyperflare-recipes/pull/206)
+  (fused QSA output gate + inactive-row masking for Qwen3.8/Qwen4),
+  [#209](https://github.com/local-inference-lab/hyperflare-recipes/pull/209) and
+  [#215](https://github.com/local-inference-lab/hyperflare-recipes/pull/215).
+  PR `#166`'s new head merges `main` itself, so `patches/recipes_pr166_merge.patch` is retired.
+- Hyperflare [#802](https://github.com/NVIDIA/hyperflare-inference/pull/802),
+  [#812](https://github.com/NVIDIA/hyperflare-inference/pull/812),
+  [#814](https://github.com/NVIDIA/hyperflare-inference/pull/814),
+  [#808](https://github.com/NVIDIA/hyperflare-inference/pull/808) and others on `main` `cb038670`.
 
 ## Adopted upstream (2026-12-06)
 

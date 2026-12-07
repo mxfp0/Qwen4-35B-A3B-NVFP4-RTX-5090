@@ -40,21 +40,21 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
 FROM rust-base AS hyperflare-src
 
 ARG HYPERFLARE_REPO=https://github.com/NVIDIA/hyperflare-inference.git
-ARG HYPERFLARE_REV=20560244975e772ffc41d9a93ca3fcaf6e8276fd
+ARG HYPERFLARE_REV=cb0386701d891ae83058424c77bca632d0fee200
 ARG HYPERFLARE_PR736_REV=bb64202f99fad460208d372478cb7f27ef715170
 
-COPY patches/inference_pr736_tests.patch /opt/patches/inference_pr736_tests.patch
+COPY patches/inference_pr736_merge.patch /opt/patches/inference_pr736_merge.patch
 
-# Clone Hyperflare main (incl. merged #757 cold-admission retry, #759 b12x device-constant allocator) and merge pinned PR #736 (VMM snapshot zeroing)
+# Clone Hyperflare main (incl. merged #757, #759, #802, #812, #814, #808) and merge pinned PR #736 (VMM snapshot zeroing)
 RUN git clone --filter=blob:none "${HYPERFLARE_REPO}" /opt/hyperflare-inference \
     && cd /opt/hyperflare-inference \
     && git config user.name "build" && git config user.email "build@local" \
     && git checkout "${HYPERFLARE_REV}" \
     && git fetch origin "${HYPERFLARE_PR736_REV}" \
     && (git merge --no-commit FETCH_HEAD || true) \
-    && git checkout --ours -- helios/src/server/runtime/phase_tests.rs \
-    && git apply /opt/patches/inference_pr736_tests.patch \
-    && git add helios/src/server/runtime/phase_tests.rs \
+    && git checkout --ours -- helios/src/server/runtime/phase_tests.rs helios/src/scheduler/cache_memory.rs \
+    && git apply /opt/patches/inference_pr736_merge.patch \
+    && git add helios/src/server/runtime/phase_tests.rs helios/src/scheduler/cache_memory.rs \
     && test -z "$(git diff --name-only --diff-filter=U)" \
     && git commit -m "Merge PR #736"
 
@@ -87,28 +87,21 @@ RUN --mount=type=cache,id=hyperflare-cargo-home,target=/cargo-cache,sharing=lock
 FROM base AS recipes-src
 
 ARG RECIPES_REPO=https://github.com/local-inference-lab/hyperflare-recipes.git
-ARG RECIPES_REV=ad286977fa7c2466c56d0861332a8215991173b7
+ARG RECIPES_REV=25492fac3a1d117f6a020e5335a6aa1123410da5
 
-# Clone Hyperflare recipes main (incl. merged #167, #160, #170/#203, #182, staged compile, packed verification)
+# Clone Hyperflare recipes main (incl. merged #170/#203, #182, #164, #206 fused QSA output gate, #209, #215)
 RUN git clone --filter=blob:none "${RECIPES_REPO}" /opt/hyperflare-recipes \
     && cd /opt/hyperflare-recipes \
     && git checkout "${RECIPES_REV}"
 
-ARG RECIPES_PR166_REV=0adbc868ec91c4d034205683116e3d521f8fdac1
-ARG RECIPES_PR202_REV=a78d2b4c50a99d2b17eaf2910779673b6551300e
-
-COPY patches/recipes_pr166_merge.patch /opt/patches/recipes_pr166_merge.patch
+ARG RECIPES_PR166_REV=bd75cd50b8daaf964ccdce830dd995d2c74b8b38
+ARG RECIPES_PR202_REV=b111f02fa6fde14116aa45e14938034dd8f68341
 
 # Merge pinned PRs #166 (DFlash2 fusion + sparse top-k verify) and #202 (allow_pinned=True on retired transient pools)
 RUN cd /opt/hyperflare-recipes \
     && git config user.name "build" && git config user.email "build@local" \
     && git fetch origin "${RECIPES_PR166_REV}" \
-    && (git merge --no-commit FETCH_HEAD || true) \
-    && git checkout HEAD -- hyperflare_recipes/recipes/qwen38/bootstrap.py \
-    && git apply /opt/patches/recipes_pr166_merge.patch \
-    && git add hyperflare_recipes/recipes/qwen38/bootstrap.py \
-    && test -z "$(git diff --name-only --diff-filter=U)" \
-    && git commit -m "Merge PR #166" \
+    && git merge --no-edit FETCH_HEAD \
     && git fetch origin "${RECIPES_PR202_REV}" \
     && git merge --no-edit FETCH_HEAD
 
@@ -123,9 +116,9 @@ COPY --from=hyperflare-src /opt/hyperflare-inference/ignition /opt/hyperflare-in
 # Copy only dependency manifests from hyperflare-recipes first so code-only recipe changes keep the .venv layer cached
 COPY --from=recipes-src /opt/hyperflare-recipes/pyproject.toml /opt/hyperflare-recipes/uv.lock /opt/hyperflare-recipes/
 
-ARG FLASHINFER_REV=519d04bb32ce0dd8e866fc7051c8d4a95b7c94dc
+ARG FLASHINFER_REV=2041c6c49425db9aee9b455a9d70215281b2e4e1
 
-# Point recipes at local ignition, prebuilt flare-heliopause wheel, and pinned FlashInfer main + PR #245
+# Point recipes at local ignition, prebuilt flare-heliopause wheel, and pinned FlashInfer main (incl. merged #245)
 RUN --mount=type=bind,from=heliopause-builder,source=/out/wheels,target=/opt/wheels \
     FLASHINFER_REV="${FLASHINFER_REV}" python3 - <<'PY'
 import os, re
