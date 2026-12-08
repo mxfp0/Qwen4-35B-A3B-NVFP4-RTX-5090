@@ -8,27 +8,52 @@ description: >-
 
 # Qwen4 RTX 5090 Release Visuals & X Copy
 
-Project-scoped visual identity and announcement rules matched directly to
-[assets/banner.jpeg](../../../assets/banner.jpeg).
+Project-scoped visual identity and announcement rules built on
+`~/ai/qwen4_background.jpeg` as the background base and
+[assets/banner.jpeg](../../../assets/banner.jpeg) as the typography and logo
+style reference.
 
-## Visual Identity (Match `assets/banner.jpeg`, Never Generic SaaS Slop)
+## Visual Identity (Background Base + Banner Text Style, Never Generic SaaS Slop)
 
-Always pass `assets/banner.jpeg` as a reference image when generating release
-posters or cards.
+Always pass **both** reference images when generating release posters or cards:
+
+1. **Background base:** `~/ai/qwen4_background.jpeg` (`2720×1530`, 16:9) — the
+   clean, text-free version of the banner. Use it directly as the base canvas
+   and preserve its diagonal lightning strike, halftone dot-matrix aura, and
+   swirling violet horizon.
+2. **Text & logo style reference:** `assets/banner.jpeg` — match its exact
+   title typography, 3D pixel extrusion, cyan/violet rim lighting, and glowing
+   Qwen emblem.
 
 - **Aesthetic:** retro-cosmic 8-bit/16-bit pixel-art & halftone-dithered sci-fi
-  editorial poster (CRT/magazine print feel, crisp Bayer/halftone gradients).
-- **Palette:** deep cosmic indigo/violet sky (`#09081b` → `#1b1442`), magenta
-  and electric purple nebula (`#b942f5`, `#e25cf0`), warm sunset amber/orange
-  horizon (`#ff7a2f`, `#ffb347`), crisp off-white/cream display text (`#f7f3e8`),
-  and subtle cyan/gold highlights for key numbers.
-- **Avoid:** generic SaaS bento-box grids, frosted glassmorphism cards, neon
-  cyberpunk clichés, stock 3D GPU renders, crowded tiny footnotes, or walls of
-  badges.
-- **Composition (16:9):**
-  - Strong atmospheric horizon / pixel-dithered cosmic backdrop continuing the
-    visual world of `assets/banner.jpeg`.
-  - Bold retro pixel/geometric display title (model + milestone + hardware).
+  editorial poster (crisp Ben-Day halftone gradients, sharp pixel stair-steps,
+  electric cyan-and-violet lightning bloom).
+- **Text Style (Match `assets/banner.jpeg`):**
+  - Heavy, blocky 8-bit/16-bit arcade pixel display letterforms with crisp
+    stepped corners (matching `Qwen4` and `35B-A3B` in `assets/banner.jpeg`).
+  - Bright icy-white to cool pale-lavender letter faces (`#fefeff` → `#e6e8fa`)
+    with a dark violet-indigo 3D drop extrusion (`#3a237c`), crisp electric-cyan
+    and violet beveled edge highlights, and a soft purple-cyan outer glow.
+  - Use this pixel-bevel display treatment for the hero title and headline
+    numbers, paired with clean uppercase pixel/geometric text for sublabels,
+    the Cyber GLP strip, and the footer.
+  - When showing the Qwen emblem, match the glowing hexagonal cyan-rimmed
+    violet pinwheel from `assets/banner.jpeg`.
+- **Palette:** pitch-black starry cosmic void (`#010202` → `#0b071e`), electric
+  violet/magenta halftone nebula and swirling horizon (`#8f53d7`, `#c04bff`,
+  `#3a237c`), electric cyan lightning arcs and rim highlights (`#76c5ee` →
+  `#b8f2ff`) with white-hot core (`#fefeff`), and cool icy-white display text
+  (`#f0f1f9` → `#fefeff`).
+- **Avoid:** generic SaaS bento-box grids, frosted glassmorphism cards, warm
+  orange/amber gradients that clash with the purple-cyan palette, stock 3D GPU
+  renders, crowded tiny footnotes, or walls of badges.
+- **Composition (16:9 on `~/ai/qwen4_background.jpeg`):**
+  - Keep the diagonal lightning bolt on the right and the swirling violet
+    horizon along the bottom from `~/ai/qwen4_background.jpeg` intact; anchor
+    the title and metrics in the clean dark starry left/upper-left area so text
+    never fights the bright lightning core.
+  - Bold pixel-extruded display title in the style of `assets/banner.jpeg`
+    (model + milestone + hardware).
   - At most **3–5 big, scannable headline metrics** integrated organically into
     the poster layout (never a dense 12-tile spreadsheet).
   - Always include a clean retro double-bordered **Cyber GLP opt-in** callout
@@ -44,7 +69,8 @@ After generating any image, inspect it directly with `read_file` and verify:
 1. Every digit, unit (`tok/s`, `ms/step`, `K`, `GB`), and model/repo spelling
    is 100% letter-for-letter accurate against the committed benchmark JSON.
 2. Zero garbled sub-text, broken pixel alignment, or invented claims.
-3. Matches the palette and texture of `assets/banner.jpeg` cleanly.
+3. Faithfully uses `~/ai/qwen4_background.jpeg` as the background base and
+   matches the pixel-bevel typography, glow, and palette of `assets/banner.jpeg`.
 
 ## X Post Copy Standard
 
