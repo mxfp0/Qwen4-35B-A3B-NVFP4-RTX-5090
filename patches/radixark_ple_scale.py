@@ -13,15 +13,20 @@ if new not in t:
 
 ple_p = ROOT / "ple.py"
 t = ple_p.read_text()
-old = '''            if scale.dtype != torch.bfloat16 or scale.shape != (1,) or not bool(torch.isfinite(scale.float()).all() & (scale.float() > 0).all()):
+# Recipes before #223 check `scale.shape != (1,)`; from #223 on they also accept a 0-d scale.
+edits = []
+for shape_check in ("scale.shape != (1,)", "scale.shape not in ((), (1,))"):
+    old = f'''            if scale.dtype != torch.bfloat16 or {shape_check} or not bool(torch.isfinite(scale.float()).all() & (scale.float() > 0).all()):
                 raise ValueError("FP8 PLE global scale must be a finite positive BF16 scalar")'''
-new = '''            if scale.dtype not in (torch.bfloat16, torch.float32) or scale.shape != (1,) or not bool(torch.isfinite(scale.float()).all() & (scale.float() > 0).all()):
+    new = f'''            if scale.dtype not in (torch.bfloat16, torch.float32) or {shape_check} or not bool(torch.isfinite(scale.float()).all() & (scale.float() > 0).all()):
                 raise ValueError("FP8 PLE global scale must be a finite positive BF16/FP32 scalar")
             if scale.dtype != torch.bfloat16:
                 scale = scale.to(torch.bfloat16)'''
-if new not in t:
-    assert t.count(old) == 1, "ple.py anchor not found"
-    ple_p.write_text(t.replace(old, new))
+    edits.append((old, new))
+if not any(new in t for _, new in edits):
+    matches = [(old, new) for old, new in edits if t.count(old) == 1]
+    assert len(matches) == 1, "ple.py anchor not found"
+    ple_p.write_text(t.replace(*matches[0]))
 
 rec_p = ROOT / "recipe.py"
 t = rec_p.read_text()

@@ -5,6 +5,22 @@ Raw benchmark JSONs and logs live under [validation/](validation); profiling
 breakdowns and rejected experiments are documented in
 [EXPERIMENTS.md](EXPERIMENTS.md).
 
+## Unreleased — Recipes #166 and FlashInfer #232 merged upstream
+
+Not yet rebuilt or benchmarked on the RTX 5090.
+
+### Changed
+
+- **Recipes:** `main` `e7b4549d` (adds merged `#166`, `#223`, `#226`, `#239`)
+  plus PR `#202` (`edf9e3da`). The `#166` merge step and `RECIPES_PR166_REV` are removed.
+- **FlashInfer:** `main` `36048656` (adds merged `#232` MXFP8 `tma_a16`
+  candidates and SM120 decode work in `#246`, `#255`, `#272`).
+- **Engine:** Hyperflare `main` `60f01cb2` plus PR `#736`;
+  `patches/inference_pr736_merge.patch` now also resolves `runtime.rs`.
+- **Patches:** `patches/radixark_ple_scale.py` accepts both the old and the
+  `#223` PLE scale shape check. `patches/nvfp4_kv_cache.py` and
+  `patches/glp_residual_steering.py` apply unchanged.
+
 ## 2026-12-08 — Inline NVFP4 QSA KV cache default (`852K` GPU KV, `750K` needle, `30.3K` prefill)
 
 Added an inline 144-byte NVFP4 QSA KV cache matching Qwen4's native block-16

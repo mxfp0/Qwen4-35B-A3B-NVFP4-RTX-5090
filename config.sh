@@ -15,24 +15,22 @@ GLP_FILENAME="qwen4-perlayer-glp.gguf"
 GLP_SHA256="601c1809d58cf3c95bf5170c631b389eb659171aaafbb65fd8057bf99ccc7f7e"
 GLP_DIR="${GLP_DIR:-$MODEL_ROOT/msuiche/qwen4-cyber}"
 
-# Pinned Hyperflare stack (inspected & verified 2026-12-07, matching recipes main uv.lock):
-# - NVIDIA/hyperflare-inference main cb038670 (incl. merged #757, #759, #802, #812, #814, #808)
+# Pinned Hyperflare stack (inspected 2026-12-08, matching recipes main uv.lock):
+# - NVIDIA/hyperflare-inference main 60f01cb2 (incl. merged #812, #814, #715, #726, #849, #851)
 #   + PR #736 bb64202f (VMM snapshot zeroing, incl. single-GPU Local fix)
-# - local-inference-lab/hyperflare-recipes main 25492fac (incl. merged #170 as #203, #182, #164, #206, #209, #215)
-#   + PR #166 bd75cd50 (DFlash2 fusion, sparse top-k verify, single-CTA commit, M-RoPE)
-#   + PR #202 b111f02f (allow_pinned=True on retired transient fixture/bootstrap pools for #759)
-# - local-inference-lab/flashinfer main 2041c6c4 (incl. merged #236, #211, #241, #245 bundle pickling, #249 prep fixes)
+# - local-inference-lab/hyperflare-recipes main e7b4549d (incl. merged #166 DFlash2 fusion, #206, #223, #226, #239)
+#   + PR #202 edf9e3da (allow_pinned=True on retired transient fixture/bootstrap pools for #759)
+# - local-inference-lab/flashinfer main 36048656 (incl. merged #232 MXFP8 tma_a16, #245, #246, #255, #272 SM120 decode)
 #   + patches/nvfp4_kv_cache.py (inline 144-byte Qwen4 QAT NVFP4 QSA KV cache on SM120; KV_FORMAT=nvfp4 default)
 HYPERFLARE_REPO="https://github.com/NVIDIA/hyperflare-inference.git"
-HYPERFLARE_REV="cb0386701d891ae83058424c77bca632d0fee200"
+HYPERFLARE_REV="60f01cb276c7ddaba8087793cd1f1c4dd4b84e6a"
 HYPERFLARE_PR736_REV="bb64202f99fad460208d372478cb7f27ef715170"
 
 RECIPES_REPO="https://github.com/local-inference-lab/hyperflare-recipes.git"
-RECIPES_REV="25492fac3a1d117f6a020e5335a6aa1123410da5"
-RECIPES_PR166_REV="bd75cd50b8daaf964ccdce830dd995d2c74b8b38"
-RECIPES_PR202_REV="b111f02fa6fde14116aa45e14938034dd8f68341"
+RECIPES_REV="e7b4549d50f5659943984bfd8c52559b7cdeb907"
+RECIPES_PR202_REV="edf9e3dad00b93facc254b92f181cb73a5138bc3"
 
-FLASHINFER_REV="2041c6c49425db9aee9b455a9d70215281b2e4e1"
+FLASHINFER_REV="36048656e1ba94e32ddc4fb8c7d52a1a678da2e2"
 
-IMAGE="${IMAGE:-qwen4-hyperflare-rtx5090:main-20261208-nvfp4-kv}"
+IMAGE="${IMAGE:-qwen4-hyperflare-rtx5090:main-20261208b-nvfp4-kv}"
 FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-qwen4}"

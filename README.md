@@ -272,8 +272,9 @@ commit SHA and applies small files from [patches/](patches):
   (`paged_kv_write`, `_SelectedPositionPagedForwardKernel`, `qsa`) and the
   `qwen38` recipe (`+67.7%` GPU KV capacity).
 - [patches/inference_pr736_merge.patch](patches/inference_pr736_merge.patch):
-  resolves PR `#736`'s test-module overlaps with Hyperflare `main` in
-  `phase_tests.rs` and `cache_memory.rs` (keeps both sides' tests).
+  resolves PR `#736`'s overlaps with Hyperflare `main`: keeps both sides' tests
+  in `phase_tests.rs` and `cache_memory.rs`, and keeps the KV page zeroing call
+  after `reserve_and_pack` in `runtime.rs` next to `main`'s feedback assert.
 - [patches/flare_response_metrics.py](patches/flare_response_metrics.py):
   opt-in (`RESPONSE_METRICS=1`) vLLM-style per-request `metrics` for llama-swap.
 - [patches/radixark_ple_scale.py](patches/radixark_ple_scale.py): mounted at
@@ -396,12 +397,11 @@ profiling, microbenchmarks, and rejected options is in
 ## Credits
 
 - [NVIDIA/hyperflare-inference](https://github.com/NVIDIA/hyperflare-inference)
-  (`main` `cb038670` plus PR [#736](https://github.com/NVIDIA/hyperflare-inference/pull/736)),
+  (`main` `60f01cb2` plus PR [#736](https://github.com/NVIDIA/hyperflare-inference/pull/736)),
   [local-inference-lab/hyperflare-recipes](https://github.com/local-inference-lab/hyperflare-recipes)
-  (`main` `25492fac` plus PRs [#166](https://github.com/local-inference-lab/hyperflare-recipes/pull/166)
-  and [#202](https://github.com/local-inference-lab/hyperflare-recipes/pull/202)),
+  (`main` `e7b4549d` plus PR [#202](https://github.com/local-inference-lab/hyperflare-recipes/pull/202)),
   and [local-inference-lab/flashinfer](https://github.com/local-inference-lab/flashinfer)
-  (`main` `2041c6c4`)
+  (`main` `36048656`)
   for the Hyperflare runtime, Qwen4 Blackwell recipe, SM120 decode/prefill
   kernels, and FlashInfer backend.
 - [JMNI-Labs](https://huggingface.co/JMNI-Labs) for the `Qwen4-35B-A3B-NVFP4-Hybrid`
