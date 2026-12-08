@@ -17,9 +17,18 @@ fetch() {
 fetch "$DRAFT_REPO" "$DRAFT_REVISION" "$DRAFT_DIR"
 fetch "$MODEL_REPO" "$MODEL_REVISION" "$MODEL_DIR"
 
+if [[ "${CYBER_GLP:-0}" == 1 && -z "${STEERING_SIDECAR:-}" && -z "${STEERING_GGUF:-}" ]]; then
+  mkdir -p "$GLP_DIR"
+  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e HF_HUB_DISABLE_XET=1 ${HF_TOKEN:+-e HF_TOKEN} \
+    -v "$GLP_DIR:/glp" -v "$SCRIPT_DIR/scripts/convert_glp_gguf.py:/opt/convert_glp_gguf.py:ro" \
+    --entrypoint /opt/hyperflare-recipes/.venv/bin/python "$IMAGE" /opt/convert_glp_gguf.py \
+      --repo "$GLP_REPO" --revision "$GLP_REVISION" --filename "$GLP_FILENAME" \
+      --sha256 "$GLP_SHA256" --download-dir /glp --output /glp/qwen4-perlayer-glp.safetensors
+fi
+
 if [[ "${SKIP_EXPORT:-0}" != 1 ]]; then
-  EXISTING_CORE="$(find "$FLARE_CACHE_DIR/cache/flare/cores" -name model.safetensors -type f 2>/dev/null | sort | tail -n 1 || true)"
-  if [[ -z "$EXISTING_CORE" || "${FORCE_EXPORT:-0}" == 1 ]]; then
+  EXISTING_CORE="$(find "$FLARE_CACHE_DIR/cache/flare/cores" -name model.safetensors -type f -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2- || true)"
+  if [[ -z "$EXISTING_CORE" || "${FORCE_EXPORT:-0}" == 1 || "${CYBER_GLP:-0}" == 1 || -n "${STEERING_GGUF:-}" || -n "${STEERING_SIDECAR:-}" ]]; then
     "$SCRIPT_DIR/export.sh"
   else
     echo "[qwen4] reusing exported core $EXISTING_CORE (set FORCE_EXPORT=1 to re-export)"

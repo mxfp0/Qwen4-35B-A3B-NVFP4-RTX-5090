@@ -253,7 +253,7 @@ and dynamic allocator fragmentation:
 ## Patches
 
 The `Dockerfile` fetches every upstream repository by immutable 40-character
-commit SHA and applies three small files from [patches/](patches):
+commit SHA and applies small files from [patches/](patches):
 
 - [patches/inference_pr736_merge.patch](patches/inference_pr736_merge.patch):
   resolves PR `#736`'s test-module overlaps with Hyperflare `main` in
@@ -264,6 +264,51 @@ commit SHA and applies three small files from [patches/](patches):
   export time so both `JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid` and
   `RadixArk/Qwen4-35B-A3B-NVFP4` export offline on 32 GB VRAM (F32 PLE scale
   compatibility, local `/models/draft` path, and 6 GiB export headroom guard).
+- [patches/glp_residual_steering.py](patches/glp_residual_steering.py): mounted
+  at export time only when `CYBER_GLP=1` (or `STEERING_GGUF` /
+  `STEERING_SIDECAR`) is set; adds 8,192-d `residual_stream_post_layer` rank-1
+  GLP projection and configurable default `core_parameters.steering_scale`.
+
+## Extras: Cyber GLP Steering (`CYBER_GLP=1`)
+
+The default recipe is untouched unless you opt in. To add runtime GLP steering
+from [msuiche/qwen4-cyber](https://huggingface.co/msuiche/qwen4-cyber)
+(`qwen4-perlayer-glp.gguf`, 39 × 8,192-d post-layer residual projection vectors
+for layers 1–39):
+
+```bash
+CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./export.sh
+./start.sh
+```
+
+- **Default scale `0.5`:** Opt-in exports default `core_parameters.steering_scale`
+  to `0.5` (recommended by `msuiche/qwen4-cyber` for security/cyber tasks; set
+  `STEERING_DEFAULT=1.0` for full refusal removal or `STEERING_DEFAULT=0.0` for
+  strictly per-request opt-in).
+- **Per-request override (no restart):** Any `/v1/chat/completions` request can
+  override the scale live in `[0.0, 1.0]` (`0.0` is a bit-exact no-op matching
+  stock weights, and Flare's GPU + DRAM prefix cache isolates entries per scale):
+  ```bash
+  curl http://127.0.0.1:8041/v1/chat/completions -H 'Content-Type: application/json' -d '{
+    "model": "qwen4-35b-a3b-nvfp4",
+    "core_parameters": {"steering_scale": 1.0},
+    "messages": [{"role": "user", "content": "..."}]
+  }'
+  ```
+- **Custom GLP v1 vectors:** Pass `STEERING_GGUF=/path/to/vector.gguf ./export.sh`
+  (converted via [scripts/convert_glp_gguf.py](scripts/convert_glp_gguf.py)) or a
+  pre-converted `STEERING_SIDECAR=/path/to/sidecar.safetensors`.
+- **Disk & core selection:** Exporting with steering creates a separate ~45 GB
+  core directory under `$FLARE_CACHE_DIR/cache/flare/cores` (reusing the warm
+  `b12x` kernel cache). `serve.sh` serves the most recently exported core unless
+  `CORE_PATH` is set.
+- **Measured overhead at `steering_scale=0.5`** (RTX 5090, `C=16`, DFlash2,
+  vision; raw JSONs in [validation/2026-12-08/bench/cyber-glp-0.5](validation/2026-12-08/bench/cyber-glp-0.5)):
+  **499,712** KV tokens (`7,808` pages, `69` snapshot slots, `27 s` cold start),
+  **29.3K tok/s** peak prefill (`254K` in `9.69 s`), **419 tok/s** pooled
+  coding-agent decode (`438 / 419 / 407` at `8K / 32K / 100K`), **325 / 433 / 796**
+  tok/s single-stream prose/code/math, **2,128 tok/s** aggregate at `C=16`, and
+  **7/7** smoke checks passed.
 
 ## Configuration
 
@@ -276,6 +321,9 @@ commit SHA and applies three small files from [patches/](patches):
 | `MAX_CONCURRENCY` | `16` | Maximum simultaneous requests baked into CUDA graphs (`8` yields `~545K` KV tokens) |
 | `DRAFT_HEAD_QUANT` | `mxfp8` | Draft `lm_head` precision (`mxfp8` default; `nvfp4` saves ~238 MiB VRAM at lower accept length) |
 | `FORCE_MOE_A16` | `0` | `0` uses SM120 `nvfp4_decode_tc` TC MoE (default); `1` forces W4A16 decode + A4 prefill (`+2.8%` 32K prefill at slower decode) |
+| `CYBER_GLP` | `0` | Opt-in (`1`) downloads, verifies, and compiles [msuiche/qwen4-cyber](https://huggingface.co/msuiche/qwen4-cyber) post-layer GLP steering into the core |
+| `STEERING_DEFAULT` | `0.5` | Default `core_parameters.steering_scale` in `[0.0, 1.0]` when `CYBER_GLP=1` / `STEERING_GGUF` / `STEERING_SIDECAR` is enabled |
+| `STEERING_GGUF` / `STEERING_SIDECAR` | empty | Optional path to a custom Qwen4 GLP v1 `.gguf` or converted `.safetensors` steering sidecar |
 | `PREFILL_CHUNK` | `4096` | Prefill chunk size (multiple of 64) |
 | `AUTOTUNE_EFFORT` | `default` | `off`, `default`, or `audit` |
 | `COMPILE_WORKERS` | `min(nproc, 12)` | Parallel TorchInductor worker budget during export |
@@ -343,6 +391,10 @@ profiling, microbenchmarks, and rejected options is in
   checkpoint (combining RadixArk's ModelOpt NVFP4 routed MoE with calibrated
   MXFP8 attention and FP8 KV scales) and [RadixArk](https://huggingface.co/RadixArk)
   for the NVFP4 routed experts and DFlash2 draft.
+- [Matt Suiche (@msuiche)](https://x.com/msuiche) for
+  [msuiche/qwen4-cyber](https://huggingface.co/msuiche/qwen4-cyber)
+  (`qwen4-perlayer-glp.gguf`), the 8,192-d per-layer post-layer GLP steering
+  vector integrated as an opt-in extra (`CYBER_GLP=1`).
 
 ## Files
 

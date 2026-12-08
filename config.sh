@@ -8,6 +8,13 @@ MODEL_ROOT="${MODEL_ROOT:-$HOME/models}"
 MODEL_DIR="${MODEL_DIR:-$MODEL_ROOT/JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid}"
 DRAFT_DIR="${DRAFT_DIR:-$MODEL_ROOT/RadixArk/Qwen4-35B-A3B-Dflash2}"
 
+# Optional GLP v1 post-layer residual steering extra (opt-in via CYBER_GLP=1)
+GLP_REPO="msuiche/qwen4-cyber"
+GLP_REVISION="836f9dc90e8d3d0fa4fc175c1a631360cec4bdc4"
+GLP_FILENAME="qwen4-perlayer-glp.gguf"
+GLP_SHA256="601c1809d58cf3c95bf5170c631b389eb659171aaafbb65fd8057bf99ccc7f7e"
+GLP_DIR="${GLP_DIR:-$MODEL_ROOT/msuiche/qwen4-cyber}"
+
 # Pinned Hyperflare stack (inspected & verified 2026-12-07, matching recipes main uv.lock):
 # - NVIDIA/hyperflare-inference main cb038670 (incl. merged #757, #759, #802, #812, #814, #808)
 #   + PR #736 bb64202f (VMM snapshot zeroing, incl. single-GPU Local fix)

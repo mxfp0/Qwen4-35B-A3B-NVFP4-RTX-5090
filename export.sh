@@ -10,6 +10,10 @@ AUTOTUNE_EFFORT="${AUTOTUNE_EFFORT:-default}"
 DRAFT_HEAD_QUANT="${DRAFT_HEAD_QUANT:-mxfp8}"
 FORCE_MOE_A16="${FORCE_MOE_A16:-0}"
 SPEC="${SPEC:-dflash2}"
+CYBER_GLP="${CYBER_GLP:-0}"
+STEERING_DEFAULT="${STEERING_DEFAULT:-0.5}"
+STEERING_GGUF="${STEERING_GGUF:-}"
+STEERING_SIDECAR="${STEERING_SIDECAR:-}"
 DEFAULT_WORKERS="$(nproc 2>/dev/null || echo 8)"
 (( DEFAULT_WORKERS > 12 )) && DEFAULT_WORKERS=12
 COMPILE_WORKERS="${COMPILE_WORKERS:-$DEFAULT_WORKERS}"
@@ -21,6 +25,35 @@ docker image inspect "$IMAGE" >/dev/null 2>&1 || die "Image $IMAGE missing; run 
 [[ "$SPEC" != dflash2 || -f "$DRAFT_DIR/model.safetensors" ]] || die "Draft weights missing at $DRAFT_DIR; run $SCRIPT_DIR/install.sh"
 
 mkdir -p "$FLARE_CACHE_DIR/cache" "$FLARE_CACHE_DIR/config"
+
+RESOLVED_SIDECAR=""
+if [[ -n "$STEERING_SIDECAR" ]]; then
+  [[ -f "$STEERING_SIDECAR" ]] || die "STEERING_SIDECAR not found: $STEERING_SIDECAR"
+  RESOLVED_SIDECAR="$(realpath "$STEERING_SIDECAR")"
+elif [[ -n "$STEERING_GGUF" ]]; then
+  [[ -f "$STEERING_GGUF" ]] || die "STEERING_GGUF not found: $STEERING_GGUF"
+  GGUF_ABS="$(realpath "$STEERING_GGUF")"
+  mkdir -p "$FLARE_CACHE_DIR/steering"
+  OUT_NAME="$(basename "${GGUF_ABS%.gguf}").safetensors"
+  RESOLVED_SIDECAR="$FLARE_CACHE_DIR/steering/$OUT_NAME"
+  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+    -v "$GGUF_ABS:/in/vector.gguf:ro" \
+    -v "$FLARE_CACHE_DIR/steering:/out" \
+    -v "$SCRIPT_DIR/scripts/convert_glp_gguf.py:/opt/convert_glp_gguf.py:ro" \
+    --entrypoint /opt/hyperflare-recipes/.venv/bin/python "$IMAGE" /opt/convert_glp_gguf.py \
+      --gguf /in/vector.gguf --output "/out/$OUT_NAME"
+elif [[ "$CYBER_GLP" == 1 ]]; then
+  mkdir -p "$GLP_DIR"
+  RESOLVED_SIDECAR="$GLP_DIR/qwen4-perlayer-glp.safetensors"
+  if [[ ! -f "$RESOLVED_SIDECAR" ]]; then
+    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e HF_HUB_DISABLE_XET=1 ${HF_TOKEN:+-e HF_TOKEN} \
+      -v "$GLP_DIR:/glp" \
+      -v "$SCRIPT_DIR/scripts/convert_glp_gguf.py:/opt/convert_glp_gguf.py:ro" \
+      --entrypoint /opt/hyperflare-recipes/.venv/bin/python "$IMAGE" /opt/convert_glp_gguf.py \
+        --repo "$GLP_REPO" --revision "$GLP_REVISION" --filename "$GLP_FILENAME" \
+        --sha256 "$GLP_SHA256" --download-dir /glp --output /glp/qwen4-perlayer-glp.safetensors
+  fi
+fi
 
 EXTRA_EXPORT_ARGS=()
 case "$SPEC" in
@@ -40,6 +73,17 @@ case "$SPEC" in
   *) die "SPEC must be dflash2 or mtp" ;;
 esac
 
+DOCKER_STEERING_ARGS=()
+if [[ -n "$RESOLVED_SIDECAR" ]]; then
+  DOCKER_STEERING_ARGS=(
+    -v "$RESOLVED_SIDECAR:/models/steering.safetensors:ro"
+    -v "$SCRIPT_DIR/patches/glp_residual_steering.py:/opt/patches/glp_residual_steering.py:ro"
+    -e "STEERING_DEFAULT=$STEERING_DEFAULT"
+    -e "ENABLE_GLP_STEERING=1"
+  )
+  EXTRA_EXPORT_ARGS+=(--steering-sidecar /models/steering.safetensors)
+fi
+
 exec docker run --rm --name "qwen4-35b-a3b-export-$$" \
   --gpus "device=$GPU" --ipc=host --shm-size 16g \
   --security-opt seccomp=unconfined --ulimit memlock=-1:-1 \
@@ -48,10 +92,14 @@ exec docker run --rm --name "qwen4-35b-a3b-export-$$" \
   -v "$FLARE_CACHE_DIR/cache:/root/.cache" \
   -v "$FLARE_CACHE_DIR/config:/root/.config" \
   -v "$SCRIPT_DIR/patches/radixark_ple_scale.py:/opt/patches/radixark_ple_scale.py:ro" \
+  "${DOCKER_STEERING_ARGS[@]}" \
   -e HF_HUB_OFFLINE=1 -e HF_HUB_DISABLE_XET=1 \
   "$IMAGE" bash -lc '
     set -Eeuo pipefail
     python3 /opt/patches/radixark_ple_scale.py
+    if [[ "${ENABLE_GLP_STEERING:-0}" == 1 ]]; then
+      python3 /opt/patches/glp_residual_steering.py
+    fi
     HUB_SNAP="/root/.cache/huggingface/hub/models--RadixArk--Qwen4-35B-A3B-Dflash2"
     mkdir -p "$HUB_SNAP/snapshots" "$HUB_SNAP/refs"
     ln -sfn /models/draft "$HUB_SNAP/snapshots/'"$DRAFT_REVISION"'"

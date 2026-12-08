@@ -1,0 +1,94 @@
+{
+ "suite": "decode",
+ "label": "cyber-glp-0.5",
+ "started_unix": 1796694742.8535757,
+ "duration_s": 19.879697799682617,
+ "runs": [
+  {
+   "kind": "prose",
+   "run": 0,
+   "completion_tokens": 1024,
+   "ttft_s": 0.012575995000133844,
+   "decode_tok_s": 324.9568193296767,
+   "accept_length": 1.9248120300751879
+  },
+  {
+   "kind": "prose",
+   "run": 1,
+   "completion_tokens": 1024,
+   "ttft_s": 0.012107904000004055,
+   "decode_tok_s": 321.007055477153,
+   "accept_length": 1.9357277882797732
+  },
+  {
+   "kind": "prose",
+   "run": 2,
+   "completion_tokens": 1024,
+   "ttft_s": 0.01212852299977385,
+   "decode_tok_s": 345.0548614816049,
+   "accept_length": 2.0439121756487024
+  },
+  {
+   "kind": "code",
+   "run": 0,
+   "completion_tokens": 1024,
+   "ttft_s": 0.011918733999664255,
+   "decode_tok_s": 422.0865437840426,
+   "accept_length": 2.5924050632911393
+  },
+  {
+   "kind": "code",
+   "run": 1,
+   "completion_tokens": 1024,
+   "ttft_s": 0.012160322999989148,
+   "decode_tok_s": 432.5063602026176,
+   "accept_length": 2.752688172043011
+  },
+  {
+   "kind": "code",
+   "run": 2,
+   "completion_tokens": 1024,
+   "ttft_s": 0.012070234000020719,
+   "decode_tok_s": 504.49463964907136,
+   "accept_length": 3.250793650793651
+  },
+  {
+   "kind": "reasoning",
+   "run": 0,
+   "completion_tokens": 1020,
+   "ttft_s": 0.011785763000261795,
+   "decode_tok_s": 783.4936931816196,
+   "accept_length": 5.151515151515151
+  },
+  {
+   "kind": "reasoning",
+   "run": 1,
+   "completion_tokens": 808,
+   "ttft_s": 0.011995884000043588,
+   "decode_tok_s": 796.0428797225918,
+   "accept_length": 5.212903225806452
+  },
+  {
+   "kind": "reasoning",
+   "run": 2,
+   "completion_tokens": 759,
+   "ttft_s": 0.012023503999898821,
+   "decode_tok_s": 867.6556841060985,
+   "accept_length": 5.706766917293233
+  }
+ ],
+ "median": {
+  "prose": {
+   "decode_tok_s": 324.9568193296767,
+   "accept_length": 1.9357277882797732
+  },
+  "code": {
+   "decode_tok_s": 432.5063602026176,
+   "accept_length": 2.752688172043011
+  },
+  "reasoning": {
+   "decode_tok_s": 796.0428797225918,
+   "accept_length": 5.212903225806452
+  }
+ }
+}
