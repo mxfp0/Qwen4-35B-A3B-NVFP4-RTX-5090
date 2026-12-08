@@ -5,6 +5,17 @@ Raw benchmark JSONs and logs live under [validation/](validation); profiling
 breakdowns and rejected experiments are documented in
 [EXPERIMENTS.md](EXPERIMENTS.md).
 
+## Unreleased — Recipes `main` `7b622e0c` lock set (FlashInfer `#253` QSA skip + MoE fixes, Hyperflare `#867`)
+
+Not yet rebuilt or benchmarked on the RTX 5090.
+
+### Changed
+
+- **Recipes:** `main` `7b622e0c` (adds `#254` and the `uv.lock` bumps) plus PR `#202` (`edf9e3da`, merges cleanly).
+- **FlashInfer:** `main` `1350807a` (adds `#253` QSA empty-chunk fast-skip and active-chunk grid, `#262` SM120 `mamba_ssd`, `#264`, `#270`, and MoE fixes `#271`, `#278`, `#280`, `#281`, `#285`).
+- **Engine:** Hyperflare `main` `0f1a46ab` (adds `#852`, `#854`, `#862`, `#867` host-store restore waits, `#696`, `#754`, `#816`, `#879`) plus PR `#736`; `patches/inference_pr736_merge.patch` regenerated for `#867`'s `runtime.rs` changes.
+- **Patches:** `patches/nvfp4_kv_cache.py`, `patches/radixark_ple_scale.py`, `patches/glp_residual_steering.py` and `patches/flare_response_metrics.py` apply unchanged. Image tag bumped to `qwen4-hyperflare-rtx5090:main-20261208c-nvfp4-kv`.
+
 ## 2026-12-08b — Recipes `main` lock set, FlashInfer `#232/#255/#272`, Hyperflare `#849/#851` (`896K` GPU KV, `5.82 ms/step`)
 
 Moved all three upstream repositories to the coherent lock set from recipes `main` `e7b4549d` and validated the rebuilt NVFP4-KV core on the RTX 5090 ([validation/2026-12-08/bench/hyperflare-v7](validation/2026-12-08/bench/hyperflare-v7), [validation/2026-12-08/precision-audit/v7_vs_v6_comparison_report.json](validation/2026-12-08/precision-audit/v7_vs_v6_comparison_report.json)).

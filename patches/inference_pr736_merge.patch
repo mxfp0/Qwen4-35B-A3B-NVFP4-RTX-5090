@@ -61,10 +61,10 @@ index b76a268c9..fc3a7e58a 100644
 +    }
  }
 diff --git a/helios/src/server/runtime.rs b/helios/src/server/runtime.rs
-index 401d87fd7..bdb96894d 100644
+index 769d0e9a2..3b05e3eea 100644
 --- a/helios/src/server/runtime.rs
 +++ b/helios/src/server/runtime.rs
-@@ -1656,17 +1656,23 @@ impl<'a> Worker<'a> {
+@@ -1680,17 +1680,23 @@ impl<'a> Worker<'a> {
          // Input construction stays inside the worker's unwind and drain boundary.
          self.inputs = Some(crate::model::Inputs::new(self.config, executor.manifest())?);
          while !self.stop.load(Ordering::Acquire) {
@@ -89,7 +89,7 @@ index 401d87fd7..bdb96894d 100644
              progress |= planned;
              if let Some(step) = step {
                  progress |= self.submit(executor, &step)?;
-@@ -1828,7 +1834,23 @@ impl<'a> Worker<'a> {
+@@ -1852,7 +1858,23 @@ impl<'a> Worker<'a> {
          Ok(progress)
      }
  
@@ -113,7 +113,7 @@ index 401d87fd7..bdb96894d 100644
          self.scheduler
              .advance_to(super::observation::monotonic_ns())?;
          let mut progress = self.complete_image_preparation()?;
-@@ -1881,6 +1903,9 @@ impl<'a> Worker<'a> {
+@@ -1905,6 +1927,9 @@ impl<'a> Worker<'a> {
                  progress = true;
              }
          }
@@ -123,7 +123,7 @@ index 401d87fd7..bdb96894d 100644
          while self.scheduler.has_available_slot() {
              let now = std::time::Instant::now();
              for incoming in self.pending.iter_mut().chain(self.parked.iter_mut().map(|(incoming, _)| incoming)) {
-@@ -1960,11 +1985,22 @@ impl<'a> Worker<'a> {
+@@ -1987,11 +2012,22 @@ impl<'a> Worker<'a> {
                  incoming.prompt.grammar.is_some() && (!unmasked_reasoning || !speculative);
              self.scheduler
                  .advance_to(super::observation::monotonic_ns())?;
@@ -146,17 +146,17 @@ index 401d87fd7..bdb96894d 100644
                      store.as_mut(),
                      HostAdmissionProbe {
                          spec,
-@@ -1995,6 +2031,9 @@ impl<'a> Worker<'a> {
-                     checkpoint_accounting,
+@@ -2017,6 +2053,9 @@ impl<'a> Worker<'a> {
                  )
+                 .map(|handle| HostAdmission::Admitted(handle, None))
              };
 +            if let Some(error) = zero_error {
 +                return Err(error);
 +            }
              let handle = match admission {
-                 Ok(handle) => handle,
-                 // Pages are short: wait for running requests to finish or yield theirs.
-@@ -2171,6 +2210,9 @@ impl<'a> Worker<'a> {
+                 Ok(HostAdmission::Admitted(handle, outcome)) => {
+                     if outcome.is_some() {
+@@ -2206,6 +2245,9 @@ impl<'a> Worker<'a> {
              });
              progress = true;
          }
@@ -166,7 +166,7 @@ index 401d87fd7..bdb96894d 100644
          if self.preparing_image.is_none() {
              if let Some(preparation) = &self.image_preparation {
                  for offset in 0..self.active.len() {
-@@ -3226,6 +3268,7 @@ impl<'a> Worker<'a> {
+@@ -3261,6 +3303,7 @@ impl<'a> Worker<'a> {
          validate_sampling_admissions(step, &self.admissions)?;
          let fence = executor.next_fence()?;
          self.reserve_and_pack(step, fence)?;
@@ -174,7 +174,7 @@ index 401d87fd7..bdb96894d 100644
          debug_assert_eq!(
              self.scheduler
                  .submitted_step(fence)
-@@ -3947,6 +3990,7 @@ struct HostAdmissionProbe<'a> {
+@@ -3995,6 +4038,7 @@ struct HostAdmissionProbe<'a> {
  /// checkpoint, and start a restore when the transfer beats recomputation.
  fn admit_with_host_store(
      scheduler: &mut RequestScheduler,
@@ -182,7 +182,7 @@ index 401d87fd7..bdb96894d 100644
      store: &mut dyn flare_selene::HostStore,
      probe: HostAdmissionProbe<'_>,
      prefill_rate: f64,
-@@ -4085,6 +4129,10 @@ fn admit_with_host_store(
+@@ -4170,6 +4214,10 @@ fn admit_with_host_store(
          let key = ticket.key;
          let row_only = hit.pages == 0;
          let admitted_accounting = scheduler.request(admitted.handle)?.checkpoint_accounting();
@@ -194,10 +194,10 @@ index 401d87fd7..bdb96894d 100644
              row_restore_latency.start(key, source);
          }
 diff --git a/helios/src/server/runtime/phase_tests.rs b/helios/src/server/runtime/phase_tests.rs
-index a2d3c655d..c2dc446b1 100644
+index 02e939d26..cd7e78146 100644
 --- a/helios/src/server/runtime/phase_tests.rs
 +++ b/helios/src/server/runtime/phase_tests.rs
-@@ -12569,3 +12569,152 @@ fn grammar_constrained_request_honors_string_stops_and_flushes_on_eos() {
+@@ -12850,3 +12850,152 @@ fn grammar_constrained_request_honors_string_stops_and_flushes_on_eos() {
          Some((3, "stop", crate::output::Termination::Eos, None))
      );
  }

@@ -25,6 +25,30 @@ patch file.
 | [local-inference-lab/hyperflare-recipes#202](https://github.com/local-inference-lab/hyperflare-recipes/pull/202) — `fix(fixtures,recipes): pass allow_pinned=True on retired transient pools` | Open | `RECIPES_PR202_REV` | — (needed with Hyperflare `#759`) |
 | [NVIDIA/hyperflare-inference#736](https://github.com/NVIDIA/hyperflare-inference/pull/736) — `fix(helios): zero reclaimed VMM-aliased snapshot KV pages before reuse` | Open | `HYPERFLARE_PR736_REV` | [patches/inference_pr736_merge.patch](patches/inference_pr736_merge.patch) |
 
+## Adopted upstream (2026-12-08, second lock set)
+
+Pins moved to the set that recipes `main` `7b622e0c` locks in `uv.lock`
+(FlashInfer `1350807a`, Hyperflare `0f1a46ab`). No watched PR merged; this picks up:
+
+- FlashInfer [#253](https://github.com/local-inference-lab/flashinfer/pull/253)
+  (QSA empty-chunk fast-skip, active-chunk grid; selection path only, so the NVFP4 KV
+  patch is unaffected), MoE fixes [#271](https://github.com/local-inference-lab/flashinfer/pull/271),
+  [#280](https://github.com/local-inference-lab/flashinfer/pull/280),
+  [#281](https://github.com/local-inference-lab/flashinfer/pull/281),
+  [#285](https://github.com/local-inference-lab/flashinfer/pull/285),
+  [#264](https://github.com/local-inference-lab/flashinfer/pull/264) and
+  [#262](https://github.com/local-inference-lab/flashinfer/pull/262) (SM120 mamba_ssd).
+- Hyperflare [#867](https://github.com/NVIDIA/hyperflare-inference/pull/867)
+  (host-store restore waits; measured upstream on Qwen4-35B-A3B-NVFP4 with disk prefix
+  cache), [#852](https://github.com/NVIDIA/hyperflare-inference/pull/852),
+  [#854](https://github.com/NVIDIA/hyperflare-inference/pull/854),
+  [#862](https://github.com/NVIDIA/hyperflare-inference/pull/862) ignition fixes,
+  [#696](https://github.com/NVIDIA/hyperflare-inference/pull/696) parallel engram loading.
+  `#867` also edits `runtime.rs`, so `patches/inference_pr736_merge.patch` was regenerated
+  (resulting diff still equals `#736`'s own 581+/4-).
+- Recipes [#254](https://github.com/local-inference-lab/hyperflare-recipes/pull/254)
+  (Kimi/DeepSeek only) plus the `uv.lock` bumps.
+
 ## Adopted upstream (2026-12-08)
 
 Pins moved to the set that recipes `main` `e7b4549d` locks in `uv.lock`
