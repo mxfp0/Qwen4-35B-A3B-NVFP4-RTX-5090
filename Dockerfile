@@ -115,7 +115,7 @@ COPY --from=recipes-src /opt/hyperflare-recipes/pyproject.toml /opt/hyperflare-r
 
 ARG FLASHINFER_REV=36048656e1ba94e32ddc4fb8c7d52a1a678da2e2
 
-# Point recipes at local ignition, prebuilt flare-heliopause wheel, and pinned FlashInfer main (incl. merged #245)
+# Point recipes at local ignition, prebuilt flare-heliopause wheel, and pinned FlashInfer main (incl. merged #232, #246, #255, #272)
 RUN --mount=type=bind,from=heliopause-builder,source=/out/wheels,target=/opt/wheels \
     FLASHINFER_REV="${FLASHINFER_REV}" python3 - <<'PY'
 import os, re

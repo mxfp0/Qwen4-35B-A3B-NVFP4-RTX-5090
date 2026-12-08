@@ -1,5 +1,5 @@
 {
- "note": "KV token capacity at startup on one RTX 5090 32 GB (32,607 MiB visible). Hyperflare v6 (NVFP4 KV default) measured December 8, 2026; v5 (FP8 KV) measured December 7, 2026; v4 measured December 6, 2026; v1-v3 measured December 5, 2026; SGLang 0.5.24.dev1 baselines measured December 4, 2026.",
+ "note": "KV token capacity at startup on one RTX 5090 32 GB (32,607 MiB visible). Hyperflare v7 (NVFP4 KV default, recipes main lock set + #849 ELF64 stack sizing & capture compaction) and v6 measured December 8, 2026; v5 (FP8 KV) measured December 7, 2026; v4 measured December 6, 2026; v1-v3 measured December 5, 2026; SGLang 0.5.24.dev1 baselines measured December 4, 2026.",
  "configs": [
   {
    "id": "recipe",
@@ -73,14 +73,21 @@
   },
   {
    "id": "hyperflare-v6",
-   "label": "Hyperflare: Hybrid, NVFP4 KV, DFlash2, vision, 16 streams (default)",
+   "label": "Hyperflare v6: Hybrid, NVFP4 KV, DFlash2, vision, 16 streams",
    "kv_tokens": 851968,
    "requests": 16,
-   "note": "Default (Dec 8): inline 144-byte Qwen4 QAT NVFP4 QSA KV cache (patches/nvfp4_kv_cache.py) on JMNI-Labs NVFP4-Hybrid + Hyperflare main cb038670 (+ #736) + Recipes main 25492fac (+ #166, #202) + FlashInfer main 2041c6c4; 66 CUDA graphs (2,725 kernels, 560 MiB capture pool), 13,312 KV pages (851,968 tokens), 66 snapshot slots, C=16, vision + DFlash2, plus 28 GiB compressed host DRAM prefix cache (66,727 slots)."
+   "note": "Earlier Dec 8 NVFP4 KV build on Hyperflare cb038670 (+ #736) + Recipes 25492fac (+ #166, #202) + FlashInfer 2041c6c4; 66 CUDA graphs (2,725 kernels, 560 MiB capture pool), 13,312 KV pages (851,968 tokens), 66 snapshot slots, C=16, vision + DFlash2."
+  },
+  {
+   "id": "hyperflare-v7",
+   "label": "Hyperflare: Hybrid, NVFP4 KV, DFlash2, vision, 16 streams (default)",
+   "kv_tokens": 895616,
+   "requests": 16,
+   "note": "Default (Dec 8b): inline 144-byte Qwen4 QAT NVFP4 QSA KV cache (patches/nvfp4_kv_cache.py) on JMNI-Labs NVFP4-Hybrid + Hyperflare main 60f01cb2 (+ #736; incl. #849 capture compaction + 128 B ELF64 stack sizing and #851 prefill chaining) + Recipes main e7b4549d (+ #202; #166 merged) + FlashInfer main 36048656 (incl. #232, #255, #272); 66 CUDA graphs (2,603 kernels, 496 MiB capture pool), 13,994 KV pages (895,616 tokens), 69 snapshot slots, C=16, vision + DFlash2, plus 28 GiB compressed host DRAM prefix cache (66,727 slots)."
   }
  ],
  "vram_default_gib": {
-  "note": "From Hyperflare v6 startup log (23.1 GiB weights, 24.46 GiB loaded, 6.24 GiB cache budget, 31,972 MiB resident in nvidia-smi, 32,607 MiB total visible). Resident VRAM stays flat at 31,972 MiB across 254K stress and 750K needle runs.",
+  "note": "From Hyperflare v7 startup log (23.1 GiB weights, 24.24 GiB loaded, 6.46 GiB cache budget, 32,030 MiB resident in nvidia-smi, 32,607 MiB total visible; ELF64 stack lowered 1024 B -> 128 B, capture pool 560 -> 496 MiB). Resident VRAM stays flat at 32,030 MiB across 254K stress and 750K needle runs.",
   "segments": [
    {
     "id": "weights",
@@ -90,17 +97,17 @@
    {
     "id": "runtime",
     "label": "Kernels, 66 CUDA graphs, scratch & context",
-    "gib": 1.88
+    "gib": 1.72
    },
    {
     "id": "kv",
-    "label": "NVFP4 KV cache & 66 snapshots (851,968 tokens, C=16)",
-    "gib": 6.24
+    "label": "NVFP4 KV cache & 69 snapshots (895,616 tokens, C=16)",
+    "gib": 6.46
    },
    {
     "id": "free",
     "label": "Unallocated device headroom",
-    "gib": 0.62
+    "gib": 0.56
    }
   ]
  }

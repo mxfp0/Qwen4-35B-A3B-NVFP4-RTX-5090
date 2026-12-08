@@ -15,13 +15,13 @@
 <text x="60.0" y="142.0" font-size="12" fill="#9198a1" text-anchor="end" font-weight="400">800</text>
 <line x1="70.0" y1="100.0" x2="850.0" y2="100.0" stroke="#3d444d" stroke-width="1"/>
 <text x="60.0" y="104.0" font-size="12" fill="#9198a1" text-anchor="end" font-weight="400">1,000</text>
-<path d="M172.0,290.0 v-64.7 a4,4 0 0 1 4,-4 h48.0 a4,4 0 0 1 4,4 v64.7 z" fill="#338ced"/>
-<text x="200.0" y="213.3" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">362</text>
+<path d="M172.0,290.0 v-61.5 a4,4 0 0 1 4,-4 h48.0 a4,4 0 0 1 4,4 v61.5 z" fill="#338ced"/>
+<text x="200.0" y="216.5" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">345</text>
 <text x="200.0" y="314.0" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="400">Prose</text>
-<path d="M432.0,290.0 v-89.0 a4,4 0 0 1 4,-4 h48.0 a4,4 0 0 1 4,4 v89.0 z" fill="#338ced"/>
-<text x="460.0" y="189.0" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">490</text>
+<path d="M432.0,290.0 v-106.3 a4,4 0 0 1 4,-4 h48.0 a4,4 0 0 1 4,4 v106.3 z" fill="#338ced"/>
+<text x="460.0" y="171.7" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">580</text>
 <text x="460.0" y="314.0" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="400">Code</text>
-<path d="M692.0,290.0 v-158.0 a4,4 0 0 1 4,-4 h48.0 a4,4 0 0 1 4,4 v158.0 z" fill="#338ced"/>
-<text x="720.0" y="120.0" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">853</text>
+<path d="M692.0,290.0 v-160.6 a4,4 0 0 1 4,-4 h48.0 a4,4 0 0 1 4,4 v160.6 z" fill="#338ced"/>
+<text x="720.0" y="117.4" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="600">867</text>
 <text x="720.0" y="314.0" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="400">Reasoning</text>
 </svg>
