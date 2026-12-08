@@ -31,8 +31,12 @@ posters or cards.
   - Bold retro pixel/geometric display title (model + milestone + hardware).
   - At most **3–5 big, scannable headline metrics** integrated organically into
     the poster layout (never a dense 12-tile spreadsheet).
-  - Clean footer strip with repo slug (`mxfp0/Qwen4-35B-A3B-NVFP4-RTX-5090`) or
-    concise stack line.
+  - Always include a clean retro double-bordered **Cyber GLP opt-in** callout
+    strip above the footer:
+    - Line 1: `CYBER GLP · WEIGHTLE.SS (OPT-IN)`
+    - Line 2: `ABLITERATION WITHOUT THE WEIGHTS · 1.28 MB · PER-REQUEST STEERING`
+  - Clean footer strip with stack and repo slug
+    (`HYPERFLARE + DFLASH2 + VISION · mxfp0/Qwen4-35B-A3B-NVFP4-RTX-5090`).
 
 ## Mandatory Visual Verification
 
