@@ -9,6 +9,7 @@ PREFILL_CHUNK="${PREFILL_CHUNK:-4096}"
 AUTOTUNE_EFFORT="${AUTOTUNE_EFFORT:-default}"
 DRAFT_HEAD_QUANT="${DRAFT_HEAD_QUANT:-mxfp8}"
 FORCE_MOE_A16="${FORCE_MOE_A16:-0}"
+KV_FORMAT="${KV_FORMAT:-nvfp4}"
 SPEC="${SPEC:-dflash2}"
 CYBER_GLP="${CYBER_GLP:-0}"
 STEERING_DEFAULT="${STEERING_DEFAULT:-0.5}"
@@ -93,7 +94,7 @@ exec docker run --rm --name "qwen4-35b-a3b-export-$$" \
   -v "$FLARE_CACHE_DIR/config:/root/.config" \
   -v "$SCRIPT_DIR/patches/radixark_ple_scale.py:/opt/patches/radixark_ple_scale.py:ro" \
   "${DOCKER_STEERING_ARGS[@]}" \
-  -e HF_HUB_OFFLINE=1 -e HF_HUB_DISABLE_XET=1 \
+  -e HF_HUB_OFFLINE=1 -e HF_HUB_DISABLE_XET=1 -e QWEN4_KV_FORMAT="$KV_FORMAT" \
   "$IMAGE" bash -lc '
     set -Eeuo pipefail
     python3 /opt/patches/radixark_ple_scale.py

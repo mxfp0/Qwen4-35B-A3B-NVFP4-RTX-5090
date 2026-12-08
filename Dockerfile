@@ -156,6 +156,10 @@ RUN --mount=type=cache,id=uv-cache,target=/root/.cache/uv \
     --mount=type=bind,from=heliopause-builder,source=/out/wheels,target=/opt/wheels \
     uv sync --frozen --extra test
 
+# Patch b12x and Qwen4 recipe for optional inline 144-byte NVFP4 QSA KV cache (QWEN4_KV_FORMAT=nvfp4)
+COPY patches/nvfp4_kv_cache.py /opt/patches/nvfp4_kv_cache.py
+RUN /opt/hyperflare-recipes/.venv/bin/python /opt/patches/nvfp4_kv_cache.py
+
 # Copy native Rust `flare` binary last so Rust-only changes never invalidate Python layers
 COPY --from=flare-builder /out/flare /usr/local/bin/flare
 

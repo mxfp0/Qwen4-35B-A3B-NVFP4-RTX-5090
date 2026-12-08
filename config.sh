@@ -22,6 +22,7 @@ GLP_DIR="${GLP_DIR:-$MODEL_ROOT/msuiche/qwen4-cyber}"
 #   + PR #166 bd75cd50 (DFlash2 fusion, sparse top-k verify, single-CTA commit, M-RoPE)
 #   + PR #202 b111f02f (allow_pinned=True on retired transient fixture/bootstrap pools for #759)
 # - local-inference-lab/flashinfer main 2041c6c4 (incl. merged #236, #211, #241, #245 bundle pickling, #249 prep fixes)
+#   + patches/nvfp4_kv_cache.py (inline 144-byte Qwen4 QAT NVFP4 QSA KV cache on SM120; KV_FORMAT=nvfp4 default)
 HYPERFLARE_REPO="https://github.com/NVIDIA/hyperflare-inference.git"
 HYPERFLARE_REV="cb0386701d891ae83058424c77bca632d0fee200"
 HYPERFLARE_PR736_REV="bb64202f99fad460208d372478cb7f27ef715170"
@@ -33,5 +34,5 @@ RECIPES_PR202_REV="b111f02fa6fde14116aa45e14938034dd8f68341"
 
 FLASHINFER_REV="2041c6c49425db9aee9b455a9d70215281b2e4e1"
 
-IMAGE="${IMAGE:-qwen4-hyperflare-rtx5090:main-20261207-pr736-pr166-pr202}"
+IMAGE="${IMAGE:-qwen4-hyperflare-rtx5090:main-20261208-nvfp4-kv}"
 FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-qwen4}"
