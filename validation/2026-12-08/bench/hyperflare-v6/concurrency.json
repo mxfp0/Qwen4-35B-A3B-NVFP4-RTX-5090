@@ -1,0 +1,44 @@
+{
+ "suite": "concurrency",
+ "label": "nvfp4-v5",
+ "started_unix": 1796698914.119603,
+ "duration_s": 29.28975224494934,
+ "runs": [
+  {
+   "streams": 1,
+   "aggregate_tok_s": 425.6566011106077,
+   "per_stream_tok_s": 435.27933995487723,
+   "ttft_p50_s": 0.05382026600000245
+  },
+  {
+   "streams": 2,
+   "aggregate_tok_s": 558.5509695252845,
+   "per_stream_tok_s": 291.65707180133825,
+   "ttft_p50_s": 0.11855889699972977
+  },
+  {
+   "streams": 4,
+   "aggregate_tok_s": 964.8883621972991,
+   "per_stream_tok_s": 255.2053988877974,
+   "ttft_p50_s": 0.037881898500017996
+  },
+  {
+   "streams": 8,
+   "aggregate_tok_s": 1488.0171782166642,
+   "per_stream_tok_s": 208.95018227470297,
+   "ttft_p50_s": 0.1427660795002339
+  },
+  {
+   "streams": 12,
+   "aggregate_tok_s": 1908.603439589546,
+   "per_stream_tok_s": 178.47488622191923,
+   "ttft_p50_s": 0.017114564499934204
+  },
+  {
+   "streams": 16,
+   "aggregate_tok_s": 2331.120116522112,
+   "per_stream_tok_s": 162.10172622140868,
+   "ttft_p50_s": 0.009011860499867907
+  }
+ ]
+}

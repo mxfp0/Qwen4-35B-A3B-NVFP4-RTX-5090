@@ -13,16 +13,18 @@
 <text x="70.0" y="142.8" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">300</text>
 <line x1="80.0" y1="95.0" x2="840.0" y2="95.0" stroke="#d1d9e0" stroke-width="1"/>
 <text x="70.0" y="99.0" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">400</text>
-<text x="74.3" y="292.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">1K</text>
-<text x="364.8" y="292.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">8K</text>
-<text x="558.4" y="292.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">32K</text>
-<text x="752.1" y="292.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">128K</text>
-<text x="849.0" y="292.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">256K</text>
-<polyline points="80.0,124.2 365.7,123.2 558.6,129.1 752.2,144.6 840.0,156.5" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="80.0" cy="124.2" r="6" fill="#ffffff"/><circle cx="80.0" cy="124.2" r="4" fill="#257de0"/>
-<circle cx="365.7" cy="123.2" r="6" fill="#ffffff"/><circle cx="365.7" cy="123.2" r="4" fill="#257de0"/>
-<circle cx="558.6" cy="129.1" r="6" fill="#ffffff"/><circle cx="558.6" cy="129.1" r="4" fill="#257de0"/>
-<circle cx="752.2" cy="144.6" r="6" fill="#ffffff"/><circle cx="752.2" cy="144.6" r="4" fill="#257de0"/>
-<circle cx="840.0" cy="156.5" r="6" fill="#ffffff"/><circle cx="840.0" cy="156.5" r="4" fill="#257de0"/>
-<text x="840.0" y="144.5" font-size="12" fill="#1f2328" text-anchor="end" font-weight="600">259</text>
+<text x="74.9" y="292.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">1K</text>
+<text x="331.9" y="292.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">8K</text>
+<text x="503.2" y="292.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">32K</text>
+<text x="674.5" y="292.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">128K</text>
+<text x="760.2" y="292.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">256K</text>
+<text x="840.0" y="292.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">500K</text>
+<polyline points="80.0,123.4 332.7,124.1 503.3,145.3 674.5,147.0 752.2,151.7 840.0,169.6" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="80.0" cy="123.4" r="6" fill="#ffffff"/><circle cx="80.0" cy="123.4" r="4" fill="#257de0"/>
+<circle cx="332.7" cy="124.1" r="6" fill="#ffffff"/><circle cx="332.7" cy="124.1" r="4" fill="#257de0"/>
+<circle cx="503.3" cy="145.3" r="6" fill="#ffffff"/><circle cx="503.3" cy="145.3" r="4" fill="#257de0"/>
+<circle cx="674.5" cy="147.0" r="6" fill="#ffffff"/><circle cx="674.5" cy="147.0" r="4" fill="#257de0"/>
+<circle cx="752.2" cy="151.7" r="6" fill="#ffffff"/><circle cx="752.2" cy="151.7" r="4" fill="#257de0"/>
+<circle cx="840.0" cy="169.6" r="6" fill="#ffffff"/><circle cx="840.0" cy="169.6" r="4" fill="#257de0"/>
+<text x="840.0" y="157.6" font-size="12" fill="#1f2328" text-anchor="end" font-weight="600">230</text>
 </svg>

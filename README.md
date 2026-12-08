@@ -5,51 +5,54 @@
 # Qwen4 35B-A3B on a single RTX 5090
 
 Serve [JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid](https://huggingface.co/JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid)
-on one 32 GB RTX 5090 with **507,904 KV tokens, DFlash2 speculative decoding,
-vision, and 16 concurrent streams at the same time**, packaged in Docker on
-[Hyperflare](https://github.com/NVIDIA/hyperflare-inference) (native Rust
-`flare` runtime + compiled Blackwell CUDA graphs, zero Python at serve time).
+on one 32 GB RTX 5090 with **851,968 NVFP4 KV tokens, DFlash2 speculative
+decoding, vision, and 16 concurrent streams at the same time**, packaged in
+Docker on [Hyperflare](https://github.com/NVIDIA/hyperflare-inference) (native
+Rust `flare` runtime + compiled Blackwell CUDA graphs, zero Python at serve
+time).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero.dark.svg">
-  <img alt="Headline numbers: 507,904 KV tokens with vision and C=16, 29.9K peak prefill (254K in 9.49 s), 2,414 tok/s aggregate decode at C=16, 468 tok/s coding-agent decode (6.20 ms/step)" src="assets/hero.light.svg">
+  <img alt="Headline numbers: 851,968 NVFP4 KV tokens with vision and C=16, 30.3K peak prefill (254K in 9.49 s), 2,331 tok/s aggregate decode at C=16, 452 tok/s coding-agent decode (6.10 ms/step)" src="assets/hero.light.svg">
 </picture>
 
 The recipe combines the `JMNI-Labs` hybrid checkpoint (NVFP4 routed experts,
-calibrated MXFP8 Gated DeltaNet and QSA attention weights, calibrated FP8 KV
-scales, lossless FP8 PLE, and BF16 shared experts, vision, and `lm_head`) with
-Hyperflare `main` (FP8 PLE, parallel startup, SM120 H2D deadlock fix,
-cold-admission retry, `b12x` device-constant allocator, grammar+stop support, and
-single-GPU VMM snapshot zeroing), SM120 `nvfp4_decode_tc` Tensor-Core MoE with
-PDL, ragged packed verification, 3-kernel PDL decode hyperconnections, parallel
-PDL scalar-GDN verify, fused QSA output gate, 4-warp FP8 QSA `QK^T`, fused
-DFlash2 with sparse top-k verification and multimodal M-RoPE alignment, and an
-`mxfp8` draft head. See
-[CHANGELOG.md](CHANGELOG.md) for earlier builds, [EXPERIMENTS.md](EXPERIMENTS.md)
-for profiling and A/B history, and [WATCHLIST.md](WATCHLIST.md) for tracked
-upstream PRs.
+calibrated MXFP8 Gated DeltaNet and QSA attention weights, lossless FP8 PLE,
+and BF16 shared experts, vision, and `lm_head`) with Hyperflare `main` (FP8
+PLE, parallel startup, SM120 H2D deadlock fix, cold-admission retry, `b12x`
+device-constant allocator, grammar+stop support, and single-GPU VMM snapshot
+zeroing), SM120 `nvfp4_decode_tc` Tensor-Core MoE with PDL, ragged packed
+verification, 3-kernel PDL decode hyperconnections, parallel PDL scalar-GDN
+verify, fused QSA output gate, 4-warp QSA `QK^T`, an inline 144-byte **NVFP4
+QSA KV cache** matching Qwen4's native block-16 E2M1/E4M3 QAT format
+([patches/nvfp4_kv_cache.py](patches/nvfp4_kv_cache.py)), fused DFlash2 with
+sparse top-k verification and multimodal M-RoPE alignment, and an `mxfp8` draft
+head. See [CHANGELOG.md](CHANGELOG.md) for earlier builds,
+[EXPERIMENTS.md](EXPERIMENTS.md) for profiling and A/B history, and
+[WATCHLIST.md](WATCHLIST.md) for tracked upstream PRs.
 
 | | Default configuration |
 | --- | --- |
-| GPU KV pool | **507,904 tokens** (`7,936` pages, `70` snapshot slots) + **28 GiB** compressed host DRAM cache (`544,768` KV tokens with `MAX_CONCURRENCY=8`) |
-| Concurrency | **Up to 16 streams** (**2,414 tok/s** aggregate, `164 tok/s` per stream) |
+| GPU KV pool | **851,968 tokens** (`13,312` NVFP4 pages, `66` snapshot slots) + **28 GiB** compressed host DRAM cache (`66,727` slots; `KV_FORMAT=fp8` reverts to `507,904` FP8 tokens) |
+| Concurrency | **Up to 16 streams** (**2,331 tok/s** aggregate, `162 tok/s` per stream) |
 | Vision | **Enabled** (multi-image, cached multimodal prefixes, M-RoPE aligned in DFlash2) |
-| Prefill | **26.8K–29.9K tok/s** (`1.10 s` at 32K, **9.49 s** TTFT at 254K) |
-| Single-stream decode | **367 prose / 536 code / 922 math** tok/s |
-| Coding-agent decode (`8K / 32K / 100K`) | **494 / 480 / 442 tok/s** (**468 tok/s** pooled, **6.20 ms/step** across 30 turns) |
-| Depth decode (`1K -> 246K`, thinking off) | **333 / 336 / 322 / 287 / 259 tok/s** |
-| Long context | **9/9** needle retrieval up to 254K; 248K cached follow-up turns in **0.21–0.68 s** |
-| Quality, tools & reasoning | **196/200 (98.0%)** GSM8K (`28.6 s` at `C=16`); 2026-12-05 hard audit: **99/100** MATH-500 L4–L5, **23/30** AIME 2024 (`23/23` finished), **91/100** CRUXEval-O, **30/30** multi-turn BFCL tools ([audit](EXPERIMENTS.md#precision-and-hard-eval-audit-s3-tc-w4a4-vs-s3-a16-w4a16-vs-bf16-a16-radixark)) |
-| Cold start | **~27 s** (static core load, zero runtime JIT) |
-| VRAM (`254K` stress) | **32,022 of 32,607 MiB** flat (**0** allocator retries or OOMs) |
+| Prefill | **26.8K–30.3K tok/s** (`1.08 s` at 32K, **9.49 s** TTFT at 254K) |
+| Single-stream decode | **362 prose / 490 code / 853 math** tok/s (`T=0`: `344 / 510 / 842` at `5.93–6.26 ms/step`) |
+| Coding-agent decode (`8K / 32K / 100K`) | **486 / 453 / 427 tok/s** (**452 tok/s** pooled, **6.10 ms/step** across 30 turns) |
+| Depth decode (`1K -> 500K`, thinking off) | **335 / 333 / 285 / 281 / 270 / 230 tok/s** |
+| Long context | **9/9** needle retrieval up to 254K; exact **500K** (`21.5 s`) and **750K** (`36.0 s`) retrieval; 248K cached follow-up in **0.23–0.42 s**; 532K host-DRAM restore in **2.08 s** |
+| Quality, tools & reasoning | **197/200 (98.5%)** GSM8K (`22.6 s` at `C=16`); 2026-12-08 same-stack audit vs. FP8 KV: **30/30** multi-turn BFCL tools, **94/100** CRUXEval-O, **97/100** canonical (**99/100** verified, `0` wrong) MATH-500 L4–L5, **24/30** AIME 2024 (`24/24` finished, `0` wrong); decode PPL Δ `+0.38%` shared / `-0.12%` bounded ([audit](EXPERIMENTS.md#inline-nvfp4-qsa-kv-cache-audit-nvfp4_v5-vs-fp8_v5-2026-12-08)) |
+| Cold start | **~15–26 s** (static core load, zero runtime JIT) |
+| VRAM (`254K` stress & `750K` needle) | **31,972 of 32,607 MiB** flat (**0** allocator retries or OOMs) |
 | Features | Reasoning on by default, `reasoning_effort`, thinking off, tools, vision, streaming, GPU + DRAM prefix cache, `/metrics` |
 
 ## Requirements
 
 - One NVIDIA Blackwell GPU with 32 GB of VRAM and nothing else running on it,
-  including a desktop session: the static core uses `32,022` of `32,607 MiB` and
-  stays flat through 254K prompts. Tested headless on an RTX 5090 (SM120),
-  driver `595.99.02` (CUDA 13.2). `serve.sh` waits for `31,000 MiB` free VRAM.
+  including a desktop session: the static core uses `31,972` of `32,607 MiB` and
+  stays flat through 254K stress and 750K needle prompts. Tested headless on an
+  RTX 5090 (SM120), driver `595.99.02` (CUDA 13.2). `serve.sh` waits for
+  `31,000 MiB` free VRAM.
 - At least **64 GiB of host RAM** (125 GiB recommended): the FP8 PLE n-gram
   table uses ~19.1 GiB in host RAM (`PLE_STORAGE=ram`), and the warm host prefix
   cache defaults to `PREFIX_CACHE_MEM=32G` (lower `PREFIX_CACHE_MEM` on 64 GiB
@@ -76,11 +79,14 @@ curl http://127.0.0.1:8041/v1/chat/completions -H 'Content-Type: application/jso
 - **One-time setup:** `./build.sh` builds the Rust `flare` binary and syncs the
   pinned Hyperflare Python preparation stack from immutable upstream commit SHAs.
   `./export.sh` runs `ignition export` once on your RTX 5090 to autotune SM120
-  kernel plans, compile forward graphs, capture 66 CUDA graphs (2,606 kernels),
+  kernel plans, compile forward graphs, capture 66 CUDA graphs (2,725 kernels),
   and write the reusable core to `~/.cache/flare-qwen4`. Expect ~20–30 minutes
   on a cold cache (`COMPILE_WORKERS` defaults to `min(nproc, 12)`).
+- **Prefer calibrated FP8 KV over NVFP4 KV?** Export with
+  `KV_FORMAT=fp8 ./export.sh` to use FP8 QSA KV pages (`507,904` GPU KV tokens
+  at `C=16`).
 - **Prefer larger GPU KV over 16 streams?** Export with `MAX_CONCURRENCY=8 ./export.sh`
-  to get **~545K KV tokens** (`75` snapshot slots) with the same single-stream
+  to expand the KV pool beyond `852K` tokens with the same single-stream
   latency and prefill speed.
 - **Prefer slightly faster cold prefill over decode?** Export with `FORCE_MOE_A16=1 ./export.sh`
   to use W4A16 MoE decode + A4 prefill (`30.6K` tok/s at 32K prefill vs `29.9K`,
@@ -117,11 +123,11 @@ curl http://127.0.0.1:8041/v1/chat/completions -H 'Content-Type: application/jso
 
 ## Benchmarks
 
-Measured on December 7, 2026 with [scripts/bench.py](scripts/bench.py),
+Measured on December 8, 2026 with [scripts/bench.py](scripts/bench.py),
 [scripts/agentbench.py](scripts/agentbench.py), and
-[scripts/tool_code_eval.py](scripts/tool_code_eval.py) directly against
-`127.0.0.1:8041`. Raw results are in
-[validation/2026-12-07/bench/hyperflare-v5](validation/2026-12-07/bench/hyperflare-v5);
+[scripts/tool_code_eval.py](scripts/tool_code_eval.py) directly against the
+promoted NVFP4-KV core. Raw results are in
+[validation/2026-12-08/bench/hyperflare-v6](validation/2026-12-08/bench/hyperflare-v6);
 all charts are generated from the committed JSON by [scripts/charts.py](scripts/charts.py).
 Earlier builds are documented in [CHANGELOG.md](CHANGELOG.md).
 
@@ -129,17 +135,17 @@ Earlier builds are documented in [CHANGELOG.md](CHANGELOG.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/prefill.dark.svg">
-  <img alt="Prefill reaches 29.9K tok/s at 32K and 26.8K tok/s at 254K (9.49 s TTFT)" src="assets/prefill.light.svg">
+  <img alt="Prefill reaches 30.3K tok/s at 32K and 26.8K tok/s at 254K (9.49 s TTFT)" src="assets/prefill.light.svg">
 </picture>
 
 | Prompt tokens | TTFT | Throughput |
 | ---: | ---: | ---: |
-| 1,069 | 0.06 s | 17,758 tok/s |
-| 4,125 | 0.16 s | 26,505 tok/s |
-| 16,422 | 0.56 s | 29,306 tok/s |
-| 32,845 | 1.10 s | **29,939 tok/s** |
-| 131,014 | 4.56 s | 28,702 tok/s |
-| 254,206 | **9.49 s** | **26,789 tok/s** |
+| 1,069 | 0.05 s | 21,009 tok/s |
+| 4,125 | 0.15 s | 27,300 tok/s |
+| 16,422 | 0.55 s | 29,969 tok/s |
+| 32,845 | 1.08 s | **30,315 tok/s** |
+| 131,014 | 4.55 s | 28,793 tok/s |
+| 254,206 | **9.49 s** | **26,796 tok/s** |
 
 Unique filler prompts with thinking off and one output token (cold prompt body;
 only the 13-token chat header can hit prefix cache). Medians of three runs up to
@@ -149,38 +155,39 @@ only the 13-token chat header can hit prefix cache). Medians of three runs up to
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/concurrency.dark.svg">
-  <img alt="Concurrent decode scales from 353 tok/s at 1 stream to 1,452 at 8, 1,867 at 12, and 2,414 tok/s at 16 streams with DFlash2 and vision" src="assets/concurrency.light.svg">
+  <img alt="Concurrent decode scales from 426 tok/s at 1 stream to 1,488 at 8, 1,909 at 12, and 2,331 tok/s at 16 streams with NVFP4 KV, DFlash2, and vision" src="assets/concurrency.light.svg">
 </picture>
 
 | Concurrent streams | Aggregate | Per stream | TTFT p50 |
 | ---: | ---: | ---: | ---: |
-| 1 | 353 tok/s | 357 tok/s | 0.040 s |
-| 2 | 589 tok/s | 304 tok/s | 0.018 s |
-| 4 | 935 tok/s | 249 tok/s | 0.041 s |
-| 8 | 1,452 tok/s | 218 tok/s | 0.150 s |
-| 12 | 1,867 tok/s | 176 tok/s | 0.017 s |
-| **16** | **2,414 tok/s** | **164 tok/s** | 0.009 s |
+| 1 | 426 tok/s | 435 tok/s | 0.054 s |
+| 2 | 559 tok/s | 292 tok/s | 0.119 s |
+| 4 | 965 tok/s | 255 tok/s | 0.038 s |
+| 8 | 1,488 tok/s | 209 tok/s | 0.143 s |
+| 12 | 1,909 tok/s | 178 tok/s | 0.017 s |
+| **16** | **2,331 tok/s** | **162 tok/s** | 0.009 s |
 
 Simultaneous 1,024-token prose streams with thinking on, DFlash2 active, vision
-loaded, and the full 507,904-token KV pool available.
+loaded, and the full 851,968-token NVFP4 KV pool available.
 
 ### Single-stream and coding-agent decode
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/decode.dark.svg">
-  <img alt="Single-stream decode: 367 prose, 536 code, and 922 reasoning tok/s" src="assets/decode.light.svg">
+  <img alt="Single-stream decode: 362 prose, 490 code, and 853 reasoning tok/s" src="assets/decode.light.svg">
 </picture>
 
 | Prompt | Decode | Accept length |
 | --- | ---: | ---: |
-| Prose essay | **367 tok/s** | 2.03 |
-| Python module with tests | **536 tok/s** | 3.15 |
-| Math word problem | **922 tok/s** | 5.69 |
+| Prose essay | **362 tok/s** | 2.04 |
+| Python module with tests | **490 tok/s** | 2.89 |
+| Math word problem | **853 tok/s** | 5.33 |
 
 Median of three streams of up to 1,024 tokens with thinking on, timed from first
 to last streamed token. Sampling at temperature 1.0 shifts accept length between
-runs (the three code runs measured `415 / 536 / 614` tok/s at accept lengths
-`2.32 / 3.15 / 3.76`).
+runs (the three code runs measured `420 / 490 / 516` tok/s at accept lengths
+`2.44 / 2.89 / 3.23`; deterministic `T=0` runs measured `344 / 510 / 842` tok/s
+at `6.14 / 5.93 / 6.26 ms/step`).
 
 **Coding-agent decode.** [scripts/agentbench.py](scripts/agentbench.py) builds
 conversations of real Python source files returned as tool results (8K, 32K,
@@ -189,35 +196,38 @@ sampling. Model-generated tool calls are recorded, never run.
 
 | History | Decode |
 | ---: | ---: |
-| 8K tokens | **494 tok/s** |
-| 32K tokens | **480 tok/s** |
-| 100K tokens | **442 tok/s** |
-| Pooled across all 30 turns | **468 tok/s** (**6.20 ms/step**, `2.75` median / `2.90` pooled accept length) |
+| 8K tokens | **486 tok/s** |
+| 32K tokens | **453 tok/s** |
+| 100K tokens | **427 tok/s** |
+| Pooled across all 30 turns | **452 tok/s** (**6.10 ms/step**, `2.76` pooled accept length) |
 
 ### Decode as the context fills
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/depth.dark.svg">
-  <img alt="Decode holds 333 tok/s at 1K, 322 at 32K, 287 at 131K, and 259 tok/s at 246K context" src="assets/depth.light.svg">
+  <img alt="Decode holds 335 tok/s at 1K, 333 at 8K, 285 at 32K, 281 at 131K, 270 at 246K, and 230 tok/s at 500K context" src="assets/depth.light.svg">
 </picture>
 
 Qwen4 keeps KV cache in only 10 of its 40 layers; the other 30 are Gated
-DeltaNet layers with fixed-size recurrent state. Thinking-off story decode holds
-at **333 tok/s** at 1K, **336 tok/s** at 8K, **322 tok/s** at 32K, **287 tok/s**
-at 131K, and **259 tok/s** at 246K tokens.
+DeltaNet layers with fixed-size recurrent state. With inline NVFP4 KV pages,
+thinking-off story decode holds at **335 tok/s** at 1K, **333 tok/s** at 8K,
+**285 tok/s** at 32K, **281 tok/s** at 131K, **270 tok/s** at 246K, and
+**230 tok/s** at **500K** tokens.
 
 ### Long context, vision, tools, and accuracy
 
 | Check | Result |
 | --- | --- |
-| Needle retrieval, 32K / 128K / 254K tokens at 10%, 50%, 90% depth | **9/9 exact**, 1.21 s / 4.60 s / 10.02 s mean each |
-| Three distinct prompts of 250,101, 252,125 and 254,034 tokens back to back | **3/3 exact**, 10.03–10.17 s each |
-| Three-turn conversation on a 248K-token prefix | **3/3 exact**; turns 2 and 3 reused 248,057 / 248,088 cached tokens in **0.68 s / 0.21 s** |
+| Needle retrieval, 32K / 128K / 254K tokens at 10%, 50%, 90% depth | **9/9 exact**, 1.19 s / 4.59 s / 9.63 s mean each |
+| Ultra-long single-GPU needle retrieval (500K / 750K tokens) | **Exact** at 500,012 tokens (`21.5 s`) and 750,133 tokens (`36.0 s`) |
+| Three distinct prompts of 250,101, 252,125 and 254,034 tokens back to back | **3/3 exact**, 9.60–9.71 s each |
+| Three-turn conversation on a 248K-token prefix | **3/3 exact**; turns 2 and 3 reused 248,057 / 248,088 cached tokens in **0.42 s / 0.23 s** |
+| Host-DRAM `ZKV1` eviction & restore (two distinct 532K system prefixes) | **Exact**; restored `532,017` cached tokens from DRAM in **2.08 s** (`0` codec/CRC errors) |
 | Smoke checks ([scripts/smoke.py](scripts/smoke.py)) | **7/7 passed** (`text_reasoning`, `thinking_off`, `stream`, `tool_call`, `tool_result_roundtrip`, `image`, `concurrent`) |
 | Deterministic tool-calling & static code suite ([scripts/tool_code_eval.py](scripts/tool_code_eval.py)) | **8/10 passed** (5/5 tool calls + 3/4 code; valid schema on `json_schema_code_review` with `"symbol": "ZeroDivisionError"`; `code_ml_vram_calc` hit its 512-token cap while thinking) |
-| GSM8K, first 200 test problems, thinking on, temperature 0 (`C=16`) | **196/200 (98.0%)** in **28.6 s** |
-| 2026-12-05 hard reasoning, code tracing & 3-way precision audit (`T=0`, thinking on; [EXPERIMENTS.md](EXPERIMENTS.md#precision-and-hard-eval-audit-s3-tc-w4a4-vs-s3-a16-w4a16-vs-bf16-a16-radixark)) | **99/100** MATH-500 L4–L5 (`1` cap, `0` wrong), **23/30** AIME 2024 (`23/23` finished, `7` cap), **91/100** CRUXEval-O, **30/30** multi-turn BFCL tools; `243/260` vs. `245/260` (`W4A16`) and `241/260` (`RadixArk` BF16-dense) |
-| Peak sampled VRAM during the 254K stress run | **32,022 of 32,607 MiB** (flat; **0** allocator retries or OOMs) |
+| GSM8K, first 200 test problems, thinking on, temperature 0 (`C=16`) | **197/200 (98.5%)** in **22.6 s** |
+| 2026-12-08 same-stack precision & hard audit (`nvfp4_v5` vs. `fp8_v5`, `T=0`, thinking on; [EXPERIMENTS.md](EXPERIMENTS.md#inline-nvfp4-qsa-kv-cache-audit-nvfp4_v5-vs-fp8_v5-2026-12-08)) | **30/30** multi-turn BFCL tools, **94/100** CRUXEval-O, **97/100** canonical (**99/100** verified, `0` wrong) MATH-500 L4–L5, **24/30** AIME 2024 (`24/24` finished, `0` wrong); `245/260` (`247/260` verified) vs. `241/260` on FP8 KV; decode PPL Δ `+0.38%` shared / `-0.12%` bounded (`-1.08%` on code) |
+| Peak sampled VRAM during 254K stress and 750K needle runs | **31,972 of 32,607 MiB** (flat; **0** allocator retries or OOMs) |
 
 Needle, vision, tool/code, and GSM8K runs are synthetic checks, not full-context
 quality or long-agent reliability certification.
@@ -226,7 +236,7 @@ quality or long-agent reliability certification.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/vram.dark.svg">
-  <img alt="VRAM budget: 23.10 GiB weights, 1.89 GiB kernels and 66 CUDA graphs, 6.28 GiB KV cache (507,904 tokens, C=16), 0.57 GiB headroom" src="assets/vram.light.svg">
+  <img alt="VRAM budget: 23.10 GiB weights, 1.88 GiB kernels and 66 CUDA graphs, 6.24 GiB NVFP4 KV cache (851,968 tokens, C=16), 0.62 GiB headroom" src="assets/vram.light.svg">
 </picture>
 
 Hyperflare compiles every forward graph offline via `ignition export` and serves
@@ -238,16 +248,17 @@ and dynamic allocator fragmentation:
   indexer, `embed_tokens`, `lm_head`, vision tower, and the DFlash2 draft
   (`--online-mxfp8` + `--draft-head-quantization mxfp8`). The 19.1 GiB FP8 PLE
   n-gram table lives in host RAM (`--embedding-table-storage ram`).
-- **Kernels, 66 CUDA graphs & static buffers (`1.89 GiB`):** All prefill,
+- **Kernels, 66 CUDA graphs & static buffers (`1.88 GiB`):** All prefill,
   packed speculative decode (up to `C=16`), snapshot, and vision graphs are
-  pre-allocated once (`560 MiB` graph capture pool, `2,606` kernels).
-- **KV cache & snapshots (`6.28 GiB`):** `7,936` KV pages = **507,904 KV tokens**
-  and `70` shared snapshot slots, plus a **28.0 GiB** host-DRAM prefix cache
-  (`43,176` slots) with lossless CPU `ZKV1` compression.
+  pre-allocated once (`560 MiB` graph capture pool, `2,725` kernels).
+- **NVFP4 KV cache & snapshots (`6.24 GiB`):** `13,312` inline 144-byte KV pages
+  (`128 B` E2M1 + `16 B` E4M3 block-16 scales per token-head) = **851,968 KV
+  tokens** and `66` shared snapshot slots, plus a **28.0 GiB** host-DRAM prefix
+  cache (`66,727` slots) with lossless CPU `ZKV1` compression.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/context.dark.svg">
-  <img alt="KV tokens in 32 GB: 507,904 with 16 streams (default) and 544,768 with MAX_CONCURRENCY=8" src="assets/context.light.svg">
+  <img alt="KV tokens in 32 GB: 851,968 with NVFP4 KV and 16 streams (default) vs. 507,904 with FP8 KV" src="assets/context.light.svg">
 </picture>
 
 ## Patches
@@ -255,6 +266,11 @@ and dynamic allocator fragmentation:
 The `Dockerfile` fetches every upstream repository by immutable 40-character
 commit SHA and applies small files from [patches/](patches):
 
+- [patches/nvfp4_kv_cache.py](patches/nvfp4_kv_cache.py): adds an inline
+  144-byte NVFP4 QSA KV cache (`KV_FORMAT=nvfp4` default, matching Qwen4's
+  block-16 E2M1/E4M3 QAT format with zero Rust changes) to `b12x`
+  (`paged_kv_write`, `_SelectedPositionPagedForwardKernel`, `qsa`) and the
+  `qwen38` recipe (`+67.7%` GPU KV capacity).
 - [patches/inference_pr736_merge.patch](patches/inference_pr736_merge.patch):
   resolves PR `#736`'s test-module overlaps with Hyperflare `main` in
   `phase_tests.rs` and `cache_memory.rs` (keeps both sides' tests).
@@ -317,8 +333,9 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `GPU_UUID` / `GPU` | `0` | Single GPU for export, by UUID or index |
+| `KV_FORMAT` | `nvfp4` | QSA KV cache format (`nvfp4` inline 144-byte default, `851,968` tok; `fp8` calibrated FP8 fallback, `507,904` tok) |
 | `SPEC` | `dflash2` | `dflash2` (default) or `mtp` (built-in MTP head) |
-| `MAX_CONCURRENCY` | `16` | Maximum simultaneous requests baked into CUDA graphs (`8` yields `~545K` KV tokens) |
+| `MAX_CONCURRENCY` | `16` | Maximum simultaneous requests baked into CUDA graphs |
 | `DRAFT_HEAD_QUANT` | `mxfp8` | Draft `lm_head` precision (`mxfp8` default; `nvfp4` saves ~238 MiB VRAM at lower accept length) |
 | `FORCE_MOE_A16` | `0` | `0` uses SM120 `nvfp4_decode_tc` TC MoE (default); `1` forces W4A16 decode + A4 prefill (`+2.8%` 32K prefill at slower decode) |
 | `CYBER_GLP` | `0` | Opt-in (`1`) downloads, verifies, and compiles [msuiche/qwen4-cyber](https://huggingface.co/msuiche/qwen4-cyber) post-layer GLP steering into the core |
@@ -371,7 +388,7 @@ Activity columns.
 - [scripts/agentbench.py](scripts/agentbench.py): coding-agent decode over long
   tool-result histories from any Python source tree.
 
-Raw JSONs and run logs live under [validation/](validation/2026-12-07/README.md).
+Raw JSONs and run logs live under [validation/](validation/2026-12-08/README.md).
 Version history is in [CHANGELOG.md](CHANGELOG.md), and the full log of
 profiling, microbenchmarks, and rejected options is in
 [EXPERIMENTS.md](EXPERIMENTS.md).

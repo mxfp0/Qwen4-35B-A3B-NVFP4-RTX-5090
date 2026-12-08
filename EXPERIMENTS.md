@@ -81,6 +81,7 @@ shipped `S3-TC` core (`B=1` decode, `B=8` decode, cold `32K` prefill):
 | **E301_draft_head + E302a: `mxfp8` draft `lm_head`** | `--draft-head-quantization mxfp8` instead of `nvfp4` | Microbenchmark (`[248320, 2048]`): top-1 match vs BF16 jumped `83.9% -> 96.4%` (`top-16` overlap `85.5% -> 92.9%`) for `+66–134 us/step` and `+238 MiB` VRAM. End-to-end: identical `step_ms`, `T=0` code `+9.8%`, `T=1` prose `+4.4%` / math `+11.5%`, agent pooled `411 -> 419 tok/s` (`al 2.66 -> 2.79`) |
 | **E303: `MAX_CONCURRENCY=16`** | Bake 16-stream CUDA graphs (`107` graphs) into the smaller hybrid footprint | Still fits `475K–479K` KV tokens with zero `C=1` or prefill regression; scales to `2,143–2,288 tok/s` at `C=16` |
 | **Stage 3 (`S3-A16` -> `S3-TC`): Hyperflare `v0.6.2+` + FlashInfer `fe69d2ee71` (`#230/#218/#214`) + Recipes `#170` + updated `#166`** | SM120 `nvfp4_decode_tc` TC MoE (replacing `--force-moe-decode-a16` default), 3-kernel PDL decode HC, parallel PDL GDN verify, 4-warp FP8 QSA `QK^T`, DFlash2 M-RoPE fix, SM120 H2D deadlock fix (`#749`) | KV `475,136 -> 479,232` (`66` snaps); single-stream decode `285/398/670 -> 320/417/737 tok/s`; coding-agent `411 -> 491 tok/s` (`7.12 -> 6.53 ms/step`, **+19.5%**); depth decode `268..220 -> 309..257 tok/s` (**+15–17%**); `C=1..16` `270..2,143 -> 310..2,173` (`2,288` on screen); prefill `29.2K/24.7K -> 29.9K/25.2K` (`254K` `10.09 s`); GSM8K `197/200` (`19.5 s`), holdout `20/20`, `tool_code_eval` `10/10` |
+| **v6: Inline 144-byte NVFP4 QSA KV cache (`patches/nvfp4_kv_cache.py`)** | Pack 10 QSA layers' K/V inline as `128 B` E2M1 + `16 B` E4M3 block-16 scales (`torch.uint8`, matching Qwen4 QAT) in `b12x` `PagedKVWriteKernel` and `_SelectedPositionPagedForwardKernel` (exact SM120a PTX 9.2 dequant, 4-warp `QK^T`, zero Rust changes) | GPU KV `507,904 -> 851,968` (**+67.7%**); host DRAM cache `43,176 -> 66,727` slots (**+54.5%**); cold-DRAM microbench `1.00×–1.02×` faster (`B=8` `100.4 -> 98.3 us`, 4K prefill `3,263 -> 3,246 us`); 32K prefill `29.9K -> 30.3K tok/s`; coding-agent `6.20 -> 6.10 ms/step`; 246K depth `259 -> 270 tok/s` (`+4.2%`), 500K depth `230 tok/s`; 500K (`21.5 s`) & 750K (`36.0 s`) needle exact; 532K DRAM restore in `2.08 s` (`0` CRC/codec errors); GSM8K `197/200` (`22.6 s`); 260-task audit `245/260` (`247/260` verified) vs `241/260` FP8 KV |
 
 ### Stage 3 head-to-head: `S3-A16` vs. `S3-TC` (soaked `2,977 MHz`, `47 °C`)
 
@@ -155,6 +156,42 @@ largely offset by `JMNI-Labs`'s calibrated FP8 KV scales (`-0.87%` vs.
 math perplexity and across the 260-task hard suite. All three models share NVFP4
 routed-expert weights; this audit does not compare against a full unquantized
 BF16 checkpoint (which does not fit in 32 GB VRAM).
+
+### Inline NVFP4 QSA KV cache audit: `nvfp4_v5` vs. `fp8_v5` (2026-12-08)
+
+Qwen4-35B-A3B was trained with quantization-aware training for a block-16 E2M1 +
+E4M3 KV cache on its 10 QSA layers (`scale = fp8_e4m3(clamp(amax / 6.0, 2^-9, 448.0))`,
+no global scale). [patches/nvfp4_kv_cache.py](patches/nvfp4_kv_cache.py) packs
+each `head_dim=256` token-head inline as 144 bytes (`128 B` data + `16 B` scales,
+`torch.uint8`, 16-byte aligned) inside `b12x` (`PagedKVWriteKernel` is bit-exact
+with `max_diff = 0.0`; `_SelectedPositionPagedForwardKernel` matches the FP32
+reference at `max_abs = 0.000244`, `cos >= 0.9999965` across split decode,
+DFlash2 verify, and direct gated prefill).
+
+Cold-DRAM L2-flushed (`192 MiB`) CUDA-graph microbenchmarks (`2,910–3,000 MHz`):
+`paged_kv_write` tied at `4.10 us` (`T=1/8/64`) and `+2.05 us` at `T=4096`;
+QSA sparse attention ran at `38.9 vs 38.9 us` (`B=1`), `98.3 vs 100.4 us` (`B=8`,
+`1.02x`), and `3,246 vs 3,263 us` (`4K` prefill, `1.01x`).
+
+Paired same-stack precision audit ([validation/2026-12-08/precision-audit/comparison_report.json](validation/2026-12-08/precision-audit/comparison_report.json))
+comparing `nvfp4_v5` (inline NVFP4 KV) against `fp8_v5` (calibrated FP8 KV) on
+the identical v5 Hyperflare stack and `JMNI-Labs` weights (`T=0`, `C=1` for
+logits/greedy):
+
+| Slice (`nvfp4_v5` vs. `fp8_v5`) | Steps | Mean KL (med) | JSD | Top-1 Match | Top-5 Overlap | Shared PPL Δ | Bounded PPL Δ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Decode (`M <= 24`)** | **1,326** | **`0.0812` (`0.0065`)** | **`0.0163`** | **`91.48%`** | **`83.14%`** | **`+0.38%`** | **`-0.12%`** |
+| Code | 450 | `0.0178` (`0.00014`) | `0.0040` | `96.89%` | `86.58%` | **`-1.08%`** | **`-1.08%`** |
+| Math | 450 | `0.0825` (`0.0063`) | `0.0164` | `93.78%` | `82.40%` | `+1.55%` | `+1.41%` |
+| Prose (WikiText-2) | 450 | `0.1442` (`0.0360`) | `0.0288` | `83.78%` | `80.49%` | `+2.16%` | `+0.60%` |
+
+| Hard Benchmark (`260` tasks, `T=0`, thinking on) | `fp8_v5` | `nvfp4_v5` | Notes |
+| --- | ---: | ---: | --- |
+| Multi-turn BFCL tools & strict schema (`30`) | `29/30` | **`30/30`** | `+1` (`abstain_missing_deploy_fields`) |
+| CRUXEval-O Python tracing (`100`, `2K` cap) | `91/100` | **`94/100`** | `86` both, `8` NVFP4-only, `5` FP8-only |
+| MATH-500 hard (`100`: 50 L4 + 50 L5, `8K` cap) | `96/100` | **`97/100`** (`99/100` verified) | NVFP4's 2 non-truncated misses are LaTeX formatting equivalents (`0` wrong vs. `2` wrong on FP8) |
+| AIME 2024 Olympiad (`30`, `16K` cap) | **`25/30`** | `24/30` | Both `0` wrong (`24/24` vs. `25/25` finished) |
+| **Total (`260` tasks)** | `241/260 (92.7%)` | **`245/260` (`247/260 = 95.0%` verified)** | Promoted to default (`KV_FORMAT=nvfp4`) |
 
 ## What did not work (pruned — do not re-test without a new kernel/engine change)
 

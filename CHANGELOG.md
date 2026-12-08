@@ -5,6 +5,42 @@ Raw benchmark JSONs and logs live under [validation/](validation); profiling
 breakdowns and rejected experiments are documented in
 [EXPERIMENTS.md](EXPERIMENTS.md).
 
+## 2026-12-08 — Inline NVFP4 QSA KV cache default (`852K` GPU KV, `750K` needle, `30.3K` prefill)
+
+Added an inline 144-byte NVFP4 QSA KV cache matching Qwen4's native block-16
+E2M1/E4M3 QAT format and promoted `KV_FORMAT=nvfp4` to default after full
+kernel, precision-audit, long-context, and soaked serving validation
+([validation/2026-12-08/bench/hyperflare-v6](validation/2026-12-08/bench/hyperflare-v6),
+[validation/2026-12-08/precision-audit/comparison_report.json](validation/2026-12-08/precision-audit/comparison_report.json)).
+
+### Changed
+
+- **Inline NVFP4 QSA KV cache ([patches/nvfp4_kv_cache.py](patches/nvfp4_kv_cache.py)):**
+  Packs each `head_dim=256` token-head into 144 contiguous bytes (`128 B` E2M1
+  nibbles + `16 B` block-16 E4M3 scales, 16-byte aligned, no global scale;
+  `scale = fp8_e4m3(clamp(amax / 6.0, 2^-9, 448.0))`), cutting QSA KV page size
+  by 43.75% (`32,768 -> 18,432 B`) with zero Rust `flare`/`helios` changes.
+  Adds SM120 `nvfp4x16_to_bfloat2x8_sm120` exact dequantization in
+  `_SelectedPositionPagedForwardKernel` (preserving 4-warp `QK^T`) and bit-exact
+  NVFP4 packing in `PagedKVWriteKernel`.
+- **Config & export:** Added `KV_FORMAT` (`nvfp4` default; `KV_FORMAT=fp8`
+  reverts to calibrated FP8 KV) in [export.sh](export.sh), applied
+  `patches/nvfp4_kv_cache.py` in [Dockerfile](Dockerfile), and bumped the image
+  tag in [config.sh](config.sh) to `qwen4-hyperflare-rtx5090:main-20261208-nvfp4-kv`.
+
+### Measured gains (vs. 2026-12-07 Hyperflare v5 FP8 KV)
+
+| Metric | Previous (v5 FP8 KV, Dec 7) | Current (v6 NVFP4 KV, Dec 8) |
+| --- | ---: | ---: |
+| GPU KV pool (`C=16`, vision, DFlash2) | 507,904 (`7,936` pages, `70` snaps) | **851,968 (`13,312` pages, `66` snaps, +67.7%)** |
+| Host DRAM prefix cache (`28 GiB`) | 43,176 slots | **66,727 slots (+54.5%)** |
+| Prefill (`1K / 4K / 16K / 32K / 131K / 254K`) | 17.8K / 26.5K / 29.3K / 29.9K / 28.7K / 26.8K | **21.0K / 27.3K / 30.0K / 30.3K / 28.8K / 26.8K** (`1.08 s` at 32K) |
+| Coding-agent step latency (`8K / 32K / 100K`, 30 turns) | `6.20 ms/step` (`468` pooled, `al 2.90`) | **`6.10 ms/step`** (`452` pooled, `al 2.76`) |
+| Depth decode (`1K / 8K / 32K / 131K / 246K / 500K`) | 333 / 336 / 322 / 287 / 259 / OOM | **335 / 333 / 285 / 281 / 270 / 230 tok/s** |
+| Needle (`32K–254K`) / Ultra-long / DRAM restore | 9/9 / OOM >508K / — | **9/9 / 500K (`21.5 s`) & 750K (`36.0 s`) / 532K DRAM restore (`2.08 s`)** |
+| Same-stack 260-task hard audit (`T=0`) | 241/260 (`29/30` BFCL, `91` CRUXEval, `96` MATH, `25` AIME) | **245/260 (`247/260` verified: `30/30` BFCL, `94` CRUXEval, `99` MATH, `24` AIME)** |
+| GSM8K-200 / Peak VRAM | 196/200 (`28.6 s`) / `32,022 MiB` | **197/200 (`22.6 s`) / `31,972 MiB`** |
+
 ## 2026-12-07 — Recipes `main` lock set, fused QSA output gate, 508K KV & 2,414 tok/s at C=16
 
 Moved all three upstream repositories to the coherent lock set from recipes

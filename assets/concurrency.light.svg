@@ -11,28 +11,28 @@
 <text x="60.0" y="157.3" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">2,000</text>
 <line x1="70.0" y1="95.0" x2="850.0" y2="95.0" stroke="#d1d9e0" stroke-width="1"/>
 <text x="60.0" y="99.0" font-size="12" fill="#59636e" text-anchor="end" font-weight="400">3,000</text>
-<path d="M111.0,270.0 v-16.6 a4,4 0 0 1 4,-4 h40.0 a4,4 0 0 1 4,4 v16.6 z" fill="#257de0"/>
-<text x="135.0" y="242.4" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">353</text>
+<path d="M111.0,270.0 v-20.8 a4,4 0 0 1 4,-4 h40.0 a4,4 0 0 1 4,4 v20.8 z" fill="#257de0"/>
+<text x="135.0" y="238.2" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">426</text>
 <text x="135.0" y="290.0" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="400">1 stream</text>
-<text x="135.0" y="306.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(357 tok/s each)</text>
-<path d="M241.0,270.0 v-30.4 a4,4 0 0 1 4,-4 h40.0 a4,4 0 0 1 4,4 v30.4 z" fill="#257de0"/>
-<text x="265.0" y="228.6" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">589</text>
+<text x="135.0" y="306.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(435 tok/s each)</text>
+<path d="M241.0,270.0 v-28.6 a4,4 0 0 1 4,-4 h40.0 a4,4 0 0 1 4,4 v28.6 z" fill="#257de0"/>
+<text x="265.0" y="230.4" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">559</text>
 <text x="265.0" y="290.0" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="400">2 streams</text>
-<text x="265.0" y="306.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(304 tok/s each)</text>
-<path d="M371.0,270.0 v-50.6 a4,4 0 0 1 4,-4 h40.0 a4,4 0 0 1 4,4 v50.6 z" fill="#257de0"/>
-<text x="395.0" y="208.4" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">935</text>
+<text x="265.0" y="306.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(292 tok/s each)</text>
+<path d="M371.0,270.0 v-52.3 a4,4 0 0 1 4,-4 h40.0 a4,4 0 0 1 4,4 v52.3 z" fill="#257de0"/>
+<text x="395.0" y="206.7" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">965</text>
 <text x="395.0" y="290.0" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="400">4 streams</text>
-<text x="395.0" y="306.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(249 tok/s each)</text>
-<path d="M501.0,270.0 v-80.7 a4,4 0 0 1 4,-4 h40.0 a4,4 0 0 1 4,4 v80.7 z" fill="#257de0"/>
-<text x="525.0" y="178.3" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">1,452</text>
+<text x="395.0" y="306.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(255 tok/s each)</text>
+<path d="M501.0,270.0 v-82.8 a4,4 0 0 1 4,-4 h40.0 a4,4 0 0 1 4,4 v82.8 z" fill="#257de0"/>
+<text x="525.0" y="176.2" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">1,488</text>
 <text x="525.0" y="290.0" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="400">8 streams</text>
-<text x="525.0" y="306.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(218 tok/s each)</text>
-<path d="M631.0,270.0 v-104.9 a4,4 0 0 1 4,-4 h40.0 a4,4 0 0 1 4,4 v104.9 z" fill="#257de0"/>
-<text x="655.0" y="154.1" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">1,867</text>
+<text x="525.0" y="306.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(209 tok/s each)</text>
+<path d="M631.0,270.0 v-107.3 a4,4 0 0 1 4,-4 h40.0 a4,4 0 0 1 4,4 v107.3 z" fill="#257de0"/>
+<text x="655.0" y="151.7" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">1,909</text>
 <text x="655.0" y="290.0" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="400">12 streams</text>
-<text x="655.0" y="306.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(176 tok/s each)</text>
-<path d="M761.0,270.0 v-136.8 a4,4 0 0 1 4,-4 h40.0 a4,4 0 0 1 4,4 v136.8 z" fill="#257de0"/>
-<text x="785.0" y="122.2" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">2,414</text>
+<text x="655.0" y="306.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(178 tok/s each)</text>
+<path d="M761.0,270.0 v-132.0 a4,4 0 0 1 4,-4 h40.0 a4,4 0 0 1 4,4 v132.0 z" fill="#257de0"/>
+<text x="785.0" y="127.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="600">2,331</text>
 <text x="785.0" y="290.0" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="400">16 streams</text>
-<text x="785.0" y="306.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(164 tok/s each)</text>
+<text x="785.0" y="306.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="400">(162 tok/s each)</text>
 </svg>

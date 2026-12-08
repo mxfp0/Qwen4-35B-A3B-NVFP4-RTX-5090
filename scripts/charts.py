@@ -5,9 +5,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BENCH_HF = ROOT / "validation/2026-12-07/bench"
+BENCH_HF = ROOT / "validation/2026-12-08/bench"
 OUT = ROOT / "assets"
-DEFAULT = "hyperflare-v5"
+DEFAULT = "hyperflare-v6"
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
 THEMES = {
     "light": {"surface": "#ffffff", "text": "#1f2328", "muted": "#59636e", "grid": "#d1d9e0",
@@ -87,13 +87,13 @@ def hero(theme):
     agent = load(f"{DEFAULT}/agent.json")["summary"]
     t = THEMES[theme]
     tiles = [
-        ("KV pool (C=16, vision)", "507,904", "tokens + 28 GiB host cache"),
+        ("NVFP4 KV (C=16, vision)", "851,968", "tokens + 28 GiB host cache"),
         ("Prefill, 32K / 254K", f"{prefill_rows[3]['prefill_tok_s'] / 1000:.1f}K",
          f"peak; 254K in {prefill_rows[-1]['ttft_s']:.2f} s ({prefill_rows[-1]['prefill_tok_s'] / 1000:.1f}K tok/s)"),
         ("Aggregate decode, C=16", f"{conc[-1]['aggregate_tok_s']:,.0f}",
          f"tok/s ({conc[-1]['per_stream_tok_s']:.0f} tok/s / stream)"),
         ("Agent decode, 8K-100K", f"{agent['decode_tok_s_pooled']:.0f}",
-         "tok/s pooled (6.20 ms/step)"),
+         "tok/s pooled (6.10 ms/step)"),
     ]
     svg = Svg(880, 150, theme, "Qwen4 35B-A3B on one RTX 5090 with Hyperflare: headline numbers")
     tile_w = (880 - 48 - 3 * 16) / 4
@@ -112,7 +112,7 @@ def vram(theme):
     t = THEMES[theme]
     fills = {"weights": t["series"][0], "runtime": t["neutral"], "kv": t["series"][2], "free": t["free"]}
     svg = Svg(880, 214, theme, "VRAM budget of the Hyperflare default configuration")
-    svg.header("Where the 32 GB go", "Hyperflare static allocation: Hybrid NVFP4/MXFP8 target, vision, DFlash2, 507,904 KV tokens, C=16")
+    svg.header("Where the 32 GB go", "Hyperflare static allocation: Hybrid NVFP4/MXFP8 target, vision, DFlash2, 851,968 NVFP4 KV tokens, C=16")
     total = sum(s["gib"] for s in data)
     x0, width, y = 24, 832, 84
     x = x0
@@ -120,7 +120,7 @@ def vram(theme):
         w = segment["gib"] / total * width
         svg.rect(x, y, max(w - 2, 1), 30, fills[segment["id"]], rx=4)
         x += w
-    svg.text(x0 + width, y + 50, f"{total:.2f} GiB total (flat at 31.27 GiB across 254K stress)", 12, "muted", "end")
+    svg.text(x0 + width, y + 50, f"{total:.2f} GiB total (flat at 31.22 GiB across 254K stress and 750K needle)", 12, "muted", "end")
     for index, segment in enumerate(data):
         column, row = index % 2, index // 2
         lx, ly = 24 + column * 436, 162 + row * 28
@@ -132,17 +132,18 @@ def vram(theme):
 
 def context(theme):
     labels = {
-        DEFAULT: "16 streams (default)",
-        "hyperflare-v2-c8": "8 streams (MAX_CONCURRENCY=8)",
+        DEFAULT: "NVFP4 KV, 16 streams (default)",
+        "hyperflare-v5": "FP8 KV, 16 streams (KV_FORMAT=fp8)",
+        "hyperflare-v2-c8": "FP8 KV, 8 streams",
     }
     configs = [c for c in load("configs.json")["configs"] if c["id"] in labels]
+    configs.sort(key=lambda c: c["kv_tokens"], reverse=True)
     t = THEMES[theme]
     svg = Svg(880, 96 + 44 * len(configs) + 40, theme, "KV cache capacity per configuration")
-    svg.header("Context that fits in 32 GB", "KV tokens allocated at startup with DFlash2 and vision; dashed rule marks one full 262,144-token request")
-    x0, plot_w, top = 260, 540, 92
+    svg.header("Context that fits in 32 GB", "KV tokens allocated at startup with DFlash2 and vision; dashed rules mark 256K and 512K context")
+    x0, plot_w, top = 270, 520, 92
     maximum = max(c["kv_tokens"] for c in configs)
     scale = plot_w / maximum
-    full_x = x0 + 262144 * scale
     for index, config in enumerate(configs):
         y = top + index * 44
         is_def = config["id"] == DEFAULT
@@ -152,9 +153,11 @@ def context(theme):
         svg.bar(x0, y + 2, w, 20, t["series"][0] if is_def else t["series"][2])
         svg.text(x0 + w + 8, y + 17, f"{config['kv_tokens']:,}", 12, weight=600)
     bottom = top + 44 * len(configs) - 14
-    svg.parts.append(f'<line x1="{full_x:.1f}" y1="{top - 6}" x2="{full_x:.1f}" y2="{bottom}" '
-                     f'stroke="{t["muted"]}" stroke-width="1" stroke-dasharray="4 4"/>')
-    svg.text(full_x, bottom + 18, "262,144", 12, "muted", "middle")
+    for ref_toks, ref_label in [(262144, "262,144"), (524288, "524,288")]:
+        ref_x = x0 + ref_toks * scale
+        svg.parts.append(f'<line x1="{ref_x:.1f}" y1="{top - 6}" x2="{ref_x:.1f}" y2="{bottom}" '
+                         f'stroke="{t["muted"]}" stroke-width="1" stroke-dasharray="4 4"/>')
+        svg.text(ref_x, bottom + 18, ref_label, 12, "muted", "middle")
     svg.save("context", theme)
 
 
@@ -237,9 +240,9 @@ def prefill(theme):
 
 
 def depth(theme):
-    rows = load(f"{DEFAULT}/depth-decode-short.json")["runs"] + load(f"{DEFAULT}/depth-decode.json")["runs"]
+    rows = load(f"{DEFAULT}/depth-decode.json")["runs"]
     points = [(row["prompt_tokens"], row["decode_tok_s"]) for row in rows]
-    ticks = [(1024, "1K"), (8192, "8K"), (32768, "32K"), (131072, "128K"), (262144, "256K")]
+    ticks = [(1024, "1K"), (8192, "8K"), (32768, "32K"), (131072, "128K"), (262144, "256K"), (500000, "500K")]
     line_chart(theme, "depth", "Decode speed as the context fills",
                "Thinking off, 1,024-token story after a filler prompt, DFlash2, tok/s", points, ticks)
 

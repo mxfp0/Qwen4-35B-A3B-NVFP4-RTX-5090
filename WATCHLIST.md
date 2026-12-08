@@ -5,13 +5,14 @@ Tracked upstream PRs and checkpoint improvements relevant to serving Qwen4
 [Dockerfile](Dockerfile) instead of maintaining long-lived downstream forks;
 revisit and rebuild once these merge upstream.
 
-Last checked: **2026-12-07**
+Last checked: **2026-12-08**
 
 ## New PRs to adopt once merged
 
 | Repo / PR | Status | Why it matters (RTX 5090 / SM120) | Verify on adoption |
 | --- | --- | --- | --- |
 | [local-inference-lab/flashinfer#232](https://github.com/local-inference-lab/flashinfer/pull/232) — `perf(b12x/gemm): unblock tma_a16 candidates for narrow-M MXFP8 and wide-N NVFP4` | Open | Widens MXFP8 `tma_a16` autotune search to `M = 1..5` and wide-N NVFP4 (`N >= 16384`). Directly hits `MXFP8MultiRowTCGemv` (`19.6%` of `B=1` decode) on adaptive DFlash2 steps and the MXFP8 draft `lm_head`. Reported `1.1%–5.4%` faster on SM121. | Soaked `T=0` single-stream `step_ms`, `agentbench.py`, and cold-DRAM L2-flushed CUDA-graph check on SM120. |
+| [local-inference-lab/flashinfer#143](https://github.com/local-inference-lab/flashinfer/pull/143) / upstream QSA NVFP4 KV | Open | Once upstream `b12x` + `hyperflare-recipes` ship native QSA NVFP4 KV cache support, retire our local [patches/nvfp4_kv_cache.py](patches/nvfp4_kv_cache.py) patch. | Confirm `>= 850K` KV tokens at `C=16`, same-stack precision audit, and 500K/750K needle retrieval. |
 
 ## Pinned PRs already in `Dockerfile` (cleanup once merged)
 
