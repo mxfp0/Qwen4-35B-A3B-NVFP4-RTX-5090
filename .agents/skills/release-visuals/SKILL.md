@@ -9,11 +9,11 @@ description: >-
 # Qwen4 RTX 5090 Release Visuals & X Copy
 
 Project-scoped visual identity and announcement rules matched directly to
-[assets/banner.png](../../../assets/banner.png).
+[assets/banner.jpeg](../../../assets/banner.jpeg).
 
-## Visual Identity (Match `assets/banner.png`, Never Generic SaaS Slop)
+## Visual Identity (Match `assets/banner.jpeg`, Never Generic SaaS Slop)
 
-Always pass `assets/banner.png` as a reference image when generating release
+Always pass `assets/banner.jpeg` as a reference image when generating release
 posters or cards.
 
 - **Aesthetic:** retro-cosmic 8-bit/16-bit pixel-art & halftone-dithered sci-fi
@@ -27,7 +27,7 @@ posters or cards.
   badges.
 - **Composition (16:9):**
   - Strong atmospheric horizon / pixel-dithered cosmic backdrop continuing the
-    visual world of `assets/banner.png`.
+    visual world of `assets/banner.jpeg`.
   - Bold retro pixel/geometric display title (model + milestone + hardware).
   - At most **3–5 big, scannable headline metrics** integrated organically into
     the poster layout (never a dense 12-tile spreadsheet).
@@ -44,7 +44,7 @@ After generating any image, inspect it directly with `read_file` and verify:
 1. Every digit, unit (`tok/s`, `ms/step`, `K`, `GB`), and model/repo spelling
    is 100% letter-for-letter accurate against the committed benchmark JSON.
 2. Zero garbled sub-text, broken pixel alignment, or invented claims.
-3. Matches the palette and texture of `assets/banner.png` cleanly.
+3. Matches the palette and texture of `assets/banner.jpeg` cleanly.
 
 ## X Post Copy Standard
 

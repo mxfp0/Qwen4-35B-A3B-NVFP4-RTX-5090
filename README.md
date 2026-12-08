@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Qwen4 35B-A3B on one RTX 5090 with Hyperflare" width="100%">
+  <img src="assets/banner.jpeg" alt="Qwen4 35B-A3B on one RTX 5090 with Hyperflare" width="100%">
 </p>
 
 # Qwen4 35B-A3B on a single RTX 5090
