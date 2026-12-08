@@ -1,0 +1,7 @@
+{"check": "text_reasoning", "pass": true, "content": "391", "reasoning_chars": 14, "usage": {"prompt_tokens": 37, "completion_tokens": 17, "total_tokens": 54, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 12}}, "seconds": 0.09}
+{"check": "thinking_off", "pass": true, "content": "Paris", "reasoning_chars": 0}
+{"check": "stream", "pass": true, "chunks": 557, "content": "Ten thousand small suns\nlighting polygons of thought—\nthe fan hums all night", "reasoning_chars": 1779, "usage": {"prompt_tokens": 29, "completion_tokens": 557, "total_tokens": 586, "prompt_tokens_details": {"cached_tokens": 13}, "completion_tokens_details": {"reasoning_tokens": 536}}}
+{"check": "tool_call", "pass": true, "tool_calls": [{"id": "call_3f24ec4964dd501bfd91b46e458ebd8c", "type": "function", "function": {"name": "get_weather", "arguments": "{\"city\":\"Lisbon\"}"}}], "finish_reason": "tool_calls"}
+{"check": "tool_result_roundtrip", "pass": true, "content": "It's currently **19°C** with **clear skies** in Lisbon. Nice weather! ☀️"}
+{"check": "image", "pass": true, "content": "red circle.", "usage": {"prompt_tokens": 100, "completion_tokens": 73, "total_tokens": 173, "prompt_tokens_details": {"cached_tokens": 13, "multimodal_tokens": {"image": 64}}, "completion_tokens_details": {"reasoning_tokens": 68}}}
+{"check": "concurrent", "pass": true, "results": [[2, "4", 0.23], [3, "6", 0.16], [4, "8", 0.1], [5, "10", 0.18]]}

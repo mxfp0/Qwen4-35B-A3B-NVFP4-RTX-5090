@@ -1,0 +1,76 @@
+{
+  "passed": 9,
+  "total": 10,
+  "results": [
+    {
+      "name": "tool_exact_read_lines",
+      "pass": true,
+      "detail": "calls=[{'id': 'call_b75136bad740e57285c30d8fa2fd9b13', 'name': 'read_lines', 'args': {'path': 'src/scheduler/cache.rs', 'start_line': 42, 'end_line': 88}}]",
+      "s": 0.26,
+      "reasoning_chars": 63
+    },
+    {
+      "name": "tool_typed_enum_bool",
+      "pass": true,
+      "detail": "calls=[{'id': 'call_120240b22a462dc79afc91bff0129f03', 'name': 'create_ticket', 'args': {'title': 'SM120 H2D deadlock', 'priority': 'p1', 'labels': ['cuda', 'sm120'], 'dry_run': True}}]",
+      "s": 0.28,
+      "reasoning_chars": 40
+    },
+    {
+      "name": "tool_parallel_two_calls",
+      "pass": true,
+      "detail": "calls=[{'id': 'call_edaeb10d00a196a52b73bb2d2be0d598', 'name': 'get_gpu_metrics', 'args': {'gpu_index': 0, 'fields': ['temp_c', 'sm_mhz']}}, {'id': 'call_55cd2618088e712380169ddfe20cf4b1', 'name': 'search_files', 'args': {'glob': '*.py', 'regex': 'nvfp4_decode_tc', 'case_sensitive': True}}]",
+      "s": 0.34,
+      "reasoning_chars": 78
+    },
+    {
+      "name": "tool_abstain_arithmetic",
+      "pass": true,
+      "detail": "calls=0 content='391'",
+      "s": 0.07,
+      "reasoning_chars": 14
+    },
+    {
+      "name": "tool_multiturn_roundtrip",
+      "pass": true,
+      "detail": "c2=0 ans='here are the current metrics for gpu 0:\\n\\n- **power draw:** 382.5 w\\n- **temperatu'",
+      "s": 0.41,
+      "reasoning_chars": 166
+    },
+    {
+      "name": "json_schema_code_review",
+      "pass": true,
+      "detail": "{\"bugs\": [{\"line\": 5, \"severity\": \"medium\", \"symbol\": \"avg\"}], \"safe_to_merge\": false}",
+      "s": 0.44,
+      "reasoning_chars": 536
+    },
+    {
+      "name": "code_cuda_off_by_one",
+      "pass": true,
+      "detail": "content='```json\\n{\\n  \"bug\": \"Off-by-one bounds check: `i <= n` lets the thread with i == n execute,'",
+      "s": 1.45,
+      "reasoning_chars": 1872
+    },
+    {
+      "name": "code_python_mutable_default",
+      "pass": true,
+      "detail": "content='```\\n2 3 [3]\\n```'",
+      "s": 0.21,
+      "reasoning_chars": 268
+    },
+    {
+      "name": "code_rust_trace_exact",
+      "pass": true,
+      "detail": "content='124'",
+      "s": 0.14,
+      "reasoning_chars": 155
+    },
+    {
+      "name": "code_ml_vram_calc",
+      "pass": false,
+      "detail": "content=''",
+      "s": 1.37,
+      "reasoning_chars": 1990
+    }
+  ]
+}

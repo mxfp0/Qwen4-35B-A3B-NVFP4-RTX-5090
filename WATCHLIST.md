@@ -11,7 +11,6 @@ Last checked: **2026-12-08**
 
 | Repo / PR | Status | Why it matters (RTX 5090 / SM120) | Verify on adoption |
 | --- | --- | --- | --- |
-| [local-inference-lab/flashinfer#232](https://github.com/local-inference-lab/flashinfer/pull/232) — `perf(b12x/gemm): unblock tma_a16 candidates for narrow-M MXFP8 and wide-N NVFP4` | Open | Widens MXFP8 `tma_a16` autotune search to `M = 1..5` and wide-N NVFP4 (`N >= 16384`). Directly hits `MXFP8MultiRowTCGemv` (`19.6%` of `B=1` decode) on adaptive DFlash2 steps and the MXFP8 draft `lm_head`. Reported `1.1%–5.4%` faster on SM121. | Soaked `T=0` single-stream `step_ms`, `agentbench.py`, and cold-DRAM L2-flushed CUDA-graph check on SM120. |
 | [local-inference-lab/flashinfer#143](https://github.com/local-inference-lab/flashinfer/pull/143) / upstream QSA NVFP4 KV | Open | Once upstream `b12x` + `hyperflare-recipes` ship native QSA NVFP4 KV cache support, retire our local [patches/nvfp4_kv_cache.py](patches/nvfp4_kv_cache.py) patch. | Confirm `>= 850K` KV tokens at `C=16`, same-stack precision audit, and 500K/750K needle retrieval. |
 
 ## Pinned PRs already in `Dockerfile` (cleanup once merged)
@@ -23,9 +22,32 @@ patch file.
 
 | Repo / PR | Status | Pinned in `Dockerfile` as | Local patch to retire |
 | --- | --- | --- | --- |
-| [local-inference-lab/hyperflare-recipes#166](https://github.com/local-inference-lab/hyperflare-recipes/pull/166) — `perf(dflash2,gdn_recovery,qwen38): fuse draft/context kernels, stream GDN commits, and shard top-k target verification` | Open | `RECIPES_PR166_REV` | — (head now merges `main` cleanly) |
 | [local-inference-lab/hyperflare-recipes#202](https://github.com/local-inference-lab/hyperflare-recipes/pull/202) — `fix(fixtures,recipes): pass allow_pinned=True on retired transient pools` | Open | `RECIPES_PR202_REV` | — (needed with Hyperflare `#759`) |
 | [NVIDIA/hyperflare-inference#736](https://github.com/NVIDIA/hyperflare-inference/pull/736) — `fix(helios): zero reclaimed VMM-aliased snapshot KV pages before reuse` | Open | `HYPERFLARE_PR736_REV` | [patches/inference_pr736_merge.patch](patches/inference_pr736_merge.patch) |
+
+## Adopted upstream (2026-12-08)
+
+Pins moved to the set that recipes `main` `e7b4549d` locks in `uv.lock`
+(FlashInfer `36048656`, Hyperflare `60f01cb2`):
+
+- Recipes [#166](https://github.com/local-inference-lab/hyperflare-recipes/pull/166)
+  merged Dec 7 as `739bbe40`, identical to the head we pinned, so its merge step is gone.
+  Also [#223](https://github.com/local-inference-lab/hyperflare-recipes/pull/223)
+  (compressed-tensors NVFP4 checkpoints; `radixark_ple_scale.py` now accepts its new
+  PLE scale shape check), [#226](https://github.com/local-inference-lab/hyperflare-recipes/pull/226)
+  (fused MRoPE KV write; its guard only takes FP8/BF16 caches, so the NVFP4 KV path
+  keeps the patched write) and [#239](https://github.com/local-inference-lab/hyperflare-recipes/pull/239).
+- FlashInfer [#232](https://github.com/local-inference-lab/flashinfer/pull/232)
+  (MXFP8 `tma_a16` narrow-M candidates), plus SM120 decode work in
+  [#246](https://github.com/local-inference-lab/flashinfer/pull/246),
+  [#255](https://github.com/local-inference-lab/flashinfer/pull/255),
+  [#233](https://github.com/local-inference-lab/flashinfer/pull/233) and
+  [#272](https://github.com/local-inference-lab/flashinfer/pull/272).
+- Hyperflare [#715](https://github.com/NVIDIA/hyperflare-inference/pull/715),
+  [#726](https://github.com/NVIDIA/hyperflare-inference/pull/726),
+  [#849](https://github.com/NVIDIA/hyperflare-inference/pull/849) and
+  [#851](https://github.com/NVIDIA/hyperflare-inference/pull/851). PR `#736` now also
+  overlaps `runtime.rs`; `patches/inference_pr736_merge.patch` covers it.
 
 ## Adopted upstream (2026-12-07)
 

@@ -1,0 +1,1410 @@
+{
+ "suite": "gsm8k",
+ "label": "nvfp4-v7",
+ "started_unix": 1796745292.3011794,
+ "duration_s": 21.970967292785645,
+ "runs": [
+  {
+   "expected": "18",
+   "got": "18",
+   "pass": true,
+   "completion_tokens": 119,
+   "answer_tail": "## Solution\n\n**Step 1: Find how many eggs are left to sell**\n- Total eggs laid per day: 16\n- Eaten for breakfast: 3\n- Used for muffins: 4\n\n16 \u2212 3 \u2212 4 = **9 eggs remaining**\n\n**Step 2: Multiply by the price per egg**\n\n9 eggs \u00d7 $2 per egg = **$18**\n\n#### 18"
+  },
+  {
+   "expected": "3",
+   "got": "3",
+   "pass": true,
+   "completion_tokens": 62,
+   "answer_tail": "A robe needs:\n- Blue fiber: 2 bolts\n- White fiber: half of 2 = 1 bolt\n\nTotal: 2 + 1 = 3 bolts\n\n#### 3"
+  },
+  {
+   "expected": "70000",
+   "got": "70000",
+   "pass": true,
+   "completion_tokens": 544,
+   "answer_tail": "**Total invested: $130,000**\n\n**Value after repairs:**\n\nThe repairs increased the house's value by 150%, so the increase is:\n\n$$1.50 \\times \\$80{,}000 = \\$120{,}000$$\n\nNew value of house:\n\n$$\\$80{,}000 + \\$120{,}000 = \\$200{,}000$$\n\n**Profit:**\n\n$$\\$200{,}000 - \\$130{,}000 = \\$70{,}000$$\n\n#### 70000"
+  },
+  {
+   "expected": "540",
+   "got": "540",
+   "pass": true,
+   "completion_tokens": 109,
+   "answer_tail": "## Solution\n\n**Step 1: Find the meters run per session**\n\nEach session has 3 sprints of 60 meters:\n\n3 \u00d7 60 = 180 meters\n\n**Step 2: Find the weekly total**\n\nHe runs this 3 times per week:\n\n180 \u00d7 3 = 540 meters\n\n#### 540"
+  },
+  {
+   "expected": "20",
+   "got": "20",
+   "pass": true,
+   "completion_tokens": 131,
+   "answer_tail": "**Step 1 \u2014 Total daily feed needed:**\n20 chickens \u00d7 3 cups each = 60 cups per day\n\n**Step 2 \u2014 Feed already given:**\nMorning: 15 cups + Afternoon: 25 cups = 40 cups\n\n**Step 3 \u2014 Feed remaining for the final meal:**\n60 \u2212 40 = 20 cups\n\n#### 20"
+  },
+  {
+   "expected": "64",
+   "got": "64",
+   "pass": true,
+   "completion_tokens": 194,
+   "answer_tail": "ted price (every second glass): 60% of $5 = **$3**\n\n**Splitting the 16 glasses:**\n- Glasses at full price: 16 \u00f7 2 = 8 glasses\n- Glasses at discounted price: 16 \u00f7 2 = 8 glasses\n\n## Calculating\n\n- Full-price glasses: 8 \u00d7 $5 = $40\n- Discounted glasses: 8 \u00d7 $3 = $24\n- **Total: $40 + $24 = $64**\n\n#### 64"
+  },
+  {
+   "expected": "260",
+   "got": "260",
+   "pass": true,
+   "completion_tokens": 137,
+   "answer_tail": "## Solution\n\n**Seattle:** 20 sheep\n\n**Charleston:** 4 times Seattle's flock\n4 \u00d7 20 = 80 sheep\n\n**Toulouse:** twice Charleston's flock\n2 \u00d7 80 = 160 sheep\n\n**Total:** 20 + 80 + 160 = 260 sheep\n\n#### 260"
+  },
+  {
+   "expected": "160",
+   "got": "160",
+   "pass": true,
+   "completion_tokens": 257,
+   "answer_tail": " minutes**\n\n**Step 2: Time for the Windows update restart**\n\n- **20 minutes**\n\n**Step 3: Time for the complete re-download**\n\nSince she must start from the beginning, the whole 200 GB must be downloaded again:\n- 200 \u00f7 2 = **100 minutes**\n\n**Step 4: Total time**\n\n40 + 20 + 100 = 160 minutes\n\n#### 160"
+  },
+  {
+   "expected": "45",
+   "got": "45",
+   "pass": true,
+   "completion_tokens": 333,
+   "answer_tail": "rs:** standstill traffic \u2192 $0$ miles\n- **Next 0.5 hour:** at 30 mph \u2192 $0.5 \\times 30 = 15$ miles\n- **Remaining time:** $4 - 2 - 0.5 = 1.5$ hours at 80 mph \u2192 $1.5 \\times 80 = 120$ miles\n\nTotal covered: $0 + 15 + 120 = 135$ miles\n\n## Step 3: Distance remaining\n$$180 - 135 = 45 \\text{ miles}$$\n\n#### 45"
+  },
+  {
+   "expected": "460",
+   "got": "460",
+   "pass": true,
+   "completion_tokens": 174,
+   "answer_tail": "## Setting Up the Problem\n\n**Regular pay (first 40 hours):**\n- Rate: $10 per hour\n- Earnings: 40 \u00d7 $10 = $400\n\n**Overtime pay (hours beyond 40):**\n- Hours worked: 45 \u2212 40 = 5 hours\n- Overtime rate: 1.2 \u00d7 $10 = $12 per hour\n- Earnings: 5 \u00d7 $12 = $60\n\n**Total earnings:**\n- $400 + $60 = $460\n\n#### 460"
+  },
+  {
+   "expected": "366",
+   "got": "366",
+   "pass": true,
+   "completion_tokens": 249,
+   "answer_tail": "**Step 1 \u2014 First month:** 60 downloads\n\n**Step 2 \u2014 Second month:** 3 \u00d7 60 = 180 downloads\n\n**Step 3 \u2014 Third month:** reduced by 30%, so 70% of 180 = 0.70 \u00d7 180 = 126 downloads\n\n**Step 4 \u2014 Total:** 60 + 180 + 126 = 366 downloads\n\n#### 366"
+  },
+  {
+   "expected": "694",
+   "got": "694",
+   "pass": true,
+   "completion_tokens": 158,
+   "answer_tail": "## Solution\n\n**Donuts:**\n3 dozen \u00d7 $68 = $204\n\n**Mini cupcakes:**\n2 dozen \u00d7 $80 = $160\n\n**Mini cheesecakes:**\n6 dozen \u00d7 $55 = $330\n\n**Total:**\n$204 + $160 + $330 = $694\n\n#### 694"
+  },
+  {
+   "expected": "13",
+   "got": "12",
+   "pass": false,
+   "completion_tokens": 587,
+   "answer_tail": ".50 \u2212 $3.00 = $7.50 per year\n\n## Finding the Break-Even Point\n\nCarlos must recover the $90 planting cost:\n\n$$\\frac{90}{7.50} = 12$$\n\nSo after 12 years he will have netted $7.50 \u00d7 12 = $90, which exactly covers the cost of planting the tree \u2014 from that point on, the money he makes is profit.\n\n#### 12"
+  },
+  {
+   "expected": "18",
+   "got": "18",
+   "pass": true,
+   "completion_tokens": 284,
+   "answer_tail": "re the orange house she had 5 \u00d7 2 = **10**.\n- Before the red house she had 10 + 2 = **12**.\n- At the green house she sold a third, so 12 is two-thirds of her starting amount: 12 \u00f7 2 \u00d7 3 = **18**.\n\n**Check:** 18 \u2192 sold 6 (green) \u2192 12 left \u2192 sold 2 (red) \u2192 10 left \u2192 sold 5 (orange) \u2192 5 left \u2713\n\n#### 18"
+  },
+  {
+   "expected": "60",
+   "got": "60",
+   "pass": true,
+   "completion_tokens": 205,
+   "answer_tail": "of 20 students = 0.20 \u00d7 20 = **4 students**\n\nRemaining students: 20 \u2212 4 = **16 students**\n\n## Step 2: Jazz dance\n25% of the remaining 16 students = 0.25 \u00d7 16 = **4 students**\n\n## Step 3: Hip-hop dance\n20 \u2212 4 \u2212 4 = **12 students**\n\n## Step 4: Percentage of entire class\n12/20 = 0.60 = **60%**\n\n#### 60"
+  },
+  {
+   "expected": "125",
+   "got": "125",
+   "pass": true,
+   "completion_tokens": 170,
+   "answer_tail": "**Comparing the two options:**\n\n- **Jewelry:** $5,000 \u00d7 2.5% = $5,000 \u00d7 0.025 = **$125**\n- **Electronic gadgets:** $8,000 \u00d7 1.2% = $8,000 \u00d7 0.012 = **$96**\n\nSince $125 > $96, the merchant should choose the jewelry, yielding a profit of $125.\n\n#### 125"
+  },
+  {
+   "expected": "230",
+   "got": "230",
+   "pass": true,
+   "completion_tokens": 539,
+   "answer_tail": " the trip (not the straight-line displacement).\n\n$$\\text{Distance} = 80 + 150 = 230 \\text{ miles}$$\n\n*(Note: If you wanted the straight-line distance from the starting point, that would be* $\\sqrt{80^2 + 150^2} = \\sqrt{28900} = 170$ *miles \u2014 but that's displacement, not distance covered.)*\n\n#### 230"
+  },
+  {
+   "expected": "57500",
+   "got": "57500",
+   "pass": true,
+   "completion_tokens": 188,
+   "answer_tail": "## Step 1: Weekly teaching pay\n35 hours \u00d7 $20/hour = **$700 per week**\n\n## Step 2: Weekly coaching pay\n15 hours \u00d7 $30/hour = **$450 per week**\n\n## Step 3: Total weekly pay\n$700 + $450 = **$1,150 per week**\n\n## Step 4: Annual salary\n$1,150 \u00d7 50 weeks = **$57,500**\n\n#### 57500"
+  },
+  {
+   "expected": "7",
+   "got": "7",
+   "pass": true,
+   "completion_tokens": 124,
+   "answer_tail": "## Setting Up\n\n**Eggs per day:** 3 eggs (one 3\u2011egg omelet each morning)\n\n**Days in 4 weeks:** 4 \u00d7 7 = 28 days\n\n## Total Eggs\n\n3 \u00d7 28 = **84 eggs**\n\n## Convert to Dozens\n\n84 \u00f7 12 = **7 dozen**\n\n#### 7"
+  },
+  {
+   "expected": "6",
+   "got": "6",
+   "pass": true,
+   "completion_tokens": 295,
+   "answer_tail": "es: 1 hour\n- Total so far: 2 hours\n\n## Finding the Remaining Distance and Time\n\n**Distance remaining:**\n$$12 - 4 - 2 = 6 \\text{ miles}$$\n\n**Time remaining:**\n$$3 - 2 = 1 \\text{ hour}$$\n\n## Computing the Required Speed\n\n$$\\text{Speed} = \\frac{6 \\text{ miles}}{1 \\text{ hour}} = 6 \\text{ mph}$$\n\n#### 6"
+  },
+  {
+   "expected": "15",
+   "got": "15",
+   "pass": true,
+   "completion_tokens": 231,
+   "answer_tail": "1 liter \u2192 9 liters remain\n- Two-thirds of it is water: 9 \u00d7 2/3 = **6 liters of water**\n\n**Pineapple drink:**\n- 15 liters, three-fifths water: 15 \u00d7 3/5 = **9 liters of water**\n\n## Combining\n\n- Total volume: 9 + 15 = 24 liters \u2713 (matches the problem statement)\n- Total water: 6 + 9 = 15 liters\n\n#### 15"
+  },
+  {
+   "expected": "14",
+   "got": "14",
+   "pass": true,
+   "completion_tokens": 150,
+   "answer_tail": "Raymond is 6 years older than Samantha, so Raymond is 31 + 6 = 37 years old.\n\nHe had his son at age 23, so the son was born 37 \u2212 23 = 14 years ago.\n\n#### 14"
+  },
+  {
+   "expected": "7",
+   "got": "7",
+   "pass": true,
+   "completion_tokens": 105,
+   "answer_tail": "**Solution:**\n\n- First 3 customers: 3 \u00d7 1 = 3 DVDs\n- Next 2 customers: 2 \u00d7 2 = 4 DVDs\n- Last 3 customers: 3 \u00d7 0 = 0 DVDs\n\nTotal: 3 + 4 + 0 = 7 DVDs\n\n#### 7"
+  },
+  {
+   "expected": "8",
+   "got": "8",
+   "pass": true,
+   "completion_tokens": 73,
+   "answer_tail": "**Setting up:** From 1:00 PM to 5:00 PM is 4 hours of burning.\n\n**Calculating:** The candle loses 2 centimeters each hour, so:\n\n4 hours \u00d7 2 cm/hour = 8 centimeters\n\n#### 8"
+  },
+  {
+   "expected": "26",
+   "got": "26",
+   "pass": true,
+   "completion_tokens": 166,
+   "answer_tail": "## Setting Up\n\nLet the original price be $p$.\n\nA 25% discount means Kyle paid 75% of the original price:\n\n$$0.75p = 19.50$$\n\n## Solving\n\n$$p = \\frac{19.50}{0.75} = 26$$\n\n## Check\n\n25% of $26.00 is $6.50, and $26.00 \u2212 $6.50 = $19.50 \u2713\n\nThe original price was $26.00.\n\n#### 26"
+  },
+  {
+   "expected": "2",
+   "got": "2",
+   "pass": true,
+   "completion_tokens": 272,
+   "answer_tail": "Subtotal of known items:**\n$$12 + 15 + 6 = 33$$\n\n## Finding the Pizza Cost\n\nMarie paid $50 total, so the money spent on pizza is:\n$$50 - 33 = 17$$\n\n## Finding the Number of Boxes\n\nEach box of pizza costs $8.50:\n$$17 \\div 8.50 = 2$$\n\n**Check:** $12 + $15 + $6 + (2 \u00d7 $8.50) = $33 + $17 = $50 \u2713\n\n#### 2"
+  },
+  {
+   "expected": "243",
+   "got": "243",
+   "pass": true,
+   "completion_tokens": 223,
+   "answer_tail": "**Step 1 \u2014 Shorts:** 3 \u00d7 $16.50 = $49.50\n\n**Step 2 \u2014 Pants:** 3 \u00d7 $22.50 = $67.50\n\n**Step 3 \u2014 Shoes:** 3 \u00d7 $42.00 = $126.00\n\n**Step 4 \u2014 Total:** $49.50 + $67.50 + $126.00 = $243.00\n\n#### 243"
+  },
+  {
+   "expected": "16",
+   "got": "16",
+   "pass": true,
+   "completion_tokens": 129,
+   "answer_tail": "**Step 1 \u2014 Servings needed:**\nCynthia eats 1 serving per night, so in 60 days she needs 60 servings.\n\n**Step 2 \u2014 Cartons needed:**\n60 servings \u00f7 15 servings per carton = 4 cartons\n\n**Step 3 \u2014 Cost:**\n4 cartons \u00d7 $4.00 = $16.00\n\n#### 16 ####"
+  },
+  {
+   "expected": "25",
+   "got": "25",
+   "pass": true,
+   "completion_tokens": 122,
+   "answer_tail": "**Setting up:**\n\n- First stop: after 20 miles \u2192 at mile 20\n- Second stop: 15 miles before the end \u2192 at mile 60 \u2212 15 = 45\n\n**Distance between stops:**\n\n45 \u2212 20 = 25 miles\n\n#### 25"
+  },
+  {
+   "expected": "104",
+   "got": "104",
+   "pass": true,
+   "completion_tokens": 125,
+   "answer_tail": "**Setting up:**\n\n- One pair of heels: $33\n- Other pair of heels: 2 \u00d7 $33 = $66\n- Together: $33 + $66 = $99\n\nThe two pairs of heels cost five dollars less than the boots, so the boots cost $99 + $5 = $104.\n\n#### 104"
+  },
+  {
+   "expected": "109",
+   "got": "109",
+   "pass": true,
+   "completion_tokens": 237,
+   "answer_tail": "ue of One Part\n\nSince their total age is 162:\n\n$$18 \\text{ parts} = 162$$\n\n$$1 \\text{ part} = \\frac{162}{18} = 9$$\n\n## Finding Allen's Current Age\n\n$$\\text{Allen's age} = 11 \\times 9 = 99$$\n\n*(Check: Darrell = 7 \u00d7 9 = 63, and 63 + 99 = 162 \u2713)*\n\n## Allen's Age in 10 Years\n\n$$99 + 10 = 109$$\n\n#### 109"
+  },
+  {
+   "expected": "80",
+   "got": "80",
+   "pass": true,
+   "completion_tokens": 227,
+   "answer_tail": "riend:** 80 jelly beans\n\n**Second friend:** 20 more than half the first guess\n- Half of 80 = 40\n- 40 + 20 = **60**\n\n**Third friend:** 25% more than the first guess\n- 25% of 80 = 20\n- 80 + 20 = **100**\n\n## Finding the Average\n\n$$\\text{Average} = \\frac{80 + 60 + 100}{3} = \\frac{240}{3} = 80$$\n\n#### 80"
+  },
+  {
+   "expected": "35",
+   "got": "35",
+   "pass": true,
+   "completion_tokens": 86,
+   "answer_tail": "John walks 10 dogs, each taking 0.5 hours per day:\n\n10 \u00d7 0.5 = 5 hours per day\n\nIn a week (7 days):\n\n5 \u00d7 7 = 35 hours\n\n#### 35"
+  },
+  {
+   "expected": "70",
+   "got": "70",
+   "pass": true,
+   "completion_tokens": 266,
+   "answer_tail": "## Setting Up\n\nLet $s$ = number of silver coins.\nThen gold coins = $s + 30$.\n\n## Solving\n\nTotal coins:\n$$s + (s + 30) = 110$$\n$$2s + 30 = 110$$\n$$2s = 80$$\n$$s = 40$$\n\nSo silver coins = 40, and gold coins = $40 + 30 = 70$.\n\n**Check:** $70 + 40 = 110$ \u2713 and $70 - 40 = 30$ \u2713\n\n#### 70"
+  },
+  {
+   "expected": "23",
+   "got": "23",
+   "pass": true,
+   "completion_tokens": 135,
+   "answer_tail": "**Step 1:** Raymond has 40 jewels, so half of Raymond's jewels is 40 \u00f7 2 = 20.\n\n**Step 2:** Aaron has 5 more than that: 20 + 5 = 25 jewels.\n\n**Step 3:** Siobhan has 2 fewer than Aaron: 25 \u2212 2 = 23 jewels.\n\n#### 23"
+  },
+  {
+   "expected": "9",
+   "got": "9",
+   "pass": true,
+   "completion_tokens": 127,
+   "answer_tail": "**Step 1 \u2014 First 20 minutes:** Mike scores 4 points.\n\n**Step 2 \u2014 Second 20 minutes:** He scores 25% more than 4 points.\n25% of 4 = 1, so 4 + 1 = 5 points.\n\n**Step 3 \u2014 Total:** 4 + 5 = 9 points.\n\n#### 9"
+  },
+  {
+   "expected": "75",
+   "got": "75",
+   "pass": true,
+   "completion_tokens": 134,
+   "answer_tail": "**Step 1: Total yogurts eaten**\n2 yogurts/day \u00d7 30 days = 60 yogurts\n\n**Step 2: Number of sale packs**\n60 yogurts \u00f7 4 yogurts per pack = 15 packs\n\n**Step 3: Total cost**\n15 packs \u00d7 $5.00 = $75.00\n\n#### 75"
+  },
+  {
+   "expected": "2",
+   "got": "2",
+   "pass": true,
+   "completion_tokens": 220,
+   "answer_tail": "**Setting up:**\n\n- Money spent on video games: 8 \u00d7 $20 = **$160**\n- Money left over: **$5**\n- Total money earned from legos: $160 + $5 = **$165**\n\n**Number of lego sets sold:**\n\n$165 \u00f7 $15 = **11 lego sets**\n\n**Number still owned:**\n\n13 \u2212 11 = **2**\n\n#### 2"
+  },
+  {
+   "expected": "10",
+   "got": "10",
+   "pass": true,
+   "completion_tokens": 212,
+   "answer_tail": "y:**\n- Day 1: 3 hours\n- Day 2: half of 3 hours = 1.5 hours\n- Day 3: half of 3 hours = 1.5 hours\n\n**Total time:**\n$$3 + 1.5 + 1.5 = 6 \\text{ hours}$$\n\n## Finding the Speed\n\nHe covers 60 miles in 6 hours:\n\n$$\\text{Speed} = \\frac{60 \\text{ miles}}{6 \\text{ hours}} = 10 \\text{ miles per hour}$$\n\n#### 10"
+  },
+  {
+   "expected": "18",
+   "got": "18",
+   "pass": true,
+   "completion_tokens": 221,
+   "answer_tail": "eed = 3 mph, and skipping is half the running speed \u2192 **run = 6 mph**\n- Running is four times the walking speed \u2192 **walk = 6 \u00f7 4 = 1.5 mph**\n\n**Splitting the 6 hours**\n\n- Running: \u2153 \u00d7 6 = 2 hours \u2192 2 \u00d7 6 = 12 miles\n- Walking: \u2154 \u00d7 6 = 4 hours \u2192 4 \u00d7 1.5 = 6 miles\n\n**Total:** 12 + 6 = 18 miles\n\n#### 18"
+  },
+  {
+   "expected": "8",
+   "got": "8",
+   "pass": true,
+   "completion_tokens": 157,
+   "answer_tail": "**Step 1 \u2014 Suzy's iPhone:** 1 year old.\n\n**Step 2 \u2014 Ben's iPhone:** two times older than Suzy's \u2192 2 \u00d7 1 = 2 years old.\n\n**Step 3 \u2014 Brandon's iPhone:** four times as old as Ben's \u2192 4 \u00d7 2 = 8 years old.\n\n#### 8"
+  },
+  {
+   "expected": "200",
+   "got": "200",
+   "pass": true,
+   "completion_tokens": 277,
+   "answer_tail": " reach: 1000 feet from the dragon\n- Polly's throw without gem: 400 feet\n- With gem: 3 \u00d7 400 = 1200 feet\n\nSo Polly can stand 1200 feet from the dragon and still throw the javelin far enough to hit it. Since the flames only reach 1000 feet, she is:\n\n1200 \u2212 1000 = 200 feet outside the flames.\n\n#### 200"
+  },
+  {
+   "expected": "26",
+   "got": "26",
+   "pass": true,
+   "completion_tokens": 107,
+   "answer_tail": "**Setting up the problem:**\n\n- Grandma baked 5 pies, each cut into 8 pieces.\n- Total pieces: 5 \u00d7 8 = 40 pieces\n- Pieces remaining at the end: 14\n\n**Finding pieces taken:**\n\n40 \u2212 14 = 26\n\nSo the guests took 26 pieces of pie.\n\n#### 26"
+  },
+  {
+   "expected": "48",
+   "got": "48",
+   "pass": true,
+   "completion_tokens": 201,
+   "answer_tail": "## Setting Up\n\n**Serving size in grams:**\n- 300 g bag \u00f7 5 servings = **60 g per serving**\n\n**Calories remaining:**\n- 2000 \u2212 1800 = **200 calories left**\n\n**Servings you can eat:**\n- 200 \u00f7 250 = 0.8 servings\n\n**Convert to grams:**\n- 0.8 \u00d7 60 g = **48 g**\n\n#### 48"
+  },
+  {
+   "expected": "20",
+   "got": "20",
+   "pass": true,
+   "completion_tokens": 286,
+   "answer_tail": "\n- 1 pound of beeswax \u2192 10 candles\n- Cost of supplies for 1 pound (beeswax + wicks) \u2192 $10.00\n- Selling price \u2192 $2.00 per candle\n\n**For 20 candles:**\n\n- Beeswax needed: 20 \u00f7 10 = 2 pounds\n- Supply cost: 2 \u00d7 $10.00 = $20.00\n- Revenue: 20 \u00d7 $2.00 = $40.00\n- Net profit: $40.00 \u2212 $20.00 = $20.00\n\n#### 20"
+  },
+  {
+   "expected": "104",
+   "got": "104",
+   "pass": true,
+   "completion_tokens": 206,
+   "answer_tail": "nday:** 5 articles.\n\n**Step 2 \u2014 Tuesday:** 2/5 times *more* than Monday = 5 + (2/5 \u00d7 5) = 5 + 2 = **7 articles**.\n\n**Step 3 \u2014 Wednesday:** twice Tuesday = 2 \u00d7 7 = **14 articles**.\n\n**Step 4 \u2014 Total articles:** 5 + 7 + 14 = **26 articles**.\n\n**Step 5 \u2014 Total hours:** 26 \u00d7 4 = **104 hours**.\n\n#### 104"
+  },
+  {
+   "expected": "163",
+   "got": "163",
+   "pass": true,
+   "completion_tokens": 536,
+   "answer_tail": " she had at the start:** 80\n\n**Notes she added by buying a package:** + x\n\n**Notes she used at work:** \u2212 220\n\n**Notes left over:** 23\n\n## Solving\n\n$$80 + x - 220 = 23$$\n\n$$x - 140 = 23$$\n\n$$x = 163$$\n\n## Check\n\n80 + 163 = 243 notes available, minus the 220 placed on cups leaves 23 notes. \u2713\n\n#### 163"
+  },
+  {
+   "expected": "800",
+   "got": "800",
+   "pass": true,
+   "completion_tokens": 229,
+   "answer_tail": "ties:**\n- Total spent: $200\n- Price each: $40\n- Number bought: $200 \u00f7 $40 = **5 blue ties**\n\n**Red ties:**\n- Quantity: twice as many as blue = 2 \u00d7 5 = **10 red ties**\n- Price each: 50% more than $40 = $40 \u00d7 1.5 = **$60 each**\n- Total: 10 \u00d7 $60 = **$600**\n\n## Total Spent\n\n$200 + $600 = $800\n\n#### 800"
+  },
+  {
+   "expected": "8",
+   "got": "8",
+   "pass": true,
+   "completion_tokens": 79,
+   "answer_tail": "**Setting up the problem**\n\n- Length of wire: 4 feet\n- Convert to inches: 4 \u00d7 12 = 48 inches\n- Each piece: 6 inches\n\n**Number of pieces:** 48 \u00f7 6 = 8\n\n#### 8"
+  },
+  {
+   "expected": "30",
+   "got": "30",
+   "pass": true,
+   "completion_tokens": 110,
+   "answer_tail": "**Step 1 \u2014 Total units:**\n15 floors \u00d7 8 units per floor = 120 units\n\n**Step 2 \u2014 Occupied units:**\n3/4 \u00d7 120 = 90 units\n\n**Step 3 \u2014 Unoccupied units:**\n120 \u2212 90 = 30 units\n\n#### 30"
+  },
+  {
+   "expected": "294",
+   "got": "294",
+   "pass": true,
+   "completion_tokens": 146,
+   "answer_tail": "## Solution\n\n**Step 1: Find dozens of eggs per day**\n\n252 eggs \u00f7 12 eggs per dozen = 21 dozen per day\n\n**Step 2: Find daily earnings**\n\n21 dozen \u00d7 $2 per dozen = $42 per day\n\n**Step 3: Find weekly earnings**\n\n$42 \u00d7 7 days = $294 per week\n\n#### 294"
+  },
+  {
+   "expected": "5",
+   "got": "5",
+   "pass": true,
+   "completion_tokens": 102,
+   "answer_tail": "Tom sails from 1 PM to 4 PM, which is 3 hours.\n\n**Distance traveled:** 10 mph \u00d7 3 hours = 30 miles\n\n**Time to return:** 30 miles \u00f7 6 mph = 5 hours\n\n#### 5 ####"
+  },
+  {
+   "expected": "15",
+   "got": "15",
+   "pass": true,
+   "completion_tokens": 151,
+   "answer_tail": "## Setting Up\n\n**Weight removed by comic books:**\n- 30 comic books \u00d7 1/4 pound each = 30/4 = 7.5 pounds\n\n**Weight still needed from toys:**\n- 15 \u2212 7.5 = 7.5 pounds\n\n**Number of toys:**\n- 7.5 \u00f7 1/2 = 7.5 \u00d7 2 = 15 toys\n\n#### 15"
+  },
+  {
+   "expected": "40",
+   "got": "40",
+   "pass": true,
+   "completion_tokens": 182,
+   "answer_tail": "**Thursday:**\n- Truck tires: 6 \u00d7 $60 = $360\n- Car tires: 4 \u00d7 $40 = $160\n- Total: $360 + $160 = **$520**\n\n**Friday:**\n- Car tires: 12 \u00d7 $40 = $480\n- Total: **$480**\n\n**Difference:** $520 \u2212 $480 = $40\n\n#### 40"
+  },
+  {
+   "expected": "40",
+   "got": "40",
+   "pass": true,
+   "completion_tokens": 174,
+   "answer_tail": "**Step 1 \u2014 Adopted kittens:** 7\n\n**Step 2 \u2014 Patchy's kittens:** thrice the adopted number = 3 \u00d7 7 = 21\n\n**Step 3 \u2014 Trixie's kittens:** 12\n\n**Step 4 \u2014 Total:** 7 + 21 + 12 = 40\n\n#### 40"
+  },
+  {
+   "expected": "14",
+   "got": "14",
+   "pass": true,
+   "completion_tokens": 86,
+   "answer_tail": "Jean starts with 30 lollipops and eats 2, leaving 30 \u2212 2 = 28 lollipops.\n\nPackaging them 2 per bag: 28 \u00f7 2 = 14 bags.\n\n#### 14"
+  },
+  {
+   "expected": "3",
+   "got": "3",
+   "pass": true,
+   "completion_tokens": 71,
+   "answer_tail": "Each movie trip costs $7 (ticket) + $7 (popcorn) = $14.\n\nWith $42: 42 \u00f7 14 = 3 times.\n\n#### 3"
+  },
+  {
+   "expected": "83",
+   "got": "83",
+   "pass": true,
+   "completion_tokens": 274,
+   "answer_tail": "dge limit: **5000 pounds**\n\n## Solving\n\n$$3755 + 15n \\le 5000$$\n\n$$15n \\le 1245$$\n\n$$n \\le 83$$\n\n## Check\n\nWith 83 boxes: $83 \\times 15 = 1245$ pounds of boxes, so total weight $= 3755 + 1245 = 5000$ pounds \u2014 exactly at the limit. \u2713\n\nWith 84 boxes: $3755 + 1260 = 5015$ pounds \u2014 too heavy. \u2717\n\n#### 83"
+  },
+  {
+   "expected": "57",
+   "got": "57",
+   "pass": true,
+   "completion_tokens": 181,
+   "answer_tail": "**Step 1 \u2014 25% vendor fee:**\n25% of $40.00 = $10.00\n$40.00 + $10.00 = $50.00\n\n**Step 2 \u2014 Delivery fee:**\n$50.00 + $3.00 = $53.00\n\n**Step 3 \u2014 Tip:**\n$53.00 + $4.00 = $57.00\n\n#### 57"
+  },
+  {
+   "expected": "187",
+   "got": "187",
+   "pass": true,
+   "completion_tokens": 92,
+   "answer_tail": "**Step 1:** Count the clustered fruit.\n6 clusters \u00d7 20 fruit each = 120 fruit\n\n**Step 2:** Add the scattered fruit.\n120 + 67 = 187\n\nThere are 187 raspberries in total.\n\n#### 187 ####"
+  },
+  {
+   "expected": "17",
+   "got": "17",
+   "pass": true,
+   "completion_tokens": 241,
+   "answer_tail": "## Setting Up\n\nTotal oranges = **25**\n\n**Bad oranges:** 1\n\n**Unripe oranges:** 20% of 25 = 0.20 \u00d7 25 = 5\n\n**Sour oranges:** 2\n\n## Finding the Good Oranges\n\nGood = Total \u2212 (bad + unripe + sour)\n\nGood = 25 \u2212 (1 + 5 + 2)\n\nGood = 25 \u2212 8 = 17\n\n#### 17"
+  },
+  {
+   "expected": "1430",
+   "got": "1430",
+   "pass": true,
+   "completion_tokens": 234,
+   "answer_tail": "**Step 1 \u2014 Material:** $500\n\n**Step 2 \u2014 Jeweler:** $800\n\nSubtotal: $500 + $800 = $1,300\n\n**Step 3 \u2014 Insurance:** 10% of $1,300 = $130\n\n**Total:** $1,300 + $130 = $1,430\n\n#### 1430"
+  },
+  {
+   "expected": "25000",
+   "got": "25000",
+   "pass": true,
+   "completion_tokens": 346,
+   "answer_tail": " year**\n\n## Calculating Marcy's Accrual\n\nIf she quits after **30 years**, she has worked:\n\n- 20 years before accrual begins (no credit)\n- 30 \u2212 20 = **10 years** of accrual\n\n$$\\text{Percent earned} = 10 \\times 5\\% = 50\\%$$\n\n## Computing the Pension\n\n$$0.50 \\times \\$50{,}000 = \\$25{,}000$$\n\n#### 25000"
+  },
+  {
+   "expected": "1596",
+   "got": "1596",
+   "pass": true,
+   "completion_tokens": 215,
+   "answer_tail": "t $140 per month:**\n\n$$6 \\times \\$140 = \\$840$$\n\n**Second half of the year (6 months) at 10% less:**\n\nReduced monthly rate:\n$$\\$140 - (0.10 \\times \\$140) = \\$140 - \\$14 = \\$126$$\n\nAmount paid for those 6 months:\n$$6 \\times \\$126 = \\$756$$\n\n## Total for the Year\n\n$$\\$840 + \\$756 = \\$1596$$\n\n#### 1596"
+  },
+  {
+   "expected": "300",
+   "got": "300",
+   "pass": true,
+   "completion_tokens": 292,
+   "answer_tail": "e tank. So those 4 gallons covered those 100 miles.\n\n$$\\text{mpg} = \\frac{100 \\text{ miles}}{4 \\text{ gallons}} = 25 \\text{ miles per gallon}$$\n\n**Step 2: Apply to a full tank**\n\nHer tank holds 12 gallons, so on a full tank:\n\n$$25 \\text{ mpg} \\times 12 \\text{ gallons} = 300 \\text{ miles}$$\n\n#### 300"
+  },
+  {
+   "expected": "36",
+   "got": "36",
+   "pass": true,
+   "completion_tokens": 148,
+   "answer_tail": "**Setting up the problem:**\n\n- TV time per session: 2 hours\n- Reading time per session: half of 2 hours = 1 hour\n- Total per session: 2 + 1 = 3 hours\n\n**Weekly total:**\n- 3 hours \u00d7 3 times per week = 9 hours per week\n\n**4-week total:**\n- 9 hours \u00d7 4 weeks = 36 hours\n\n#### 36"
+  },
+  {
+   "expected": "48",
+   "got": "48",
+   "pass": true,
+   "completion_tokens": 210,
+   "answer_tail": "## Setting Up\n\n**Per school:**\n- Girls' team: 5 players\n- Boys' team: 5 players\n- Players total: 5 + 5 = **10 players**\n- Coaches: 1 for the girls' team + 1 for the boys' team = **2 coaches**\n\nSo each school sends: 10 + 2 = **12 people**\n\n**Total for four schools:**\n\n12 \u00d7 4 = 48\n\n#### 48"
+  },
+  {
+   "expected": "595",
+   "got": "595",
+   "pass": true,
+   "completion_tokens": 172,
+   "answer_tail": "## Solving Step by Step\n\n**Diamonds:** 175\n\n**Rubies:** 35 fewer than diamonds\n- 175 \u2212 35 = **140 rubies**\n\n**Emeralds:** twice the number of rubies\n- 2 \u00d7 140 = **280 emeralds**\n\n**Total gems:**\n- 175 + 140 + 280 = **595**\n\n#### 595"
+  },
+  {
+   "expected": "36",
+   "got": "36",
+   "pass": true,
+   "completion_tokens": 132,
+   "answer_tail": "**Setting up the problem:**\n\n- Girls = 60\n- Boys = twice as many as girls = 2 \u00d7 60 = 120\n- Total students = 60 + 120 = 180\n\n**Finding the number of teachers:**\n\nWith 5 students per teacher:\n\n180 \u00f7 5 = 36\n\n#### 36"
+  },
+  {
+   "expected": "60",
+   "got": "60",
+   "pass": true,
+   "completion_tokens": 137,
+   "answer_tail": "lem\n\n**Money earned from allowance:**\n- $5 per week \u00d7 8 weeks = $40\n\n**Total money at the end:** $100\n\n**Working backwards:**\n\nStarting amount + Allowance = Total\n\nStarting amount + $40 = $100\n\nStarting amount = $100 \u2212 $40 = $60\n\n## Check\n\n$60 (start) + $40 (allowance over 8 weeks) = $100 \u2713\n\n#### 60"
+  },
+  {
+   "expected": "7425",
+   "got": "7425",
+   "pass": true,
+   "completion_tokens": 180,
+   "answer_tail": "**Step 1 \u2013 Count the classes in a week**\n- Weekdays: 5 classes \u00d7 5 days = 25 classes\n- Saturday: 8 classes\n- Total: 25 + 8 = 33 classes\n\n**Step 2 \u2013 Money per class**\n- 15 students \u00d7 $15.00 = $225 per class\n\n**Step 3 \u2013 Total for the week**\n- 33 classes \u00d7 $225 = $7,425\n\n#### 7425"
+  },
+  {
+   "expected": "60",
+   "got": "60",
+   "pass": true,
+   "completion_tokens": 148,
+   "answer_tail": "## Setting Up\n\n**First recipe:** 20 instructions\n\n**Second recipe:** twice as many as the first\n$$2 \\times 20 = 40 \\text{ instructions}$$\n\n## Total Instructions\n\nTo prepare both dishes, Kelian reads both recipes:\n$$20 + 40 = 60$$\n\n#### 60"
+  },
+  {
+   "expected": "221",
+   "got": "221",
+   "pass": true,
+   "completion_tokens": 104,
+   "answer_tail": "**Step 1: Brownies**\n43 slices \u00d7 $3 = $129\n\n**Step 2: Cheesecake**\n23 slices \u00d7 $4 = $92\n\n**Step 3: Total**\n$129 + $92 = $221\n\n#### 221"
+  },
+  {
+   "expected": "255",
+   "got": "255",
+   "pass": true,
+   "completion_tokens": 193,
+   "answer_tail": "tion\n\n**Step 1 \u2014 Find the total cost of the phones:**\n5 \u00d7 $150 = **$750**\n\n**Step 2 \u2014 Compute the 2% interest:**\n$750 \u00d7 0.02 = **$15**\n\n**Step 3 \u2014 Find the total amount to be paid:**\n$750 + $15 = **$765**\n\n**Step 4 \u2014 Divide by the 3-month installment period:**\n$765 \u00f7 3 = **$255 per month**\n\n#### 255"
+  },
+  {
+   "expected": "88",
+   "got": "88",
+   "pass": true,
+   "completion_tokens": 225,
+   "answer_tail": "## Rounding the Prices\n\n- **Marigolds:** $2.74 \u2192 **$3.00** per pot\n- **Petunias:** $1.87 \u2192 **$2.00** per pot\n- **Begonias:** $2.12 \u2192 **$2.00** per pot\n\n## Calculating the Total\n\n- Marigolds: 12 \u00d7 $3 = $36\n- Petunias: 9 \u00d7 $2 = $18\n- Begonias: 17 \u00d7 $2 = $34\n\n**Total:** $36 + $18 + $34 = $88\n\n#### 88"
+  },
+  {
+   "expected": "60",
+   "got": "60",
+   "pass": true,
+   "completion_tokens": 299,
+   "answer_tail": "mallest, and each level going down doubles.\n\nGiven: top level = 16 sq ft\n\n- Level 4 (top): 16\n- Level 3: 16 \u00d7 2 = 32\n- Level 2: 32 \u00d7 2 = 64\n- Level 1 (bottom): 64 \u00d7 2 = 128\n\n## Finding the Average\n\nTotal square footage:\n$$16 + 32 + 64 + 128 = 240$$\n\nAverage per level:\n$$\\frac{240}{4} = 60$$\n\n#### 60"
+  },
+  {
+   "expected": "5",
+   "got": "5",
+   "pass": true,
+   "completion_tokens": 249,
+   "answer_tail": "cup per day \u00d7 180 days = **180 cups**\n\n**Rest of the first year:**\n- Days remaining: 365 \u2212 180 = 185 days\n- 2 cups per day \u00d7 185 days = **370 cups**\n\n**Total food used:**\n- 180 + 370 = **550 cups**\n\n## Converting to Bags\n\n$$\\frac{550 \\text{ cups}}{110 \\text{ cups per bag}} = 5 \\text{ bags}$$\n\n#### 5"
+  },
+  {
+   "expected": "100",
+   "got": "100",
+   "pass": true,
+   "completion_tokens": 176,
+   "answer_tail": "s\n\n**Given:** Sarah does 400 pounds of laundry.\n\n**Raymond:** Does half as much as Sarah\n- Raymond = 400 \u00f7 2 = **200 pounds**\n\n**David:** Sarah does 4 times as much as David\n- David = 400 \u00f7 4 = **100 pounds**\n\n## Finding the Difference\n\nDifference = Raymond \u2212 David = 200 \u2212 100 = 100 pounds\n\n#### 100"
+  },
+  {
+   "expected": "6",
+   "got": "6",
+   "pass": true,
+   "completion_tokens": 241,
+   "answer_tail": "**Comparing the two options for 18 flowers:**\n\n**Option 1 \u2014 packages of 3 for $2.50:**\n- 18 \u00f7 3 = 6 packages\n- 6 \u00d7 $2.50 = **$15.00**\n\n**Option 2 \u2014 packages of 2 for $1.00:**\n- 18 \u00f7 2 = 9 packages\n- 9 \u00d7 $1.00 = **$9.00**\n\n**Savings:** $15.00 \u2212 $9.00 = $6.00\n\n#### 6"
+  },
+  {
+   "expected": "70",
+   "got": "70",
+   "pass": true,
+   "completion_tokens": 114,
+   "answer_tail": "**Setting up the problem**\n\n- Original grooming cost: $100\n- Discount offered: 30%\n\n**Calculating the discount**\n\n30% of $100 = 0.30 \u00d7 100 = $30\n\n**Applying the discount**\n\n$100 \u2212 $30 = $70\n\nSo John pays $70 for the grooming.\n\n####70####"
+  },
+  {
+   "expected": "10",
+   "got": "10",
+   "pass": true,
+   "completion_tokens": 168,
+   "answer_tail": "**Step 1:** Each girl got 1/6 of 24 liters.\n- 24 \u00f7 6 = 4 liters per girl\n\n**Step 2:** Two girls together:\n- 4 + 4 = 8 liters\n\n**Step 3:** Add the boy's share:\n- 8 + 6 = 14 liters given away\n\n**Step 4:** Subtract from the total:\n- 24 \u2212 14 = 10 liters left\n\n#### 10 ####"
+  },
+  {
+   "expected": "17",
+   "got": "17",
+   "pass": true,
+   "completion_tokens": 199,
+   "answer_tail": "**Step 1 \u2014 Start:** Charlie has 10 stickers.\n\n**Step 2 \u2014 Bought at the mall:** 10 + 21 = 31\n\n**Step 3 \u2014 Birthday gift:** 31 + 23 = 54\n\n**Step 4 \u2014 Gave some to his sister:** 54 \u2212 9 = 45\n\n**Step 5 \u2014 Used to decorate a card:** 45 \u2212 28 = 17\n\nCharlie has 17 stickers left.\n\n#### 17"
+  },
+  {
+   "expected": "623",
+   "got": "623",
+   "pass": true,
+   "completion_tokens": 123,
+   "answer_tail": "**Setting up:**\n\n- Grace's weight = 125 pounds\n- Alex's weight = 4 \u00d7 125 \u2212 2 = 500 \u2212 2 = 498 pounds\n\n**Combined weight:**\n\n125 + 498 = 623 pounds\n\n#### 623"
+  },
+  {
+   "expected": "600",
+   "got": "600",
+   "pass": true,
+   "completion_tokens": 95,
+   "answer_tail": "**Step 1:** Find the total number of roses.\n3 rose bushes \u00d7 25 roses per bush = 75 roses\n\n**Step 2:** Find the total number of thorns.\n75 roses \u00d7 8 thorns per rose = 600 thorns\n\n#### 600"
+  },
+  {
+   "expected": "15",
+   "got": "15",
+   "pass": true,
+   "completion_tokens": 475,
+   "answer_tail": " Up\n\nLet **L** = number of games lost.\nThen wins = **L + 8**.\n\nSince all 22 games were either wins or losses:\n\n$$L + (L + 8) = 22$$\n\n## Solving\n\n$$2L + 8 = 22$$\n$$2L = 14$$\n$$L = 7$$\n\nSo they lost 7 games, and won:\n\n$$7 + 8 = 15$$\n\n## Check\n\n15 wins + 7 losses = 22 games \u2713, and 15 \u2212 7 = 8 \u2713\n\n#### 15"
+  },
+  {
+   "expected": "44",
+   "got": "44",
+   "pass": true,
+   "completion_tokens": 654,
+   "answer_tail": " he was 23.\n\n34 \u2212 23 = **11 years**\n\n**Vacations per year:** 4\n\n## Counting the Blocks\n\nEach vacation gives one shirt, and each shirt becomes one quilt block. Since each row comes from one year (4 blocks per row), and there are 11 rows (one per year):\n\n11 rows \u00d7 4 blocks per row = 44 blocks\n\n#### 44"
+  },
+  {
+   "expected": "22",
+   "got": "22",
+   "pass": true,
+   "completion_tokens": 150,
+   "answer_tail": "**Step 1 \u2014 First ringing:** The alarm rang **4** times.\n\n**Step 2 \u2014 Second ringing:** It rang three times as long as the first:\n3 \u00d7 4 = **12** times\n\n**Step 3 \u2014 Third ringing:** It rang half as long as the second:\n12 \u00f7 2 = **6** times\n\n**Step 4 \u2014 Total:**\n4 + 12 + 6 = **22**\n\n#### 22"
+  },
+  {
+   "expected": "9360",
+   "got": "9360",
+   "pass": true,
+   "completion_tokens": 499,
+   "answer_tail": " years last December, so she starts receiving raises. After three more years, she has received 3 raises:\n\n**Monthly salary after 3 years:**\n$$600 + 3(60) = 600 + 180 = \\$780$$\n\n**Annual salary after 3 years:**\n$$780 \u00d7 12 = \\$9,360$$\n\n(Check: $7,200 + 3 \u00d7 $720 = $7,200 + $2,160 = $9,360 \u2713)\n\n#### 9360"
+  },
+  {
+   "expected": "8000",
+   "got": "8000",
+   "pass": true,
+   "completion_tokens": 151,
+   "answer_tail": "Let Harald's sales be **x** copies.\n\nThen Marilyn sold **10x** copies.\n\nTogether: x + 10x = 88,000\n\n11x = 88,000\n\nx = 8,000\n\nSo Harald sold 8,000 copies (and Marilyn sold 80,000 copies \u2014 which checks out: 8,000 + 80,000 = 88,000).\n\n####8000"
+  },
+  {
+   "expected": "24",
+   "got": "24",
+   "pass": true,
+   "completion_tokens": 186,
+   "answer_tail": "## Setting Up\n\n**Gift bags needed:**\nChristina needs 0.75 gift bags for each of the 16 invited friends:\n\n$$16 \\times 0.75 = 12 \\text{ gift bags}$$\n\n**Cost:**\nEach gift bag costs $2:\n\n$$12 \\times \\$2 = \\$24$$\n\n#### 24"
+  },
+  {
+   "expected": "225",
+   "got": "225",
+   "pass": true,
+   "completion_tokens": 163,
+   "answer_tail": "**Step 1 \u2014 Adults:**\nEach adult eats 10 lbs, and there are 20 adults:\n20 \u00d7 10 = 200 lbs\n\n**Step 2 \u2014 Children:**\nA child eats half as much as an adult: 10 \u00f7 2 = 5 lbs each.\n5 children \u00d7 5 lbs = 25 lbs\n\n**Step 3 \u2014 Total:**\n200 + 25 = 225 lbs\n\nTed needs to bring 225 pounds of potato salad.\n\n#### 225"
+  },
+  {
+   "expected": "28",
+   "got": "28",
+   "pass": true,
+   "completion_tokens": 143,
+   "answer_tail": "**Step 1 \u2014 Cindy:** Cindy has 4 pets.\n\n**Step 2 \u2014 Marcia:** Marcia has two more than Cindy: 4 + 2 = 6 pets.\n\n**Step 3 \u2014 Jan:** Jan has three times Marcia's number: 3 \u00d7 6 = 18 pets.\n\n**Step 4 \u2014 Total:** 4 + 6 + 18 = 28 pets.\n\n#### 28"
+  },
+  {
+   "expected": "4",
+   "got": "4",
+   "pass": true,
+   "completion_tokens": 142,
+   "answer_tail": "**Step 1:** James is 10 and is 1 year younger than Corey, so Corey = 10 + 1 = **11**.\n\n**Step 2:** Amy is 2 years younger than Corey, so Amy = 11 \u2212 2 = **9**.\n\n**Step 3:** Amy is 5 years older than Jackson, so Jackson = 9 \u2212 5 = **4**.\n\n#### 4"
+  },
+  {
+   "expected": "36",
+   "got": "36",
+   "pass": true,
+   "completion_tokens": 583,
+   "answer_tail": "un 2 seconds *faster* than Gerald. Since Lee now runs in 38 seconds, Gerald's original time was:\n\n$$38 + 2 = 40 \\text{ seconds}$$\n\n**Step 2: Apply the 10% improvement.**\n\nGerald's performance improved by 10%, so his time drops by 10%:\n\n$$40 - (0.10 \\times 40) = 40 - 4 = 36 \\text{ seconds}$$\n\n#### 36"
+  },
+  {
+   "expected": "348",
+   "got": "348",
+   "pass": true,
+   "completion_tokens": 196,
+   "answer_tail": "## Setting Up\n\n**Dogs:** 60\n\n**Cats:** There are 2 cats for every dog, so:\n- Cats = 2 \u00d7 60 = **120**\n\n**Rabbits:** Twelve less than the combined number of dogs and cats:\n- Dogs + Cats = 60 + 120 = 180\n- Rabbits = 180 \u2212 12 = **168**\n\n## Total Pets\n\n$$60 + 120 + 168 = 348$$\n\n#### 348"
+  },
+  {
+   "expected": "40",
+   "got": "40",
+   "pass": true,
+   "completion_tokens": 166,
+   "answer_tail": "**Step 1: Find the number of girls.**\n- Boys: 2/5 \u00d7 200 = 80 boys\n- Girls: 200 \u2212 80 = 120 girls\n\n**Step 2: Find how many girls are in the girl scouts.**\n- 2/3 \u00d7 120 = 80 girls\n\n**Step 3: Find how many girls are NOT in the girl scouts.**\n- 120 \u2212 80 = 40 girls\n\n#### 40"
+  },
+  {
+   "expected": "3",
+   "got": "3",
+   "pass": true,
+   "completion_tokens": 103,
+   "answer_tail": "**Step 1:** Find how many hours James slept.\n\nJames slept 2/3 of what Harry slept:\n- (2/3) \u00d7 9 = 18/3 = **6 hours**\n\n**Step 2:** Find the difference.\n\n- 9 \u2212 6 = **3 hours**\n\nHarry slept 3 more hours than James.\n\n#### 3"
+  },
+  {
+   "expected": "12",
+   "got": "12",
+   "pass": true,
+   "completion_tokens": 191,
+   "answer_tail": "ds\n\nSince the tomatoes lose **half** their volume, the sauce is half the original volume. So the raw tomato volume must be:\n\n$$32 \\times 2 = 64 \\text{ ounces of raw tomatoes}$$\n\n**Number of cans:**\n$$64 \\div 16 = 4 \\text{ cans}$$\n\n**Number of tomatoes:**\n$$4 \\times 3 = 12 \\text{ tomatoes}$$\n\n#### 12"
+  },
+  {
+   "expected": "5",
+   "got": "5",
+   "pass": true,
+   "completion_tokens": 234,
+   "answer_tail": "y on the motorway: **30**\n- Cars that left via an exit (avoiding the jam): **5**\n\nSo the number of cars that had to drive through the jam:\n\n30 \u2212 5 = **25 cars**\n\nOf these, 20 drove through in the last 15 minutes, so the number that drove through in the first 15 minutes:\n\n25 \u2212 20 = **5 cars**\n\n#### 5"
+  },
+  {
+   "expected": "58",
+   "got": "58",
+   "pass": true,
+   "completion_tokens": 213,
+   "answer_tail": "**Step 1 \u2014 Plants Mary already has:**\n40 ledges \u00d7 2 plants = 80 potted plants\n\n**Step 2 \u2014 Add the new plants:**\n80 + 18 = 98 potted plants\n\n**Step 3 \u2014 Subtract the plants she gives away:**\nShe gives 1 plant from each of the 40 ledges = 40 plants given away\n98 \u2212 40 = 58 potted plants\n\n#### 58"
+  },
+  {
+   "expected": "175",
+   "got": "175",
+   "pass": true,
+   "completion_tokens": 242,
+   "answer_tail": "**Step 1 \u2014 First friend:** 20 rings.\n\n**Step 2 \u2014 Second friend:** 1/4 more than the first: 20 + (1/4 \u00d7 20) = 20 + 5 = 25 rings.\n\n**Step 3 \u2014 Fourth friend:** 60 rings.\n\n**Step 4 \u2014 Third friend:** 10 more than the fourth: 60 + 10 = 70 rings.\n\n**Total:** 20 + 25 + 70 + 60 = 175\n\n#### 175"
+  },
+  {
+   "expected": "6",
+   "got": "6",
+   "pass": true,
+   "completion_tokens": 168,
+   "answer_tail": "**Step 1 \u2014 Total pages to read:**\n4 (Science) + 20 (Social Studies) + 7 (History) + 8 (Geography) = 39 pages\n\n**Step 2 \u2014 Pages left after Monday:**\n39 \u2212 15 = 24 pages\n\n**Step 3 \u2014 Average per day over the remaining 4 days:**\n24 \u00f7 4 = 6 pages per day\n\n#### 6"
+  },
+  {
+   "expected": "26",
+   "got": "26",
+   "pass": true,
+   "completion_tokens": 232,
+   "answer_tail": "s (5 days):**\n- Breakfast, lunch, dinner, before bed = 4 glasses of water each day\n- 5 \u00d7 4 = **20 glasses**\n\n**Weekends (2 days):**\n- Soda replaces water at dinner, so he still has water at breakfast, lunch, and before bed = 3 glasses each day\n- 2 \u00d7 3 = **6 glasses**\n\n**Total:** 20 + 6 = 26\n\n#### 26"
+  },
+  {
+   "expected": "140",
+   "got": "140",
+   "pass": true,
+   "completion_tokens": 138,
+   "answer_tail": "## Setting Up\n\nThe fog advances at a rate of **10 minutes per 3 miles**.\n\n**Distance to cover:** 42 miles\n\n## Calculation\n\nNumber of 3\u2011mile segments in the city:\n\n$$\\frac{42}{3} = 14$$\n\nTime required:\n\n$$14 \\times 10 = 140 \\text{ minutes}$$\n\n(That's 2 hours and 20 minutes.)\n\n#### 140"
+  },
+  {
+   "expected": "500",
+   "got": "500",
+   "pass": true,
+   "completion_tokens": 178,
+   "answer_tail": "**Step 1 \u2014 Poppy's share:**\nPoppy places a quarter of the 1000 pieces:\n1000 \u00f7 4 = 250 pieces placed\n\nRemaining: 1000 \u2212 250 = 750 pieces\n\n**Step 2 \u2014 Mom's share:**\nMom places a third of the remaining 750 pieces:\n750 \u00f7 3 = 250 pieces placed\n\nRemaining: 750 \u2212 250 = 500 pieces\n\n#### 500"
+  },
+  {
+   "expected": "20",
+   "got": "20",
+   "pass": true,
+   "completion_tokens": 61,
+   "answer_tail": "Amir eats 5 cookies.\nCody eats 3 \u00d7 5 = 15 cookies.\nTogether: 5 + 15 = 20 cookies.\n\n#### 20"
+  },
+  {
+   "expected": "72",
+   "got": "72",
+   "pass": true,
+   "completion_tokens": 246,
+   "answer_tail": "inch from **both** sides (2 inches total per dimension):\n\n- Inner length: 5 \u2212 2 = 3 in\n- Inner width: 6 \u2212 2 = 4 in\n- Inner height: 4 \u2212 2 = 2 in\n\n## Inner Volume of One Box\n\n$$V = 3 \\times 4 \\times 2 = 24 \\text{ cubic inches}$$\n\n## Total for 3 Boxes\n\n$$3 \\times 24 = 72 \\text{ cubic inches}$$\n\n#### 72"
+  },
+  {
+   "expected": "3",
+   "got": "3",
+   "pass": true,
+   "completion_tokens": 216,
+   "answer_tail": "n TV time:**\n- Monday: 1 hour\n- Tuesday: 1 hour\n- Thursday: 1 hour + 30 minutes = 1.5 hours\n- Friday: 2 hours\n\nTotal known: 1 + 1 + 1.5 + 2 = **5.5 hours**\n\n**Step 2 \u2014 Find Wednesday's time:**\n7 \u2212 5.5 = 1.5 hours\n\n**Step 3 \u2014 Convert to 30-minute episodes:**\n1.5 hours \u00f7 0.5 hours = 3 episodes\n\n#### 3"
+  },
+  {
+   "expected": "50",
+   "got": "50",
+   "pass": true,
+   "completion_tokens": 289,
+   "answer_tail": " number of cookies baked last year.\n\n- He *meant* to bake twice that: $2x$\n- He baked 15 more than intended: $2x + 15$\n- He dropped 5: $2x + 15 - 5 = 2x + 10$\n\n**Solving**\n\n$$2x + 10 = 110$$\n$$2x = 100$$\n$$x = 50$$\n\n**Check:** Last year 50 \u2192 meant to bake 100 \u2192 baked 115 \u2192 dropped 5 \u2192 110 \u2713\n\n#### 50"
+  },
+  {
+   "expected": "28",
+   "got": "28",
+   "pass": true,
+   "completion_tokens": 140,
+   "answer_tail": "**Step 1 \u2014 Cost of gas:**\n10 gallons \u00d7 $3.00/gallon = $30.00\n\n**Step 2 \u2014 Cashback earned:**\n10 gallons \u00d7 $0.20/gallon = $2.00\n\n**Step 3 \u2014 Net cost after cashback:**\n$30.00 \u2212 $2.00 = $28.00\n\n#### 28"
+  },
+  {
+   "expected": "45",
+   "got": "45",
+   "pass": true,
+   "completion_tokens": 124,
+   "answer_tail": "**Setting up:**\n\n- Beatrice: 2 roll-ups wide \u00d7 24 long = 48 roll-ups\n- Marcell: 3 roll-ups wide \u00d7 14 long = 42 roll-ups\n\n**Average:**\n\n(48 + 42) \u00f7 2 = 90 \u00f7 2 = 45\n\n#### 45"
+  },
+  {
+   "expected": "16",
+   "got": "16",
+   "pass": true,
+   "completion_tokens": 238,
+   "answer_tail": ":** 64 seconds\n\n**Leak rate:** 2 liters per 10 feet rowed\n\n## Solving\n\n**Step 1 \u2014 How many 16\u2011second intervals in 64 seconds?**\n\n64 \u00f7 16 = 4 intervals\n\n**Step 2 \u2014 Distance rowed:**\n\n4 \u00d7 20 feet = 80 feet\n\n**Step 3 \u2014 Water taken on:**\n\n80 \u00f7 10 = 8 groups of ten feet\n\n8 \u00d7 2 liters = 16 liters\n\n#### 16"
+  },
+  {
+   "expected": "24",
+   "got": "24",
+   "pass": true,
+   "completion_tokens": 123,
+   "answer_tail": "**Step 1 \u2014 Find the number of lessons per day.**\nEach of the 4 teachers has 2 lessons per day:\n4 \u00d7 2 = 8 lessons\n\n**Step 2 \u2014 Each lesson uses the whiteboard, and it's cleaned 3 times per lesson.**\n8 \u00d7 3 = 24 cleanings\n\n#### 24"
+  },
+  {
+   "expected": "25",
+   "got": "25",
+   "pass": true,
+   "completion_tokens": 121,
+   "answer_tail": "**Setting up the problem:**\n\n- Ryan plants 2 flowers each day.\n- Over 15 days: 2 \u00d7 15 = 30 flowers planted.\n- 5 of them did not grow, so they don't count.\n\n**Calculation:**\n\n30 \u2212 5 = 25\n\nRyan has **25 flowers** growing in his garden.\n\n#### 25"
+  },
+  {
+   "expected": "6",
+   "got": "6",
+   "pass": true,
+   "completion_tokens": 182,
+   "answer_tail": "**Setting up:**\n\n- Jamal's phone holds 1800 photographs, which is 6 times Brittany's capacity.\n - Brittany's phone: 1800 \u00f7 6 = **300 photographs**\n\n- Brittany's capacity (300) is 50 times the number of birds in Jamal's zoo photo.\n - Birds in photo: 300 \u00f7 50 = **6**\n\n#### 6"
+  },
+  {
+   "expected": "90",
+   "got": "90",
+   "pass": true,
+   "completion_tokens": 474,
+   "answer_tail": "pplying the Price Increase\n\nLumber prices rose 50%, so she can sell everything for 50% more than she paid:\n\n- 2\u00d74\u00d710 boards: $10 \u2192 $15 each, so 10 \u00d7 $15 = $150\n- 4\u00d74\u00d710 boards: $16 \u2192 $24 each, so 5 \u00d7 $24 = $120\n\nTotal sales = $150 + $120 = **$270**\n\n## Profit\n\nProfit = $270 \u2212 $180 = **$90**\n\n#### 90"
+  },
+  {
+   "expected": "42",
+   "got": "42",
+   "pass": true,
+   "completion_tokens": 181,
+   "answer_tail": "io:** sugar : water = 7 : 13\n\n**Total parts:** 7 + 13 = 20 parts\n\n**Total quantity:** 120 teaspoons (spoons combined)\n\n## Solving\n\nValue of one part:\n\n$$\\text{1 part} = \\frac{120}{20} = 6$$\n\nSugar used:\n\n$$\\text{sugar} = 7 \\times 6 = 42$$\n\n**Check:** water = 13 \u00d7 6 = 78, and 42 + 78 = 120 \u2713\n\n#### 42"
+  },
+  {
+   "expected": "360",
+   "got": "360",
+   "pass": true,
+   "completion_tokens": 160,
+   "answer_tail": "**Step 1:** Find the total number of pairs of shoes.\n- John buys 2 pairs for each of his 3 children: 2 \u00d7 3 = 6 pairs\n\n**Step 2:** Multiply by the cost per pair.\n- 6 pairs \u00d7 $60 = $360\n\n#### 360"
+  },
+  {
+   "expected": "4",
+   "got": "4",
+   "pass": true,
+   "completion_tokens": 153,
+   "answer_tail": "## Solution\n\n**Step 1 \u2014 Vehicles on the first day:**\n2 containers \u00d7 5 vehicles = **10 vehicles**\n\n**Step 2 \u2014 Vehicles added on the second day:**\n30 total \u2212 10 first day = **20 vehicles**\n\n**Step 3 \u2014 Containers on the second day:**\n20 vehicles \u00f7 5 vehicles per container = **4 containers**\n\n#### 4"
+  },
+  {
+   "expected": "95200",
+   "got": "99076.92",
+   "pass": false,
+   "completion_tokens": 2458,
+   "answer_tail": "ly (at the same rate), Lylah's rose 40% too:\n\n- Adrien: $40000 \\times 1.40 = \\$56{,}000$\n- Lylah: $30{,}769.23 \\times 1.40 \\approx \\$43{,}076.92$\n\n**Total:**\n\n$$56000 + 43076.92 \\approx \\$99{,}076.92$$\n\n(Equivalently: $1.4 \\times \\left(40000 + \\tfrac{40000}{1.3}\\right) = 99{,}076.92$)\n\n#### 99076.92"
+  },
+  {
+   "expected": "240",
+   "got": "240",
+   "pass": true,
+   "completion_tokens": 190,
+   "answer_tail": "onth \u2248 4 weeks\n\n## Step 1: Find sheets used per week\n\n$$2 \\text{ pads} \\times 30 \\text{ sheets per pad} = 60 \\text{ sheets per week}$$\n\n## Step 2: Find sheets used per month\n\n$$60 \\text{ sheets} \\times 4 \\text{ weeks} = 240 \\text{ sheets}$$\n\nMiguel uses **240 sheets of paper** every month.\n\n#### 240"
+  },
+  {
+   "expected": "27",
+   "got": "27",
+   "pass": true,
+   "completion_tokens": 157,
+   "answer_tail": "**Morisette's fruits:**\n- Apples: 5\n- Oranges: 8\n- Total: 5 + 8 = 13 fruits\n\n**Kael's fruits:**\n- Apples: 2 \u00d7 5 = 10\n- Oranges: 8 \u00f7 2 = 4\n- Total: 10 + 4 = 14 fruits\n\n**Combined total:** 13 + 14 = 27 fruits\n\n#### 27"
+  },
+  {
+   "expected": "48",
+   "got": "48",
+   "pass": true,
+   "completion_tokens": 184,
+   "answer_tail": "**Monday:** 8 hours\n\n**Tuesday and Wednesday:** 8 \u2212 2 = 6 hours each \u2192 6 + 6 = 12 hours\n\n**Thursday through Sunday (4 days):** 6 + 1 = 7 hours each \u2192 7 \u00d7 4 = 28 hours\n\n**Total:** 8 + 12 + 28 = 48 hours\n\n#### 48"
+  },
+  {
+   "expected": "50",
+   "got": "50",
+   "pass": true,
+   "completion_tokens": 151,
+   "answer_tail": "## Step 1: First 3 hours\nRosie runs at 10 miles per hour for 3 hours:\n\n10 \u00d7 3 = **30 miles**\n\n## Step 2: Remaining time\nTotal time is 7 hours, so she has 7 \u2212 3 = 4 hours left, running at 5 miles per hour:\n\n5 \u00d7 4 = **20 miles**\n\n## Step 3: Total distance\n30 + 20 = **50 miles**\n\n#### 50"
+  },
+  {
+   "expected": "10",
+   "got": "10",
+   "pass": true,
+   "completion_tokens": 112,
+   "answer_tail": "**Setting up:**\n\n- Jennie stamps one\u2011third of the 60 letters needing stamps: 60 \u00f7 3 = **20 letters**\n- After adding those, the stamped pile has 30 letters.\n\n**Finding the starting amount:**\n\n30 \u2212 20 = 10\n\n#### 10"
+  },
+  {
+   "expected": "10",
+   "got": "10",
+   "pass": true,
+   "completion_tokens": 241,
+   "answer_tail": "**Setting up the equation:**\n\nLet *x* = number of spoons in Julia's package.\n\n- Julia's package: *x* spoons\n- Husband's package: +5 spoons\n- Spoons used for sampling: \u22123 spoons\n- Total left: 12 spoons\n\n*x* + 5 \u2212 3 = 12\n*x* + 2 = 12\n*x* = 10\n\nJulia bought a package of 10 spoons.\n\n#### 10"
+  },
+  {
+   "expected": "82",
+   "got": "82",
+   "pass": true,
+   "completion_tokens": 113,
+   "answer_tail": "**Step 1: Find the number of fish sausages.**\nFish sausages = 38 + 6 = 44\n\n**Step 2: Find the total number of sausages.**\nTotal = 38 + 44 = 82\n\nDylan bought **82** sausages in all.\n\n####82####"
+  },
+  {
+   "expected": "120",
+   "got": "120",
+   "pass": true,
+   "completion_tokens": 107,
+   "answer_tail": "**Setting up the problem**\n\n- Lily's friends: 50\n- Amy's friends: 20 more than Lily \u2192 50 + 20 = 70\n\n**Together**\n\n50 + 70 = 120\n\n#### 120"
+  },
+  {
+   "expected": "880",
+   "got": "880",
+   "pass": true,
+   "completion_tokens": 215,
+   "answer_tail": "**Step 1 \u2014 Pepper cost:** $15 each\n\n**Step 2 \u2014 Watermelon cost:** 3 \u00d7 $15 = $45 each\n\n**Step 3 \u2014 Orange cost:** $45 \u2212 $5 = $40 each\n\n**Step 4 \u2014 Total spending:**\n- Watermelons: 4 \u00d7 $45 = $180\n- Peppers: 20 \u00d7 $15 = $300\n- Oranges: 10 \u00d7 $40 = $400\n\nTotal = $180 + $300 + $400 = $880\n\n#### 880"
+  },
+  {
+   "expected": "10000",
+   "got": "10000",
+   "pass": true,
+   "completion_tokens": 348,
+   "answer_tail": "doctor time\n\n**Revenue (what patients pay):**\n- 200 hours \u00d7 $200/hour = **$40,000**\n\n**Cost (what the hospital pays doctors):**\n- 200 hours \u00d7 $150/hour = **$30,000**\n\n**Profit:**\n- $40,000 \u2212 $30,000 = **$10,000**\n\n(Equivalently: the hospital keeps a $50/hour margin \u00d7 200 hours = $10,000)\n\n#### 10000"
+  },
+  {
+   "expected": "30",
+   "got": "30",
+   "pass": true,
+   "completion_tokens": 125,
+   "answer_tail": "**Step 1:** Start with 60 elves.\n\n**Step 2:** A third quit after being vomited on: 60 \u00f7 3 = 20 quit, leaving 60 \u2212 20 = 40 elves.\n\n**Step 3:** 10 more quit after shin-kicking: 40 \u2212 10 = 30 elves.\n\n#### 30"
+  },
+  {
+   "expected": "940",
+   "got": "940",
+   "pass": true,
+   "completion_tokens": 106,
+   "answer_tail": "**Step 1 \u2014 May's expenditure:** $500\n\n**Step 2 \u2014 June's expenditure:** $60 less than May \u2192 $500 \u2212 $60 = $440\n\n**Step 3 \u2014 Total for both months:** $500 + $440 = $940\n\n#### 940"
+  },
+  {
+   "expected": "60",
+   "got": "60",
+   "pass": true,
+   "completion_tokens": 164,
+   "answer_tail": "## Solution\n\n**Pam's rides:**\n- Roller coaster: 2 times\n- Luge: 2 times\n- Total: 2 + 2 = 4 rides\n\n**Fred's rides:**\n- Roller coaster: 4 times\n- Luge: 2 times\n- Total: 4 + 2 = 6 rides\n\n**Combined rides:**\n- 4 + 6 = 10 rides\n\n**Tickets used:**\n- 10 rides \u00d7 6 tickets per ride = 60 tickets\n\n#### 60"
+  },
+  {
+   "expected": "13",
+   "got": "13",
+   "pass": true,
+   "completion_tokens": 136,
+   "answer_tail": "**Step 1 \u2014 Monday:** Walt walked 4 miles.\n\n**Step 2 \u2014 Tuesday:** He walked 6 times Monday's distance:\n6 \u00d7 4 = 24 miles\n\n**Step 3 \u2014 Monday + Tuesday:** 4 + 24 = 28 miles\n\n**Step 4 \u2014 Wednesday:** Total minus the first two days:\n41 \u2212 28 = 13 miles\n\n#### 13"
+  },
+  {
+   "expected": "720",
+   "got": "720",
+   "pass": true,
+   "completion_tokens": 121,
+   "answer_tail": "**Step 1: Monthly cost**\nTom gets 4 car washes each month at $15 each:\n4 \u00d7 $15 = $60 per month\n\n**Step 2: Yearly cost**\nThere are 12 months in a year:\n$60 \u00d7 12 = $720\n\nTom pays **$720** in a year.\n\n#### 720"
+  },
+  {
+   "expected": "40",
+   "got": "40",
+   "pass": true,
+   "completion_tokens": 285,
+   "answer_tail": "**Setting up the problem**\n\n- Brian originally had 20 video games, but he lost 5 **before** the comparison was made.\n- So at the time of comparison, Brian had: 20 \u2212 5 = **15** video games.\n\n**Finding Bobby's count**\n\nBobby has 5 fewer than 3 times Brian's amount:\n\n3 \u00d7 15 \u2212 5 = 45 \u2212 5 = 40\n\n#### 40"
+  },
+  {
+   "expected": "6",
+   "got": "6",
+   "pass": true,
+   "completion_tokens": 90,
+   "answer_tail": "**Step 1:** Unicorns in the Scottish Highlands = 27 \u00d7 1/3 = 9\n\n**Step 2:** Female Scottish unicorns = 9 \u00d7 2/3 = 6\n\n#### 6"
+  },
+  {
+   "expected": "29",
+   "got": "29.00",
+   "pass": true,
+   "completion_tokens": 261,
+   "answer_tail": "**Step 1 \u2013 Food subtotal**\n- Subs: 2 \u00d7 $7.50 = $15.00\n- Chips: 2 \u00d7 $1.50 = $3.00\n- Cookies: 2 \u00d7 $1.00 = $2.00\n\nSubtotal = $15.00 + $3.00 + $2.00 = **$20.00**\n\n**Step 2 \u2013 Delivery fee (20%)**\n20% of $20.00 = $4.00\n\n**Step 3 \u2013 Add tip**\n$20.00 + $4.00 + $5.00 = $29.00\n\n#### 29.00"
+  },
+  {
+   "expected": "105",
+   "got": "105",
+   "pass": true,
+   "completion_tokens": 329,
+   "answer_tail": "8 = **40 questions**\n- Questions left incomplete: 75 \u2212 40 = **35 questions**\n\n**Second test:**\n- Rate: 5 questions per hour\n- Time available: 6 hours\n- Questions completed: 5 \u00d7 6 = **30 questions**\n- Questions left incomplete: 100 \u2212 30 = **70 questions**\n\n## Total Incomplete\n\n35 + 70 = 105\n\n#### 105"
+  },
+  {
+   "expected": "70",
+   "got": "70",
+   "pass": true,
+   "completion_tokens": 123,
+   "answer_tail": "**Setting up the problem:**\n\n- Let the number of blue gumballs = 12\n- Pink gumballs = \"22 more than four times\" the blue gumballs\n\n**Calculation:**\n\n- Four times the blue gumballs: 4 \u00d7 12 = 48\n- 22 more than that: 48 + 22 = 70\n\nSo there are 70 pink gumballs.\n\n#### 70"
+  },
+  {
+   "expected": "20",
+   "got": "20",
+   "pass": true,
+   "completion_tokens": 182,
+   "answer_tail": "l cars:** 4\n\n## Finding the Semi-Automatic Cars\n\nSemi-automatic = Total \u2212 Automatic \u2212 Manual\n\nSemi-automatic = 20 \u2212 12 \u2212 4 = **4 cars**\n\n## Converting to a Percentage\n\n$$\\text{Percentage} = \\frac{4}{20} \\times 100\\% = 0.20 \\times 100\\% = 20\\%$$\n\nSo 20% of the rental cars are semi-automatic.\n\n#### 20"
+  },
+  {
+   "expected": "400",
+   "got": "400",
+   "pass": true,
+   "completion_tokens": 200,
+   "answer_tail": "## Setting Up\n\nLet the number of **queens** = *q*.\n\n- **Babies** = twice the queens = 2*q*\n- **Workers** = twice the babies = 4*q*\n\n## Solving\n\nTotal bees:\n$$q + 2q + 4q = 7q = 700$$\n$$q = 100$$\n\nSo:\n- Queens = 100\n- Babies = 200\n- Workers = 400\n\n**Check:** 100 + 200 + 400 = 700 \u2713\n\n#### 400"
+  },
+  {
+   "expected": "140",
+   "got": "140",
+   "pass": true,
+   "completion_tokens": 144,
+   "answer_tail": "e per week:**\n- Jordan plays 2 hours per day\n- One week = 7 days\n- 2 \u00d7 7 = **14 hours per week**\n\n**Converting that time to work:**\n- He earns $10 per hour\n- 14 hours \u00d7 $10/hour = **$140**\n\nSo if Jordan spent the same 14 hours he spends gaming each week working instead, he would earn $140.\n\n#### 140"
+  },
+  {
+   "expected": "16",
+   "got": "16",
+   "pass": true,
+   "completion_tokens": 222,
+   "answer_tail": "p 1 \u2013 Separate food from nonfood items**\n\n- Food: milk ($2) + eggs ($3) = $5\n- Nonfood: light bulbs ($3) + cups ($3) + roach traps ($4) = $10\n\n**Step 2 \u2013 Apply 10% tax to nonfood items**\n\n- Tax: 10% \u00d7 $10 = $1\n- Nonfood total: $10 + $1 = $11\n\n**Step 3 \u2013 Add everything up**\n\n- $5 + $11 = $16\n\n#### 16"
+  },
+  {
+   "expected": "20",
+   "got": "20",
+   "pass": true,
+   "completion_tokens": 184,
+   "answer_tail": "**Step 1 \u2014 Count the clients:** 3 current + 5 potential = 8 clients\n\n**Step 2 \u2014 Cost per client:**\n- 2 bottles of bleach \u00d7 $2 = $4\n- 1 pack of cloths = $5\n- Total = $9 per client\n\n**Step 3 \u2014 Total expenses:** 8 clients \u00d7 $9 = $72\n\n**Step 4 \u2014 Profit:** $92 \u2212 $72 = $20\n\n#### 20"
+  },
+  {
+   "expected": "4000",
+   "got": "4000",
+   "pass": true,
+   "completion_tokens": 146,
+   "answer_tail": "**Step 1: Pineapples per harvest**\n10 hectares \u00d7 100 pineapples/hectare = 1,000 pineapples\n\n**Step 2: Harvests per year**\n12 months \u00f7 3 months = 4 harvests\n\n**Step 3: Total per year**\n1,000 \u00d7 4 = 4,000 pineapples\n\n#### 4000"
+  },
+  {
+   "expected": "2125",
+   "got": "2125",
+   "pass": true,
+   "completion_tokens": 128,
+   "answer_tail": "**Setting up the three sets:**\n\n- **First set:** 500 pieces\n- **Second set:** 3 times the first = 3 \u00d7 500 = 1500 pieces\n- **Third set:** 1/4 of the first = 500 \u00f7 4 = 125 pieces\n\n**Total:** 500 + 1500 + 125 = 2125 pieces\n\n#### 2125"
+  },
+  {
+   "expected": "75",
+   "got": "15",
+   "pass": false,
+   "completion_tokens": 406,
+   "answer_tail": "e.\n\n**Period 2 (next 6 hours):** \u00bd \u00d7 30 = **15 bees return.**\n\n**Period 3 (next 6 hours):** 2 \u00d7 30 = 60 bees leave.\n\n**Period 4 (last 6 hours):** Bees that left earlier and hadn't yet returned:\n- 30 left in Period 1, but 15 already came back\n- 30 \u2212 15 = 15 bees still out\n\nSo 15 bees return.\n\n#### 15"
+  },
+  {
+   "expected": "30",
+   "got": "30",
+   "pass": true,
+   "completion_tokens": 124,
+   "answer_tail": "**Setting up the problem:**\n\n- Adult ticket: $12\n- Child ticket: $10\n- Total cost of tickets: $12 + $10 = $22\n\n**Finding the money given:**\n\nSince she received $8 in change, the amount she handed the cashier equals the cost of the tickets plus the change returned:\n\n$22 + $8 = $30\n\n#### 30"
+  },
+  {
+   "expected": "16",
+   "got": "16",
+   "pass": true,
+   "completion_tokens": 88,
+   "answer_tail": "Charlie has three times as many friends as Dorothy, so Dorothy has 12 \u00f7 3 = 4 friends.\n\nJames has four times as many friends as Dorothy, so James has 4 \u00d7 4 = 16 friends.\n\n#### 16"
+  },
+  {
+   "expected": "4",
+   "got": "4",
+   "pass": true,
+   "completion_tokens": 327,
+   "answer_tail": "e, 440 ft/min):**\n\n$$\\frac{15{,}840}{440} = 36 \\text{ minutes}$$\n\n**Tim (skateboard, 264 ft/min):**\n\n$$\\frac{10{,}560}{264} = 40 \\text{ minutes}$$\n\n## Determining the Winner\n\nSteve arrives in 36 minutes, Tim arrives in 40 minutes, so **Steve wins** and waits:\n\n$$40 - 36 = 4 \\text{ minutes}$$\n\n#### 4"
+  },
+  {
+   "expected": "5",
+   "got": "5",
+   "pass": true,
+   "completion_tokens": 163,
+   "answer_tail": "**Working through it:**\n\n- Bicycles: 5 people \u00d7 2 tires = 10 tires\n- Tricycles: 3 people \u00d7 3 tires = 9 tires\n- Unicycle: 1 person \u00d7 1 tire = 1 tire\n\nTotal tires inflated: 10 + 9 + 1 = 20 tires\n\nEarnings: 20 \u00d7 $0.25 = $5.00\n\n#### 5"
+  },
+  {
+   "expected": "4",
+   "got": "4",
+   "pass": true,
+   "completion_tokens": 127,
+   "answer_tail": "**Step 1: Find the total number of cookies.**\n10 packs \u00d7 6 cookies per pack = 60 cookies\n\n**Step 2: Find the total cost.**\n60 cookies \u00d7 $0.10 = $6.00\n\n**Step 3: Find the change.**\n$10.00 \u2212 $6.00 = $4.00\n\n#### 4"
+  },
+  {
+   "expected": "48",
+   "got": "48",
+   "pass": true,
+   "completion_tokens": 411,
+   "answer_tail": "ore that there were 27 fries.\n- The seagull ate half of what Dave ate = 14 \u00f7 2 = 7 fries \u2192 before that there were 34 fries.\n- Dave ate 14 fries \u2192 the pack originally had 34 + 14 = 48 fries.\n\n**Check:** 48 \u2212 14 = 34; 34 \u2212 7 = 27; 27 \u2212 9 = 18; raccoon takes 12 \u2192 6 left; ants take 1 \u2192 5 left \u2713\n\n#### 48"
+  },
+  {
+   "expected": "272",
+   "got": "272",
+   "pass": true,
+   "completion_tokens": 200,
+   "answer_tail": "day:**\n3 classes \u00d7 1 hour = 3 hours per day\n3 days \u00d7 3 hours = 9 hours per week\n\n**Step 2 \u2014 Tuesday, Thursday:**\n2 classes \u00d7 2 hours = 4 hours per day\n2 days \u00d7 4 hours = 8 hours per week\n\n**Step 3 \u2014 Weekly total:**\n9 + 8 = 17 hours per week\n\n**Step 4 \u2014 Semester total:**\n17 \u00d7 16 = 272 hours\n\n#### 272"
+  },
+  {
+   "expected": "280",
+   "got": "280",
+   "pass": true,
+   "completion_tokens": 272,
+   "answer_tail": "## Solution\n\n**Rolls:** 300 \u00d7 4 inches = 1200 inches \u2192 1200 \u00f7 12 = **100 feet**\n\n**Croissants:** 120 \u00d7 6 inches = 720 inches \u2192 720 \u00f7 12 = **60 feet**\n\n**Baguettes:** 60 \u00d7 2 feet = **120 feet**\n\n**Total:** 100 + 60 + 120 = 280 feet\n\n#### 280"
+  },
+  {
+   "expected": "1400",
+   "got": "1400",
+   "pass": true,
+   "completion_tokens": 166,
+   "answer_tail": "**Step 1 \u2014 Total bananas needed per month:**\n- Monkeys: 200\n- Gorillas: 400\n- Baboons: 100\n\n200 + 400 + 100 = 700 bananas per month\n\n**Step 2 \u2014 For 2 months:**\n\n700 \u00d7 2 = 1400\n\n#### 1400"
+  },
+  {
+   "expected": "80",
+   "got": "80",
+   "pass": true,
+   "completion_tokens": 516,
+   "answer_tail": "*Kelly:**\n- One full back\u2011and\u2011forth: 200 yards\n- Running to the 40\u2011yard line and back: 40 + 40 = 80 yards per trip\n- 34 trips: 34 \u00d7 80 = 2720 yards\n- Total: 200 + 2720 = **2920 yards**\n\n## Comparing\n\nBlake ran 3000 yards, Kelly ran 2920 yards, so Blake is the winner.\n\n3000 \u2212 2920 = 80 yards\n\n#### 80"
+  },
+  {
+   "expected": "34",
+   "got": "34",
+   "pass": true,
+   "completion_tokens": 158,
+   "answer_tail": "## Step 1: Cost of the pens\n4 pens \u00d7 $1.50 = **$6.00**\n\n## Step 2: Cost of the notebooks\n2 notebooks \u00d7 $4.00 = **$8.00**\n\n## Step 3: Cost of the ream of bond paper\n1 ream = **$20.00**\n\n## Step 4: Total amount spent\n$6.00 + $8.00 + $20.00 = **$34.00**\n\n#### 34"
+  },
+  {
+   "expected": "15",
+   "got": "15",
+   "pass": true,
+   "completion_tokens": 181,
+   "answer_tail": "**\n\n- Finn starts by watching **11** tadpoles swimming in the pond.\n- Then **6 more** tadpoles come out from under a lily pad, so they become visible:\n 11 + 6 = **17** tadpoles visible.\n- Then **2** of them hide under a rock, so they can no longer be seen:\n 17 \u2212 2 = **15** tadpoles visible.\n\n#### 15"
+  },
+  {
+   "expected": "16",
+   "got": "16",
+   "pass": true,
+   "completion_tokens": 107,
+   "answer_tail": "**Step 1 \u2014 Tuesday's depth:**\nMonday's depth + 7 feet = 17 + 7 = 24 feet\n\n**Step 2 \u2014 Wednesday's depth:**\nTwo thirds of Tuesday's depth = (2/3) \u00d7 24 = 16 feet\n\n#### 16 ####"
+  },
+  {
+   "expected": "32",
+   "got": "32",
+   "pass": true,
+   "completion_tokens": 288,
+   "answer_tail": "**Anakin's catch:**\n- Starfish: 10\n- Sea horses: 6\n- Clownfish: 3\n\n**Locsin's catch:**\n- Starfish: 10 \u2212 5 = 5\n- Sea horses: 6 \u2212 3 = 3\n- Clownfish: 3 + 2 = 5\n\n**Totals:**\n- Starfish: 10 + 5 = 15\n- Sea horses: 6 + 3 = 9\n- Clownfish: 3 + 5 = 8\n\n**Combined:** 15 + 9 + 8 = 32\n\n#### 32"
+  },
+  {
+   "expected": "92",
+   "got": "92",
+   "pass": true,
+   "completion_tokens": 300,
+   "answer_tail": "is the same fixed amount:\n\n$$0.20 \\times \\$20 = \\$4 \\text{ per two months}$$\n\n## Counting the Periods\n\n$$\\frac{36 \\text{ months}}{2 \\text{ months}} = 18 \\text{ increases}$$\n\n## Computing the Total\n\n$$\\text{Total increase} = 18 \\times \\$4 = \\$72$$\n\n$$\\text{Final price} = \\$20 + \\$72 = \\$92$$\n\n#### 92"
+  },
+  {
+   "expected": "50",
+   "got": "50",
+   "pass": true,
+   "completion_tokens": 160,
+   "answer_tail": "**Step 1 \u2014 Red cars:**\n5 red cars \u00d7 $4 = **$20**\n\n**Step 2 \u2014 Action figures:**\n3 action figures \u00d7 $5 = **$15**\n\n**Step 3 \u2014 Doll:**\nThe doll costs as much as 3 action figures = 3 \u00d7 $5 = **$15**\n\n**Step 4 \u2014 Total:**\n$20 + $15 + $15 = **$50**\n\n#### 50"
+  },
+  {
+   "expected": "15",
+   "got": "15",
+   "pass": true,
+   "completion_tokens": 359,
+   "answer_tail": "hours of freelance work\n- Lost income: $0\n- Accountant fee: $90\n- Net effect: **\u2212$90**\n\n## Comparing the Two\n\n$$-\\$90 - (-\\$105) = \\$15$$\n\nHiring the accountant costs her $90, but doing them herself costs her $105 in lost freelance income \u2014 so hiring the accountant leaves her with $15 more.\n\n#### 15"
+  },
+  {
+   "expected": "77",
+   "got": "77",
+   "pass": true,
+   "completion_tokens": 192,
+   "answer_tail": "d up all the purchases:**\n\n- Computer (with screen, keyboard, mouse): \u20ac1090\n- Scanner: \u20ac157\n- CD burner: \u20ac74\n- Printer: \u20ac102\n\n1090 + 157 = 1247\n1247 + 74 = 1321\n1321 + 102 = **1423**\n\n**Step 2 \u2014 Subtract from the budget:**\n\n1500 \u2212 1423 = **77**\n\nElvira will have \u20ac77 left for her garment.\n\n####77####"
+  },
+  {
+   "expected": "5",
+   "got": "5",
+   "pass": true,
+   "completion_tokens": 102,
+   "answer_tail": "**Step 1:** Find total eggs needed.\n15 flans \u00d7 3 eggs per flan = 45 eggs\n\n**Step 2:** Find how many baskets (babysitting trips) are needed.\n45 eggs \u00f7 9 eggs per basket = 5 baskets\n\nSandra has to babysit 5 times.\n\n#### 5"
+  },
+  {
+   "expected": "16",
+   "got": "16",
+   "pass": true,
+   "completion_tokens": 251,
+   "answer_tail": " 2 years:\n- Brooke will be $b + 2$\n- Seth will be $2b + 2$\n\nTheir ages will sum to 28:\n$$(b + 2) + (2b + 2) = 28$$\n\n## Solving\n\n$$3b + 4 = 28$$\n$$3b = 24$$\n$$b = 8$$\n\nSo Brooke is 8 now, and Seth is $2(8) = 16$.\n\n## Check\n\nIn 2 years: Brooke will be 10, Seth will be 18, and $10 + 18 = 28$ \u2713\n\n#### 16"
+  },
+  {
+   "expected": "18",
+   "got": "18",
+   "pass": true,
+   "completion_tokens": 65,
+   "answer_tail": "Twice what Ethel has: 2 \u00d7 $8 = $16\nTwo dollars more than that: $16 + $2 = $18\n\n#### 18"
+  },
+  {
+   "expected": "120",
+   "got": "120",
+   "pass": true,
+   "completion_tokens": 167,
+   "answer_tail": "**Setting up the week:**\n\n- **Weekdays (Monday\u2013Friday):** 5 days \u00d7 20 miles = 100 miles\n- **Weekends (Saturday\u2013Sunday):** 2 days \u00d7 10 miles = 20 miles\n\n**Total:** 100 + 20 = 120 miles\n\n#### 120"
+  },
+  {
+   "expected": "150",
+   "got": "150",
+   "pass": true,
+   "completion_tokens": 153,
+   "answer_tail": "## Setting Up\n\n**Hat:** $25\n\n**Jacket:** three times the hat = 3 \u00d7 $25 = $75\n\n**Pants:** average of hat and jacket = ($25 + $75) \u00f7 2 = $100 \u00f7 2 = $50\n\n## Total\n\n$25 + $75 + $50 = $150\n\n#### 150"
+  },
+  {
+   "expected": "1210",
+   "got": "1210",
+   "pass": true,
+   "completion_tokens": 199,
+   "answer_tail": "**Step 1 \u2014 Spiders:** 80 \u00d7 8 = 640 legs\n\n**Step 2 \u2014 Insects:** 90 \u00d7 6 = 540 legs\n\n**Step 3 \u2014 Mutant invertebrates:** 3 \u00d7 10 = 30 legs\n\n**Step 4 \u2014 Total:** 640 + 540 + 30 = 1210 legs\n\n#### 1210"
+  },
+  {
+   "expected": "51",
+   "got": "51",
+   "pass": true,
+   "completion_tokens": 215,
+   "answer_tail": "**Working through the ages:**\n\n- **Sally Thirtytwo** = 8 years old\n- **Sally Four** = same as Sally Thirtytwo = 8 years old\n- **Granny Red** = 2 \u00d7 Sally Four = 2 \u00d7 8 = 16 years old\n- **Sally Two** = Granny Red + 3 = 16 + 3 = 19 years old\n\n**Total:** 19 + 16 + 8 + 8 = 51\n\n#### 51"
+  },
+  {
+   "expected": "18000",
+   "got": "18000",
+   "pass": true,
+   "completion_tokens": 218,
+   "answer_tail": "ayment\n\n- Student loans: $300\n- Credit card: $200\n- Mortgage: $500\n\nTotal minimum = $300 + $200 + $500 = **$1,000/month**\n\n## Step 2: Add 50% more\n\n50% of $1,000 = $500\n\nJessica pays $1,000 + $500 = **$1,500 per month**\n\n## Step 3: Find the yearly amount\n\n$1,500 \u00d7 12 months = **$18,000**\n\n#### 18000"
+  },
+  {
+   "expected": "95",
+   "got": "95",
+   "pass": true,
+   "completion_tokens": 193,
+   "answer_tail": "te 30 seconds = 90 seconds\n- Cutting: 5 seconds\n- Total: 90 + 5 = **95 seconds per potato**\n\n**For all 60 potatoes:**\n- 60 \u00d7 95 seconds = 5,700 seconds\n\n**Convert to minutes:**\n- 5,700 \u00f7 60 = 95 minutes\n\nSo Billy spends 90 minutes peeling and 5 minutes cutting \u2014 1 hour and 35 minutes total.\n\n#### 95"
+  },
+  {
+   "expected": "15",
+   "got": "15",
+   "pass": true,
+   "completion_tokens": 223,
+   "answer_tail": "\n\n**Revenue per gallon:**\n- 20 glasses \u00d7 $0.50 = **$10 per gallon**\n\n**Profit per gallon:**\n- $10 \u2212 $5 = **$5 per gallon**\n\n## Finding the Gallons\n\nTo earn $25 in profit:\n\n$$\\frac{\\$25}{\\$5 \\text{ per gallon}} = 5 \\text{ gallons}$$\n\n## Cost of Lemons\n\n$$5 \\text{ gallons} \\times \\$3 = \\$15$$\n\n#### 15"
+  },
+  {
+   "expected": "100",
+   "got": "100",
+   "pass": true,
+   "completion_tokens": 93,
+   "answer_tail": "Total Asians: 240\nJapanese: 80\nChinese team: 240 \u2212 80 = 160\nChinese boys: 60\nChinese girls: 160 \u2212 60 = 100\n\n#### 100"
+  },
+  {
+   "expected": "350",
+   "got": "350",
+   "pass": true,
+   "completion_tokens": 288,
+   "answer_tail": " 1/4 \u00d7 6000 = 1500\n\n**Step 2 \u2014 Car fuel:** 1/3 \u00d7 6000 = 2000\n\n**Step 3 \u2014 Remaining after rent and fuel:** 6000 \u2212 1500 \u2212 2000 = 2500\n\n**Step 4 \u2014 Charity donation:** half of 2500 = 1250, leaving 2500 \u2212 1250 = 1250\n\n**Step 5 \u2014 Daughter:** 1250 \u2212 200 = 1050\n\n**Step 6 \u2014 Wife:** 1050 \u2212 700 = 350\n\n#### 350"
+  },
+  {
+   "expected": "122",
+   "got": "122",
+   "pass": true,
+   "completion_tokens": 149,
+   "answer_tail": "## Setting Up\n\n**Bo's crabs:** 40 (given)\n\n**Monic's crabs:** Monic has 4 fewer than Bo\n40 \u2212 4 = 36\n\n**Rani's crabs:** Rani has 10 more than Monic\n36 + 10 = 46\n\n## Total\n\n40 + 36 + 46 = 122\n\n#### 122"
+  },
+  {
+   "expected": "130",
+   "got": "130",
+   "pass": true,
+   "completion_tokens": 73,
+   "answer_tail": "Lloyd tutored a total of 5 + 8 = 13 hours over the two weeks.\n\nAt $10 per hour, he earned 13 \u00d7 10 = $130.\n\n#### 130"
+  },
+  {
+   "expected": "20",
+   "got": "20",
+   "pass": true,
+   "completion_tokens": 98,
+   "answer_tail": "**Step 1:** Find the winner's votes.\nThe winner received 3/4 of the total votes:\n3/4 \u00d7 80 = 60 votes\n\n**Step 2:** Find the loser's votes.\nThe loser received the remaining votes:\n80 \u2212 60 = 20 votes\n\n#### 20"
+  },
+  {
+   "expected": "160",
+   "got": "160",
+   "pass": true,
+   "completion_tokens": 165,
+   "answer_tail": "**Step 1 \u2014 Find the white carnations.**\n200 pink calla lilies = 5 \u00d7 (white carnations)\nWhite carnations = 200 \u00f7 5 = **40**\n\n**Step 2 \u2014 Find the red roses.**\nRed roses = 4 \u00d7 white carnations = 4 \u00d7 40 = **160**\n\n#### 160"
+  },
+  {
+   "expected": "23",
+   "got": "23",
+   "pass": true,
+   "completion_tokens": 735,
+   "answer_tail": "elationship 2:** Two years ago, Mark was 5 years older than half of Jan's age (then)\n\nTwo years ago:\n- Jan was $30 - 2 = 28$, so half of that is $14$\n- Mark was $14 + 5 = 19$\n\nSo Mark's age two years ago was 19, meaning Mark is now:\n$$M = 19 + 2 = 21$$\n\n**Finding Jean:**\n$$J = 21 + 2 = 23$$\n\n#### 23"
+  },
+  {
+   "expected": "2",
+   "got": "2",
+   "pass": true,
+   "completion_tokens": 429,
+   "answer_tail": "0 seconds, then each runner is 3 seconds faster:\n\n- Runner 1: 60 s\n- Runner 2: 57 s\n- Runner 3: 54 s\n- Runner 4: 51 s\n\n$$60 + 57 + 54 + 51 = 222 \\text{ seconds}$$\n\n## Finding the Margin\n\nThe well-rounded team finishes in 220 seconds, while the other team takes 222 seconds.\n\n$$222 - 220 = 2$$\n\n#### 2"
+  },
+  {
+   "expected": "25",
+   "got": "25",
+   "pass": true,
+   "completion_tokens": 446,
+   "answer_tail": " being even (2, 4, or 6), and the rolls are independent:\n\n$$P(B) = \\frac{1}{2}\\cdot\\frac{1}{2} = \\frac{1}{4} = 25\\%$$\n\n## Comparing\n\n$$50\\% - 25\\% = 25\\%$$\n\nSo rolling a number greater than 3 is 25 percentage points more likely (i.e., twice as likely) than rolling two even numbers in a row.\n\n#### 25"
+  },
+  {
+   "expected": "30",
+   "got": "30",
+   "pass": true,
+   "completion_tokens": 76,
+   "answer_tail": "Jenna picked half as many apples as her mom: 20 \u00f7 2 = 10 apples.\n\nTogether they picked: 20 + 10 = 30 apples.\n\n#### 30"
+  },
+  {
+   "expected": "5",
+   "got": "5",
+   "pass": true,
+   "completion_tokens": 253,
+   "answer_tail": " each hamster kept alone \u2192 10 hamsters \u00d7 5 pieces = **50 pieces**\n\n**Rabbits:** given **20 pieces** total\n\n**Rats:** let *x* = rats per cage. There are 3 cages, so 3*x* rats, each getting 6 pieces \u2192 18*x* pieces\n\n**Solve:**\n\n18*x* + 50 + 20 = 160\n\n18*x* = 90\n\n*x* = 5\n\nEach cage holds 5 rats.\n\n#### 5"
+  },
+  {
+   "expected": "106",
+   "got": "106",
+   "pass": true,
+   "completion_tokens": 268,
+   "answer_tail": "## Setting Up\n\n**Principal:** $100\n**Monthly interest rate:** 2% = 0.02\n**Time:** 3 months\n\n## Calculating the Interest\n\nInterest per month = $100 \u00d7 0.02 = $2\n\nTotal interest for 3 months = $2 \u00d7 3 = $6\n\n## Total Amount Owed\n\n$$100 + 6 = 106$$\n\nMandy should give Benedict **$106**.\n\n#### 106"
+  },
+  {
+   "expected": "50",
+   "got": "50",
+   "pass": true,
+   "completion_tokens": 215,
+   "answer_tail": "er bag**\n\n**Revenue per bag:** $30\n\n**Profit per bag:** $30 \u2212 $22 = **$8 per bag**\n\n## Finding the Number of Bags\n\nLet $n$ = number of bags sold.\n\n$$8n = 400$$\n$$n = \\frac{400}{8} = 50$$\n\n**Check:** 50 bags \u00d7 $22 = $1,100 cost; 50 bags \u00d7 $30 = $1,500 revenue; $1,500 \u2212 $1,100 = $400 profit \u2713\n\n#### 50"
+  },
+  {
+   "expected": "34",
+   "got": "34",
+   "pass": true,
+   "completion_tokens": 229,
+   "answer_tail": "**Step 1 \u2014 Tickets:** $20.25\n\n**Step 2 \u2014 Food:** $20.25 \u2212 $4.50 = $15.75\n\n**Step 3 \u2014 Rides:** 2 \u00d7 $33 = $66.00\n\n**Step 4 \u2014 Total cost:** $20.25 + $15.75 + $66.00 = $102.00\n\n**Step 5 \u2014 Split evenly among 3 friends:** $102.00 \u00f7 3 = $34.00\n\n#### 34"
+  },
+  {
+   "expected": "360",
+   "got": "360",
+   "pass": true,
+   "completion_tokens": 147,
+   "answer_tail": ":**\n- Time spent collecting: 3 hours\n- Rate: 2 peaches per minute\n\n**Step 1: Convert hours to minutes**\n\n$$3 \\text{ hours} \\times 60 \\text{ minutes/hour} = 180 \\text{ minutes}$$\n\n**Step 2: Multiply by the rate**\n\n$$180 \\text{ minutes} \\times 2 \\text{ peaches/minute} = 360 \\text{ peaches}$$\n\n#### 360"
+  },
+  {
+   "expected": "5",
+   "got": "5",
+   "pass": true,
+   "completion_tokens": 129,
+   "answer_tail": "**Step 1 \u2014 Find the weekly total for the flock:**\n3.5 lb \u00d7 10 ducks = 35 lb per week\n\n**Step 2 \u2014 Convert to a daily amount:**\n35 lb \u00f7 7 days = 5 lb per day\n\n#### 5"
+  },
+  {
+   "expected": "91",
+   "got": "91",
+   "pass": true,
+   "completion_tokens": 349,
+   "answer_tail": "**Step 1: Trees after 10 years of planting and chopping**\n\n- Start: 50 trees\n- Planted: 10 \u00d7 10 = 100 trees\n- Chopped: 2 \u00d7 10 = 20 trees\n\n50 + 100 \u2212 20 = **130 trees**\n\n**Step 2: Apply the 30% loss**\n\n- Trees that die: 30% of 130 = 39\n- Trees remaining: 130 \u2212 39 = 91\n\n#### 91"
+  },
+  {
+   "expected": "24",
+   "got": "24",
+   "pass": true,
+   "completion_tokens": 221,
+   "answer_tail": "*Working through it:**\n\n- **Friday:** 18 pink flamingos \u2192 18 pink, 0 white\n- **Saturday:** They take back one third: 18 \u00f7 3 = 6 flamingos, paint them white, and put them back out \u2192 18 \u2212 6 = 12 pink, 6 white\n- **Sunday:** Add 18 more pink \u2192 12 + 18 = 30 pink, 6 white\n\nDifference: 30 \u2212 6 = 24\n\n#### 24"
+  },
+  {
+   "expected": "10",
+   "got": "10",
+   "pass": true,
+   "completion_tokens": 115,
+   "answer_tail": "**Solution**\n\n- Violetta needs 5 crayons (one for each color).\n- Cost: 5 \u00d7 $2 = $10\n- She paid with $20, so her change is: $20 \u2212 $10 = $10\n\n#### 10"
+  },
+  {
+   "expected": "12",
+   "got": "12",
+   "pass": true,
+   "completion_tokens": 117,
+   "answer_tail": "**Setting up:**\n\n- A pencil costs $1.20 and an eraser costs $0.30.\n- A pen costs as much as both combined: $1.20 + $0.30 = $1.50.\n\n**Finding the cost of 8 pens:**\n\n8 \u00d7 $1.50 = $12.00\n\n#### 12"
+  },
+  {
+   "expected": "120",
+   "got": "120",
+   "pass": true,
+   "completion_tokens": 175,
+   "answer_tail": "used\n\nMultiply the number of restaurants by the amount each receives:\n\n$$40 \\times 2 = 80 \\text{ pounds used}$$\n\n## Step 2: Find how many pounds are left over\n\nSubtract the amount used from the total available:\n\n$$200 - 80 = 120 \\text{ pounds}$$\n\n**120 pounds** of carrots will not be used.\n\n#### 120"
+  },
+  {
+   "expected": "6277",
+   "got": "6277",
+   "pass": true,
+   "completion_tokens": 156,
+   "answer_tail": "**Setting up:** The number of children equals the total population minus the men and women.\n\n**Men + women:**\n8417 + 9092 = 17509\n\n**Children:**\n23786 \u2212 17509 = 6277\n\n#### 6277"
+  },
+  {
+   "expected": "320",
+   "got": "320",
+   "pass": true,
+   "completion_tokens": 425,
+   "answer_tail": "cards \u2192 3 \u00d7 20 = **60 cards**\n\n**Step 2 \u2014 Second month:**\n20 fewer than the first month \u2192 60 \u2212 20 = **40 cards**\n\n**Step 3 \u2014 Third month:**\nTwice the combined first and second months \u2192 2 \u00d7 (60 + 40) = 2 \u00d7 100 = **200 cards**\n\n**Step 4 \u2014 Total:**\n20 (initial) + 60 + 40 + 200 = **320 cards**\n\n#### 320"
+  },
+  {
+   "expected": "7500",
+   "got": "7500",
+   "pass": true,
+   "completion_tokens": 272,
+   "answer_tail": " per sentence\n- Publisher B: twice Publisher A's rate = $2 \\times 5 = 10$ cents per sentence\n\n## Calculating Earnings\n\n**From Publisher A:**\n$$500 \\times 5 = 2500 \\text{ cents}$$\n\n**From Publisher B:**\n$$500 \\times 10 = 5000 \\text{ cents}$$\n\n**Total:**\n$$2500 + 5000 = 7500 \\text{ cents}$$\n\n#### 7500"
+  }
+ ],
+ "passed": 197,
+ "total": 200
+}

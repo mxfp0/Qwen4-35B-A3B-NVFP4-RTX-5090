@@ -5,15 +5,15 @@
 <text x="24.0" y="58.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">KV tokens allocated at startup with DFlash2 and vision; dashed rules mark 256K and 512K context</text>
 <text x="256.0" y="108.0" font-size="12" fill="#e6edf3" text-anchor="end" font-weight="600">NVFP4 KV, 16 streams (default)</text>
 <path d="M270.0,94.0 h516.0 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-516.0 z" fill="#338ced"/>
-<text x="798.0" y="109.0" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="600">851,968</text>
+<text x="798.0" y="109.0" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="600">895,616</text>
 <text x="256.0" y="152.0" font-size="12" fill="#9198a1" text-anchor="end" font-weight="400">FP8 KV, 8 streams</text>
-<path d="M270.0,138.0 h328.5 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-328.5 z" fill="#00a888"/>
-<text x="610.5" y="153.0" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="600">544,768</text>
+<path d="M270.0,138.0 h312.3 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-312.3 z" fill="#00a888"/>
+<text x="594.3" y="153.0" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="600">544,768</text>
 <text x="256.0" y="196.0" font-size="12" fill="#9198a1" text-anchor="end" font-weight="400">FP8 KV, 16 streams (KV_FORMAT=fp8)</text>
-<path d="M270.0,182.0 h306.0 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-306.0 z" fill="#00a888"/>
-<text x="588.0" y="197.0" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="600">507,904</text>
-<line x1="430.0" y1="86" x2="430.0" y2="210" stroke="#9198a1" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="430.0" y="228.0" font-size="12" fill="#9198a1" text-anchor="middle" font-weight="400">262,144</text>
-<line x1="590.0" y1="86" x2="590.0" y2="210" stroke="#9198a1" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="590.0" y="228.0" font-size="12" fill="#9198a1" text-anchor="middle" font-weight="400">524,288</text>
+<path d="M270.0,182.0 h290.9 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-290.9 z" fill="#00a888"/>
+<text x="572.9" y="197.0" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="600">507,904</text>
+<line x1="422.2" y1="86" x2="422.2" y2="210" stroke="#9198a1" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="422.2" y="228.0" font-size="12" fill="#9198a1" text-anchor="middle" font-weight="400">262,144</text>
+<line x1="574.4" y1="86" x2="574.4" y2="210" stroke="#9198a1" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="574.4" y="228.0" font-size="12" fill="#9198a1" text-anchor="middle" font-weight="400">524,288</text>
 </svg>

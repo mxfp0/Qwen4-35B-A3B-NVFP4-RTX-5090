@@ -5,6 +5,32 @@ Raw benchmark JSONs and logs live under [validation/](validation); profiling
 breakdowns and rejected experiments are documented in
 [EXPERIMENTS.md](EXPERIMENTS.md).
 
+## 2026-12-08b — Recipes `main` lock set, FlashInfer `#232/#255/#272`, Hyperflare `#849/#851` (`896K` GPU KV, `5.82 ms/step`)
+
+Moved all three upstream repositories to the coherent lock set from recipes `main` `e7b4549d` and validated the rebuilt NVFP4-KV core on the RTX 5090 ([validation/2026-12-08/bench/hyperflare-v7](validation/2026-12-08/bench/hyperflare-v7), [validation/2026-12-08/precision-audit/v7_vs_v6_comparison_report.json](validation/2026-12-08/precision-audit/v7_vs_v6_comparison_report.json)).
+
+### Changed
+
+- **Recipes:** `main` `e7b4549d` (adds merged `#166`, `#223`, `#226`, `#239`) plus PR `#202` (`edf9e3da`). Removed the `#166` merge step and `RECIPES_PR166_REV`.
+- **FlashInfer:** `main` `36048656` (adds merged `#232` MXFP8 `tma_a16` narrow-M candidates, `#246`, `#255` `nvfp4_decode_tc` PDL prefetch + parallel FC1 epilogue, `#272` SM120 decode speedups, and TMA/64-bit fixes `#254/#258/#259`).
+- **Engine:** Hyperflare `main` `60f01cb2` (adds `#715`, `#726` overlapped startup loading, `#849` 1D strip-packing capture pool compaction + ELF64 CUDA stack sizing, `#851` prefill tail chaining + batched DtoH readbacks) plus PR `#736`; `patches/inference_pr736_merge.patch` now also resolves `runtime.rs`.
+- **Patches & scripts:** `patches/radixark_ple_scale.py` accepts both the old and `#223` PLE scale shape checks. `patches/nvfp4_kv_cache.py`, `patches/glp_residual_steering.py`, and `patches/flare_response_metrics.py` apply unchanged. `export.sh` sets `PYTHONFAULTHANDLER=1` and retries once on exit `139` (workaround for a cold-compile `Warm compiled forwards` segfault that passes cleanly on cached reruns). Image tag bumped to `qwen4-hyperflare-rtx5090:main-20261208b-nvfp4-kv`.
+
+### Measured gains (vs. 2026-12-08 Hyperflare v6 NVFP4 KV)
+
+| Metric | Previous (v6 NVFP4 KV) | Current (v7 NVFP4 KV) |
+| --- | ---: | ---: |
+| GPU KV pool (`C=16`, vision, DFlash2) | 851,968 (`13,312` pages, `66` snaps) | **895,616 (`13,994` pages, `69` snaps, +5.1%)** |
+| Capture pool / kernels / CUDA stack limit | `560 MiB` / `2,725` / `1,024 B` | **`496 MiB` / `2,603` / `128 B` (max `112 B`)** |
+| Matched-prompt `T=0` step latency (prose / code / math) | `5.99 / 6.23 / 6.44 ms/step` | **`5.85 / 5.82 / 5.82 ms/step` (`-2.3%` to `-9.6%`)** |
+| Matched-prompt `T=0` decode (prose / code / math) | `387 / 410 / 799 tok/s` | **`398 / 436 / 814 tok/s`** |
+| Coding-agent decode (`8K / 32K / 100K`, 30 turns) | `486 / 453 / 427` (`452` pooled) | **`501 / 465 / 432` (`463` pooled, `+2.4%`)** |
+| Depth decode (`1K / 8K / 32K / 131K / 246K / 500K`) | `335 / 333 / 285 / 281 / 270 / 230` | **`330 / 320 / 301 / 283 / 260 / 235 tok/s`** |
+| Needle (`32K–254K`) / Ultra-long (`500K / 750K`) | `9/9` / `21.5 s` & `36.0 s` | **`9/9` / `21.4 s` & `36.0 s`** |
+| Tool/code eval / GSM8K-200 (`T=0`, `C=16`) | `8/10` / `197/200` (`22.6 s`) | **`9/10` / `197/200` (`22.0 s`)** |
+| Paired 260-task hard audit (`v7` vs. `v6`, `T=0`) | `245/260` (`30` BFCL, `92` CRUXEval, `99` MATH, `24` AIME w/ 1 wrong) | **`241/260` (`244/260` verified: `30` BFCL, `93` CRUXEval, `97` MATH, `24` AIME w/ `0` wrong); decode PPL Δ `+0.70%`, top-1 `93.05%`** |
+| Peak sampled VRAM (`254K` stress & `750K` needle) | `31,972 MiB` (flat, `0` retries) | **`32,030 MiB` (flat, `0` retries)** |
+
 ## 2026-12-08 — Inline NVFP4 QSA KV cache default (`852K` GPU KV, `750K` needle, `30.3K` prefill)
 
 Added an inline 144-byte NVFP4 QSA KV cache matching Qwen4's native block-16

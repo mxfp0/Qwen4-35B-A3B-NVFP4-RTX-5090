@@ -1,0 +1,24 @@
+{
+ "suite": "needle",
+ "label": "nvfp4-v7",
+ "started_unix": 1796745050.1054556,
+ "duration_s": 57.767088651657104,
+ "runs": [
+  {
+   "target": 500000,
+   "depth": 0.5,
+   "prompt_tokens": 500307,
+   "pass": true,
+   "seconds": 21.354694410001684
+  },
+  {
+   "target": 750000,
+   "depth": 0.5,
+   "prompt_tokens": 750268,
+   "pass": true,
+   "seconds": 36.01881496900023
+  }
+ ],
+ "passed": 2,
+ "total": 2
+}

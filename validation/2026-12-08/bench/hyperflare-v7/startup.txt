@@ -1,0 +1,49 @@
+[ PENDING  ] Verify core.  0.0s
+[    OK    ] Verify core.  3 signatures · gb202-tp1 (resident)  0.1s
+
+Signing key acceptance
+Publisher:  Local development signer (local-development)
+Identity:   Local development key; verified by no publisher
+Signature:  Valid
+Source:     local-development
+License:    apache-2.0
+Stored data: Not checked (--verify-weights to check)
+
+Signing key:
+769f58a539fa5aa179cd80fca89d7aa4d708f2acd5796d78608e77a7cb490aa1
+
+Executable GPU code can access your process and data.
+Local development core; not an official published checkpoint.
+Typing the publisher namespace agrees to the license terms at the link above.
+Only approve a signing key you independently trust.
+[ PENDING  ] Verify stored data.  0.0s
+[    OK    ] Verify stored data.  284.5 MiB  0.1s
+Signing key accepted for local-development.
+
+[ PENDING  ] Prepare model.  0.0s
+[    OK    ] Prepare model.  1 rank  6.9s
+[ PENDING  ] Initialize GPU.  0.0s
+[    OK    ] Initialize GPU.  GPU 0 · SM120  0.2s
+[ PENDING  ] Allocate model memory.  0.0s
+[    OK    ] Allocate model memory.  24.1 GiB GPU · 0.0 GiB host (overlapping)  0.0s
+[ PENDING  ] Load weights.  0.0s
+[ PENDING  ] Load weights.  17.9 / 23.1 GiB  10.0s
+[    OK    ] Load weights.  23.1 GiB  12.9s
+[ PENDING  ] Prepare kernels.  0.0s
+[    OK    ] Prepare kernels.  2603 kernels · stack 128 B (max 112 B, recorded 1024 B)  0.5s
+[ PENDING  ] Prepare execution.  0.0s
+[    OK    ] Prepare execution.  concurrency 16  0.6s
+[ PENDING  ] Prepare embedding tables.  0.0s
+[    OK    ] Prepare embedding tables.  RAM  8.0s
+[ PENDING  ] Plan cache.  0.0s
+[    OK    ] Plan cache.  per GPU: 24.24 GiB loaded · 6.46 GiB cache budget · 13994 KV pages · 69 shared snapshot slots  0.0s
+[ PENDING  ] Allocate cache.  0.0s
+[    OK    ] Allocate cache.  6.5 GiB · 895616 KV tokens · 69 shared snapshot slots · limited by memory  0.1s
+[ PENDING  ] Prepare host prefix cache.  0.0s
+[    OK    ] Prepare host prefix cache.  memory 28.0 GiB (66727 slots, populate 2.8s, register 0.7s) · CPU inputs 4.0 GiB limit, 0.1 GiB staging  3.5s
+[ PENDING  ] Read model configuration.  0.0s
+[    OK    ] Read model configuration.  target  0.0s
+[ PENDING  ] Load tokenizer.  0.0s
+[    OK    ] Load tokenizer.  tokenizer ready  0.0s
+[ PENDING  ] Start server.  0.0s
+[    OK    ] Start server.  http://0.0.0.0:30000  0.9s

@@ -94,7 +94,7 @@ exec docker run --rm --name "qwen4-35b-a3b-export-$$" \
   -v "$FLARE_CACHE_DIR/config:/root/.config" \
   -v "$SCRIPT_DIR/patches/radixark_ple_scale.py:/opt/patches/radixark_ple_scale.py:ro" \
   "${DOCKER_STEERING_ARGS[@]}" \
-  -e HF_HUB_OFFLINE=1 -e HF_HUB_DISABLE_XET=1 -e QWEN4_KV_FORMAT="$KV_FORMAT" \
+  -e HF_HUB_OFFLINE=1 -e HF_HUB_DISABLE_XET=1 -e PYTHONFAULTHANDLER=1 -e QWEN4_KV_FORMAT="$KV_FORMAT" \
   "$IMAGE" bash -lc '
     set -Eeuo pipefail
     python3 /opt/patches/radixark_ple_scale.py
@@ -105,11 +105,22 @@ exec docker run --rm --name "qwen4-35b-a3b-export-$$" \
     mkdir -p "$HUB_SNAP/snapshots" "$HUB_SNAP/refs"
     ln -sfn /models/draft "$HUB_SNAP/snapshots/'"$DRAFT_REVISION"'"
     echo "'"$DRAFT_REVISION"'" > "$HUB_SNAP/refs/main"
-    exec ignition export /models/target \
-      --max-concurrency "'"$MAX_CONCURRENCY"'" \
-      --prefill-chunk-size "'"$PREFILL_CHUNK"'" \
-      --autotune-effort "'"$AUTOTUNE_EFFORT"'" \
-      --compile-workers "'"$COMPILE_WORKERS"'" \
-      --gpus 0 \
+    EXPORT_CMD=(
+      ignition export /models/target
+      --max-concurrency "'"$MAX_CONCURRENCY"'"
+      --prefill-chunk-size "'"$PREFILL_CHUNK"'"
+      --autotune-effort "'"$AUTOTUNE_EFFORT"'"
+      --compile-workers "'"$COMPILE_WORKERS"'"
+      --gpus 0
       "$@"
+    )
+    set +e
+    "${EXPORT_CMD[@]}"
+    RC=$?
+    set -e
+    if [[ "$RC" -eq 139 ]]; then
+      echo "[qwen4] ignition export exited 139 after cold compile; retrying once from cached forwards..." >&2
+      exec "${EXPORT_CMD[@]}"
+    fi
+    exit "$RC"
   ' _ "${EXTRA_EXPORT_ARGS[@]}"
