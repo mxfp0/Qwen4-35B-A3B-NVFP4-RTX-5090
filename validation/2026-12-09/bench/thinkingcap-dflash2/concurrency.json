@@ -1,0 +1,32 @@
+{
+ "suite": "concurrency",
+ "label": "tc-dflash2",
+ "started_unix": 1796859694.3425362,
+ "duration_s": 18.874205350875854,
+ "runs": [
+  {
+   "streams": 1,
+   "aggregate_tok_s": 305.0066643494714,
+   "per_stream_tok_s": 309.8173262591553,
+   "ttft_p50_s": 0.05380350699988412
+  },
+  {
+   "streams": 2,
+   "aggregate_tok_s": 495.67852852290565,
+   "per_stream_tok_s": 259.12701251260444,
+   "ttft_p50_s": 0.14485742600004414
+  },
+  {
+   "streams": 4,
+   "aggregate_tok_s": 795.0822820705148,
+   "per_stream_tok_s": 208.68969293819526,
+   "ttft_p50_s": 0.03866080350030643
+  },
+  {
+   "streams": 8,
+   "aggregate_tok_s": 1314.2516813002526,
+   "per_stream_tok_s": 176.66837562155538,
+   "ttft_p50_s": 0.1478610280000794
+  }
+ ]
+}

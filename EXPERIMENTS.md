@@ -195,6 +195,28 @@ logits/greedy):
 
 ## What did not work (pruned — do not re-test without a new kernel/engine change)
 
+### Candidate checkpoint evaluation (December 9)
+
+- **`bottlecapai/ThinkingCap-Qwen4-35B-A3B-NVFP4` (`0a6ccbe9`, archived in [validation/2026-12-09](validation/2026-12-09/README.md)):**
+  Exported and benchmarked on the v7 Docker image (`C=8`, `SPEC=dflash2`,
+  `KV_FORMAT=nvfp4`). All 95,849 tensors pass `qwen38` validation cleanly
+  (needing only the missing `metadata.total_size` fallback fixed upstream in
+  `NVIDIA/hyperflare-inference#893`), and base DFlash2 transfers well (`2.47`
+  median agent accept length, `5.42` on `T=1` reasoning). Fits `815,552` NVFP4
+  KV tokens (`25.31 GiB` loaded, `5.42 GiB` KV cache), passes `7/7` smoke,
+  `9/9` needle (`32K–254K`), `9/10` tool/code (lone miss was exact `1 3 [3]`
+  wrapped in backticks), and matches `197/200` on GSM8K-200 while cutting
+  output tokens (`-15.5%` on GSM8K, `-16.2%` reasoning chars on tool/code,
+  `-26.8%` reasoning chars and `2.1x` more completed answers on 15 coding-agent
+  turns under `max_tokens=2048`). Not promoted as default because BottleCap's
+  checkpoint leaves dense GDN/QSA projections in BF16 and routed experts in
+  weight-only `W4A16_NVFP4` without activation scales, costing `-29%` cold
+  prefill (`20.9K` vs `29.8K` at `32K`; `13.24 s` vs `9.54 s` at `254K`) and
+  `-20%` decode (`371` vs `463` pooled agent tok/s; `6.83–7.38` vs
+  `5.82–5.85 ms/step`). Revisit when a calibrated MXFP8-dense + W4A4 NVFP4
+  hybrid quantization of `bottlecapai/ThinkingCap-Qwen4-35B-A3B` is published,
+  or if Hyperflare adds online MXFP8 conversion for target dense projections.
+
 ### Hyperflare / SM120 kernel and flag experiments (December 5)
 
 - **Custom FlashInfer fork for `M > 24` MoE (`nvfp4_decode_tc` widened to `512` routed rows + `w4a16` multi-mode, `E401`):**
@@ -301,4 +323,6 @@ graph LR
   E303 --> S3CSF["S3 CSF scales (pruned, +5-9ms/step)"]
   E303 --> S3A16["S3-A16: v0.6.2+ + #170 + #218 (30.6K prefill, 432 agent)"]
   E303 --> S3TC["S3-TC DEFAULT (v3): nvfp4_decode_tc + #170 + #218, 479K KV, 491 agent (6.53ms), 197/200 GSM8K, 10/10 tools"]
+  S3TC --> V7["v7 DEFAULT: NVFP4 KV + #849/#851, 896K KV, 463 agent (5.82ms), 29.8K prefill"]
+  V7 --> TC["ThinkingCap NVFP4 (pruned): C=8, 816K KV, -16-27% tokens, 371 agent / 20.9K prefill (BF16 dense + W4A16)"]
 ```

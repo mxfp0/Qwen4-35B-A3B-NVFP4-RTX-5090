@@ -5,13 +5,15 @@ Tracked upstream PRs and checkpoint improvements relevant to serving Qwen4
 [Dockerfile](Dockerfile) instead of maintaining long-lived downstream forks;
 revisit and rebuild once these merge upstream.
 
-Last checked: **2026-12-08**
+Last checked: **2026-12-09**
 
-## New PRs to adopt once merged
+## New PRs / issues to adopt once merged or fixed
 
-| Repo / PR | Status | Why it matters (RTX 5090 / SM120) | Verify on adoption |
+| Repo / Issue or PR | Status | Why it matters (RTX 5090 / SM120) | Verify on adoption |
 | --- | --- | --- | --- |
 | [local-inference-lab/flashinfer#143](https://github.com/local-inference-lab/flashinfer/pull/143) / upstream QSA NVFP4 KV | Open | Once upstream `b12x` + `hyperflare-recipes` ship native QSA NVFP4 KV cache support, retire our local [patches/nvfp4_kv_cache.py](patches/nvfp4_kv_cache.py) patch. | Confirm `>= 850K` KV tokens at `C=16`, same-stack precision audit, and 500K/750K needle retrieval. |
+| [NVIDIA/hyperflare-inference#868](https://github.com/NVIDIA/hyperflare-inference/issues/868) — SM120 cold-compile `Warm compiled forwards` SIGSEGV | Open | Cold `ignition export` runs on SM120 (`torch 2.14.1+cu132`) segfault right after `Compile model forwards` enters `Warm compiled forwards` (sometimes wedging in libtorch's C++ SIGSEGV handler on `pipe_write`), while warm-cache reruns succeed. Once fixed upstream, retire the exit-139 retry workaround in [export.sh](export.sh). | Confirm a cold-cache `ignition export` completes `Warm compiled forwards` cleanly on the first pass without retry. |
+| [NVIDIA/hyperflare-inference#893](https://github.com/NVIDIA/hyperflare-inference/pull/893) — allow safetensors index without `metadata.total_size` | Merged (`24ccff8a`, 2026-12-09) | Needed for checkpoints like `bottlecapai/ThinkingCap-Qwen4-35B-A3B-NVFP4` whose `model.safetensors.index.json` omits optional `metadata.total_size`. Pick up on next Hyperflare pin bump. | Export a checkpoint without `metadata.total_size` with zero index patches. |
 
 ## Pinned PRs already in `Dockerfile` (cleanup once merged)
 
@@ -93,6 +95,16 @@ The build now starts from upstream `main` of all three repos, which carries:
 
 ## Future upstream / checkpoint items (no open PR yet)
 
+- **Calibrated MXFP8-dense + W4A4 NVFP4 hybrid of `bottlecapai/ThinkingCap-Qwen4-35B-A3B`:**
+  BottleCap's `ThinkingCap-Qwen4-35B-A3B-NVFP4` (`compressed-tensors`
+  `W4A16_NVFP4` + BF16 dense) cuts reasoning tokens by `15.5%`–`26.8%` on our
+  local suites and works well with base DFlash2 (`2.47`–`5.42` accept length,
+  `815,552` KV tokens at `C=8`), but pays `-29%` prefill and `-20%` decode
+  speed vs `JMNI-Labs` Hybrid due to BF16 dense projections and W4A16 MoE
+  ([validation/2026-12-09/README.md](validation/2026-12-09/README.md)). Revisit
+  if a ModelOpt hybrid quant (MXFP8 GDN/QSA + calibrated W4A4 NVFP4 experts)
+  is released for ThinkingCap, or if Hyperflare adds online MXFP8 conversion
+  for target dense projections.
 - **MXFP8 target `lm_head` and/or `shared_expert`:** Target `lm_head`
   (`[248320, 2048]`, `~1.0 GB` in BF16) and `shared_expert` account for most of
   the `14.0%` (`~0.95 ms/step`) BF16 `TensorCoreGemv` slice at `B=1`. Block-32
