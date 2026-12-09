@@ -12,7 +12,6 @@ exec docker build \
   --build-arg "HYPERFLARE_PR736_REV=$HYPERFLARE_PR736_REV" \
   --build-arg "RECIPES_REPO=$RECIPES_REPO" \
   --build-arg "RECIPES_REV=$RECIPES_REV" \
-  --build-arg "RECIPES_PR202_REV=$RECIPES_PR202_REV" \
   --build-arg "FLASHINFER_REV=$FLASHINFER_REV" \
   -t "$IMAGE" \
   "$SCRIPT_DIR"

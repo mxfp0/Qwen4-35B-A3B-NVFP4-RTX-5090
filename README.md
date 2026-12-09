@@ -397,11 +397,11 @@ profiling, microbenchmarks, and rejected options is in
 ## Credits
 
 - [NVIDIA/hyperflare-inference](https://github.com/NVIDIA/hyperflare-inference)
-  (`main` `0f1a46ab` plus PR [#736](https://github.com/NVIDIA/hyperflare-inference/pull/736)),
+  (`main` `ef77afa6` plus PR [#736](https://github.com/NVIDIA/hyperflare-inference/pull/736)),
   [local-inference-lab/hyperflare-recipes](https://github.com/local-inference-lab/hyperflare-recipes)
-  (`main` `7b622e0c` plus PR [#202](https://github.com/local-inference-lab/hyperflare-recipes/pull/202)),
+  (`main` `204cf3d8`),
   and [local-inference-lab/flashinfer](https://github.com/local-inference-lab/flashinfer)
-  (`main` `1350807a`)
+  (`main` `b3c4a205`)
   for the Hyperflare runtime, Qwen4 Blackwell recipe, SM120 decode/prefill
   kernels, and FlashInfer backend.
 - [JMNI-Labs](https://huggingface.co/JMNI-Labs) for the `Qwen4-35B-A3B-NVFP4-Hybrid`

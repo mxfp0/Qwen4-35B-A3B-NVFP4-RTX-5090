@@ -5,13 +5,13 @@ Tracked upstream PRs and checkpoint improvements relevant to serving Qwen4
 [Dockerfile](Dockerfile) instead of maintaining long-lived downstream forks;
 revisit and rebuild once these merge upstream.
 
-Last checked: **2026-12-08**
+Last checked: **2026-12-09**
 
 ## New PRs to adopt once merged
 
 | Repo / PR | Status | Why it matters (RTX 5090 / SM120) | Verify on adoption |
 | --- | --- | --- | --- |
-| [local-inference-lab/flashinfer#143](https://github.com/local-inference-lab/flashinfer/pull/143) / upstream QSA NVFP4 KV | Open | Once upstream `b12x` + `hyperflare-recipes` ship native QSA NVFP4 KV cache support, retire our local [patches/nvfp4_kv_cache.py](patches/nvfp4_kv_cache.py) patch. | Confirm `>= 850K` KV tokens at `C=16`, same-stack precision audit, and 500K/750K needle retrieval. |
+| Upstream QSA NVFP4 KV (after [flashinfer#143](https://github.com/local-inference-lab/flashinfer/pull/143)) | `#143` merged Dec 9 (`df2ecd58`); QSA + recipes support not upstream | `#143` adds a generic paged `nvfp4_4o6k` KV writer, decode and prefill (separate K/V scale tensors, 4-or-6 K block scales, no global scale). It has no QSA path and `hyperflare-recipes` does not use it, so it does not replace our inline 144-byte QSA KV cache. It does rewrite `paged_decode/_kv_write.py` and `paged_kv_write/_preparation.py`, which breaks the writer edits in [patches/nvfp4_kv_cache.py](patches/nvfp4_kv_cache.py); FlashInfer stays at `b3c4a205` (the commit before `#143`) until the writer edits are ported onto the new kernel. | Port the writer edits (reuse `#143`'s kernel with the Qwen4 QAT `amax/6` clamp and inline scales), then confirm `>= 850K` KV tokens at `C=16`, same-stack precision audit, and 500K/750K needle retrieval. |
 
 ## Pinned PRs already in `Dockerfile` (cleanup once merged)
 
@@ -22,32 +22,37 @@ patch file.
 
 | Repo / PR | Status | Pinned in `Dockerfile` as | Local patch to retire |
 | --- | --- | --- | --- |
-| [local-inference-lab/hyperflare-recipes#202](https://github.com/local-inference-lab/hyperflare-recipes/pull/202) — `fix(fixtures,recipes): pass allow_pinned=True on retired transient pools` | Open | `RECIPES_PR202_REV` | — (needed with Hyperflare `#759`) |
 | [NVIDIA/hyperflare-inference#736](https://github.com/NVIDIA/hyperflare-inference/pull/736) — `fix(helios): zero reclaimed VMM-aliased snapshot KV pages before reuse` | Open | `HYPERFLARE_PR736_REV` | [patches/inference_pr736_merge.patch](patches/inference_pr736_merge.patch) |
 
-## Adopted upstream (2026-12-08, second lock set)
+## Adopted upstream (2026-12-09)
 
-Pins moved to the set that recipes `main` `7b622e0c` locks in `uv.lock`
-(FlashInfer `1350807a`, Hyperflare `0f1a46ab`). No watched PR merged; this picks up:
+Pins moved to the set that recipes `main` `204cf3d8` locks in `uv.lock`
+(Hyperflare `ef77afa6`), except FlashInfer, held at `b3c4a205` (see the `#143` row above):
 
-- FlashInfer [#253](https://github.com/local-inference-lab/flashinfer/pull/253)
-  (QSA empty-chunk fast-skip, active-chunk grid; selection path only, so the NVFP4 KV
-  patch is unaffected), MoE fixes [#271](https://github.com/local-inference-lab/flashinfer/pull/271),
+- Recipes [#202](https://github.com/local-inference-lab/hyperflare-recipes/pull/202)
+  merged Dec 9 (`1616f73c`); all its `allow_pinned=True` sites are on `main`, so the
+  merge step and `RECIPES_PR202_REV` are gone. Also qwen38
+  [#201](https://github.com/local-inference-lab/hyperflare-recipes/pull/201),
+  [#211](https://github.com/local-inference-lab/hyperflare-recipes/pull/211) (SM121 fused PLE)
+  and [#249](https://github.com/local-inference-lab/hyperflare-recipes/pull/249).
+- FlashInfer `b3c4a205` adds [#253](https://github.com/local-inference-lab/flashinfer/pull/253)
+  and [#273](https://github.com/local-inference-lab/flashinfer/pull/273) (QSA selection; the
+  NVFP4 KV patch is unaffected), MoE fixes [#271](https://github.com/local-inference-lab/flashinfer/pull/271),
   [#280](https://github.com/local-inference-lab/flashinfer/pull/280),
   [#281](https://github.com/local-inference-lab/flashinfer/pull/281),
-  [#285](https://github.com/local-inference-lab/flashinfer/pull/285),
-  [#264](https://github.com/local-inference-lab/flashinfer/pull/264) and
-  [#262](https://github.com/local-inference-lab/flashinfer/pull/262) (SM120 mamba_ssd).
+  [#285](https://github.com/local-inference-lab/flashinfer/pull/285), and
+  [#262](https://github.com/local-inference-lab/flashinfer/pull/262), [#264](https://github.com/local-inference-lab/flashinfer/pull/264).
+  Not taken with `#143`: [#309](https://github.com/local-inference-lab/flashinfer/pull/309)
+  (loads PLE/engram programs at materialization) and test-only `#311`.
 - Hyperflare [#867](https://github.com/NVIDIA/hyperflare-inference/pull/867)
-  (host-store restore waits; measured upstream on Qwen4-35B-A3B-NVFP4 with disk prefix
-  cache), [#852](https://github.com/NVIDIA/hyperflare-inference/pull/852),
+  (host-store restore waits), [#852](https://github.com/NVIDIA/hyperflare-inference/pull/852),
   [#854](https://github.com/NVIDIA/hyperflare-inference/pull/854),
-  [#862](https://github.com/NVIDIA/hyperflare-inference/pull/862) ignition fixes,
-  [#696](https://github.com/NVIDIA/hyperflare-inference/pull/696) parallel engram loading.
-  `#867` also edits `runtime.rs`, so `patches/inference_pr736_merge.patch` was regenerated
-  (resulting diff still equals `#736`'s own 581+/4-).
-- Recipes [#254](https://github.com/local-inference-lab/hyperflare-recipes/pull/254)
-  (Kimi/DeepSeek only) plus the `uv.lock` bumps.
+  [#862](https://github.com/NVIDIA/hyperflare-inference/pull/862),
+  [#834](https://github.com/NVIDIA/hyperflare-inference/pull/834),
+  [#846](https://github.com/NVIDIA/hyperflare-inference/pull/846),
+  [#890](https://github.com/NVIDIA/hyperflare-inference/pull/890).
+  `patches/inference_pr736_merge.patch` was regenerated twice (`#867` and later
+  `phase_tests.rs` changes); the resulting diff still equals `#736`'s own 581+/4-.
 
 ## Adopted upstream (2026-12-08)
 

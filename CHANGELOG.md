@@ -5,16 +5,16 @@ Raw benchmark JSONs and logs live under [validation/](validation); profiling
 breakdowns and rejected experiments are documented in
 [EXPERIMENTS.md](EXPERIMENTS.md).
 
-## Unreleased — Recipes `main` `7b622e0c` lock set (FlashInfer `#253` QSA skip + MoE fixes, Hyperflare `#867`)
+## Unreleased — Recipes `main` `204cf3d8` (`#202` merged), Hyperflare `ef77afa6`, FlashInfer held before `#143`
 
 Not yet rebuilt or benchmarked on the RTX 5090.
 
 ### Changed
 
-- **Recipes:** `main` `7b622e0c` (adds `#254` and the `uv.lock` bumps) plus PR `#202` (`edf9e3da`, merges cleanly).
-- **FlashInfer:** `main` `1350807a` (adds `#253` QSA empty-chunk fast-skip and active-chunk grid, `#262` SM120 `mamba_ssd`, `#264`, `#270`, and MoE fixes `#271`, `#278`, `#280`, `#281`, `#285`).
-- **Engine:** Hyperflare `main` `0f1a46ab` (adds `#852`, `#854`, `#862`, `#867` host-store restore waits, `#696`, `#754`, `#816`, `#879`) plus PR `#736`; `patches/inference_pr736_merge.patch` regenerated for `#867`'s `runtime.rs` changes.
-- **Patches:** `patches/nvfp4_kv_cache.py`, `patches/radixark_ple_scale.py`, `patches/glp_residual_steering.py` and `patches/flare_response_metrics.py` apply unchanged. Image tag bumped to `qwen4-hyperflare-rtx5090:main-20261208c-nvfp4-kv`.
+- **Recipes:** `main` `204cf3d8` (adds merged `#202`, `#201`, `#211`, `#249`). Removed the `#202` merge step and `RECIPES_PR202_REV`.
+- **FlashInfer:** `main` `b3c4a205`, the commit before `#143` (adds `#253`/`#273` QSA selection, `#262`, `#264`, `#270`, and MoE fixes `#271`, `#278`, `#280`, `#281`, `#285`). `#143`'s paged NVFP4 KV writer rewrite breaks the writer edits in `patches/nvfp4_kv_cache.py`, so recipes' locked `ffd10929` is not used yet.
+- **Engine:** Hyperflare `main` `ef77afa6` (adds `#852`, `#854`, `#862`, `#867`, `#834`, `#846`, `#890` and more) plus PR `#736`; `patches/inference_pr736_merge.patch` regenerated.
+- **Patches:** `patches/nvfp4_kv_cache.py`, `patches/radixark_ple_scale.py`, `patches/glp_residual_steering.py` and `patches/flare_response_metrics.py` apply unchanged. Image tag bumped to `qwen4-hyperflare-rtx5090:main-20261209-nvfp4-kv`.
 
 ## 2026-12-08b — Recipes `main` lock set, FlashInfer `#232/#255/#272`, Hyperflare `#849/#851` (`896K` GPU KV, `5.82 ms/step`)
 
