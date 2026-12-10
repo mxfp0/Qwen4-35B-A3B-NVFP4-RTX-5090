@@ -55,7 +55,10 @@ Always pass **both** reference images when generating release posters or cards:
   - Bold pixel-extruded display title in the style of `assets/banner.jpeg`
     (model + milestone + hardware).
   - At most **3–5 big, scannable headline metrics** integrated organically into
-    the poster layout (never a dense 12-tile spreadsheet).
+    the poster layout (never a dense 12-tile spreadsheet). Default the 2x2 grid
+    to single-stream (`C=1`) and context metrics (KV tokens + ultra-long needle,
+    prefill, coding-agent decode, `C=1` prose/code/math tok/s) rather than
+    crowding tiles with `C=8`/`C=16` labels unless explicitly asked.
   - Always include a clean retro double-bordered **Cyber GLP opt-in** callout
     strip above the footer:
     - Line 1: `CYBER GLP · WEIGHTLE.SS (OPT-IN)`
@@ -76,7 +79,10 @@ After generating any image, inspect it directly with `read_file` and verify:
 
 - **Length:** at most **2 posts**, each strictly **<= 280 characters**.
 - **Formatting:** **plain text only** — no markdown (`**bold**`, backticks,
-  bullet walls, or hashtags unless requested).
+  bullet prefixes, or hashtags unless requested). Keep it **concise, short, and
+  spaced**: short one-line opener, blank line, clean one-metric-per-line stack
+  (no `-` or `•` bullets), and a short spaced follow-up with concurrency,
+  hard-audit verification, and the bare repo URL on its own line.
 - **Content:** concrete measured numbers from the latest benchmark JSON,
   always including single-stream (`C=1`) decode, real prefill throughput (or
   254K TTFT), concurrent ceiling, KV pool, and honest quality/precision framing.
