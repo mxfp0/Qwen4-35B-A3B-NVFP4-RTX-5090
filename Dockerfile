@@ -40,12 +40,12 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
 FROM rust-base AS hyperflare-src
 
 ARG HYPERFLARE_REPO=https://github.com/NVIDIA/hyperflare-inference.git
-ARG HYPERFLARE_REV=60f01cb276c7ddaba8087793cd1f1c4dd4b84e6a
+ARG HYPERFLARE_REV=ef77afa6d5269b81b3f82ff317fa18504bedaaaa
 ARG HYPERFLARE_PR736_REV=bb64202f99fad460208d372478cb7f27ef715170
 
 COPY patches/inference_pr736_merge.patch /opt/patches/inference_pr736_merge.patch
 
-# Clone Hyperflare main (incl. merged #812, #814, #715, #726, #849, #851) and merge pinned PR #736 (VMM snapshot zeroing)
+# Clone Hyperflare main (incl. merged #715, #726, #849, #851, #867, #890) and merge pinned PR #736 (VMM snapshot zeroing)
 RUN git clone --filter=blob:none "${HYPERFLARE_REPO}" /opt/hyperflare-inference \
     && cd /opt/hyperflare-inference \
     && git config user.name "build" && git config user.email "build@local" \
@@ -87,20 +87,12 @@ RUN --mount=type=cache,id=hyperflare-cargo-home,target=/cargo-cache,sharing=lock
 FROM base AS recipes-src
 
 ARG RECIPES_REPO=https://github.com/local-inference-lab/hyperflare-recipes.git
-ARG RECIPES_REV=e7b4549d50f5659943984bfd8c52559b7cdeb907
+ARG RECIPES_REV=204cf3d8f146fe9c42e8b2b49ca74eab42337f1d
 
-# Clone Hyperflare recipes main (incl. merged #166 DFlash2 fusion, #206 fused QSA output gate, #223, #226, #239)
+# Clone Hyperflare recipes main (incl. merged #166 DFlash2 fusion, #206 fused QSA output gate, #223, #226, #239, #202)
 RUN git clone --filter=blob:none "${RECIPES_REPO}" /opt/hyperflare-recipes \
     && cd /opt/hyperflare-recipes \
     && git checkout "${RECIPES_REV}"
-
-ARG RECIPES_PR202_REV=edf9e3dad00b93facc254b92f181cb73a5138bc3
-
-# Merge pinned PR #202 (allow_pinned=True on retired transient pools)
-RUN cd /opt/hyperflare-recipes \
-    && git config user.name "build" && git config user.email "build@local" \
-    && git fetch origin "${RECIPES_PR202_REV}" \
-    && git merge --no-edit FETCH_HEAD
 
 
 FROM base AS final
@@ -113,9 +105,10 @@ COPY --from=hyperflare-src /opt/hyperflare-inference/ignition /opt/hyperflare-in
 # Copy only dependency manifests from hyperflare-recipes first so code-only recipe changes keep the .venv layer cached
 COPY --from=recipes-src /opt/hyperflare-recipes/pyproject.toml /opt/hyperflare-recipes/uv.lock /opt/hyperflare-recipes/
 
-ARG FLASHINFER_REV=36048656e1ba94e32ddc4fb8c7d52a1a678da2e2
+ARG FLASHINFER_REV=b3c4a205554e81952b4d59ef9db49eb1fa9e22be
 
-# Point recipes at local ignition, prebuilt flare-heliopause wheel, and pinned FlashInfer main (incl. merged #232, #246, #255, #272)
+# Point recipes at local ignition, prebuilt flare-heliopause wheel, and pinned FlashInfer main b3c4a205
+# (the commit before #143: its rewritten paged KV writer breaks patches/nvfp4_kv_cache.py)
 RUN --mount=type=bind,from=heliopause-builder,source=/out/wheels,target=/opt/wheels \
     FLASHINFER_REV="${FLASHINFER_REV}" python3 - <<'PY'
 import os, re

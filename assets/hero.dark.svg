@@ -9,16 +9,16 @@
 <rect x="236.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#21262d"/>
 <rect x="236.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#338ced"/>
 <text x="254.0" y="46.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">Prefill, 32K / 254K</text>
-<text x="254.0" y="86.0" font-size="30" fill="#e6edf3" text-anchor="start" font-weight="650">29.8K</text>
-<text x="254.0" y="112.0" font-size="12" fill="#9198a1" text-anchor="start" font-weight="400">peak; 254K in 9.54 s (26.6K tok/s)</text>
+<text x="254.0" y="86.0" font-size="30" fill="#e6edf3" text-anchor="start" font-weight="650">33.4K</text>
+<text x="254.0" y="112.0" font-size="12" fill="#9198a1" text-anchor="start" font-weight="400">peak; 254K in 8.89 s (28.6K tok/s)</text>
 <rect x="448.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#21262d"/>
 <rect x="448.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#338ced"/>
 <text x="466.0" y="46.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">Aggregate decode, C=8</text>
-<text x="466.0" y="86.0" font-size="30" fill="#e6edf3" text-anchor="start" font-weight="650">1,454</text>
-<text x="466.0" y="112.0" font-size="12" fill="#9198a1" text-anchor="start" font-weight="400">tok/s (202/stream; 2,320 at C=16)</text>
+<text x="466.0" y="86.0" font-size="30" fill="#e6edf3" text-anchor="start" font-weight="650">1,453</text>
+<text x="466.0" y="112.0" font-size="12" fill="#9198a1" text-anchor="start" font-weight="400">tok/s (217/stream; 2,320 at C=16)</text>
 <rect x="660.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#21262d"/>
 <rect x="660.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#338ced"/>
 <text x="678.0" y="46.0" font-size="13" fill="#9198a1" text-anchor="start" font-weight="400">Agent decode, 8K-100K</text>
 <text x="678.0" y="86.0" font-size="30" fill="#e6edf3" text-anchor="start" font-weight="650">463</text>
-<text x="678.0" y="112.0" font-size="12" fill="#9198a1" text-anchor="start" font-weight="400">tok/s pooled (5.82 ms T=0 step)</text>
+<text x="678.0" y="112.0" font-size="12" fill="#9198a1" text-anchor="start" font-weight="400">tok/s pooled (5.40 ms T=0 step)</text>
 </svg>

@@ -5,6 +5,33 @@ Raw benchmark JSONs and logs live under [validation/](validation); profiling
 breakdowns and rejected experiments are documented in
 [EXPERIMENTS.md](EXPERIMENTS.md).
 
+## 2026-12-10b — Recipes `main` `204cf3d8` (`#202` merged), Hyperflare `ef77afa6`, FlashInfer `b3c4a205` (`33.4K` prefill, `5.40 ms/step`)
+
+Moved the upstream pins to recipes `main` `204cf3d8` (`#202` merged), Hyperflare `main` `ef77afa6` + PR `#736`, and FlashInfer `main` `b3c4a205` (the commit before `#143`), verified 4 targeted Rust tests (`--features server`), and validated the rebuilt `C=8` NVFP4-KV core on the RTX 5090 ([validation/2026-12-10/bench/hyperflare-v8](validation/2026-12-10/bench/hyperflare-v8), [validation/2026-12-10/precision-audit/v8_vs_v7_comparison_report.json](validation/2026-12-10/precision-audit/v8_vs_v7_comparison_report.json)).
+
+### Changed
+
+- **Recipes:** `main` `204cf3d8` (adds merged `#202`, `#201`, `#211`, `#249`). Removed the `#202` merge step and `RECIPES_PR202_REV`.
+- **FlashInfer:** `main` `b3c4a205`, the commit before `#143` (adds `#253`/`#273` QSA selection, `#262`, `#264`, `#270`, and MoE fixes `#271`, `#278`, `#280`, `#281`, `#285`). `#143`'s paged NVFP4 KV writer rewrite breaks the writer edits in `patches/nvfp4_kv_cache.py`, so recipes' locked `ffd10929` is not used yet.
+- **Engine:** Hyperflare `main` `ef77afa6` (adds `#852`, `#854`, `#862`, `#867`, `#834`, `#846`, `#890` and more) plus PR `#736`; `patches/inference_pr736_merge.patch` regenerated and updated in `phase_tests.rs` for `#867`'s `HostAdmission` return type.
+- **Patches:** `patches/nvfp4_kv_cache.py`, `patches/radixark_ple_scale.py`, `patches/glp_residual_steering.py` and `patches/flare_response_metrics.py` apply unchanged. Image tag bumped to `qwen4-hyperflare-rtx5090:main-20261209-nvfp4-kv`.
+
+### Measured gains (vs. 2026-12-08b / 12-10 Hyperflare v7 NVFP4 KV)
+
+| Metric | Previous (v7 NVFP4 KV) | Current (v8 NVFP4 KV, `C=8`) |
+| --- | ---: | ---: |
+| GPU KV pool (`C=8`, vision, DFlash2) | `997,568` (`15,587` pages, `77` snaps, `2,338` kernels) | **`997,568` (`15,587` pages, `77` snaps, `2,307` kernels)** |
+| Cold prefill (`1K / 4K / 16K / 32K / 131K / 254K`) | `17.7K / 26.7K / 29.2K / 29.8K / 28.6K / 26.6K` | **`19.0K / 30.1K / 32.6K / 33.4K / 31.4K / 28.6K tok/s`** |
+| Cold TTFT (`32K` / `254K`) | `1.10 s` / `9.54 s` | **`0.98 s` / `8.89 s` (`-10.9%` / `-6.8%`)** |
+| Matched-prompt `T=0` step latency (prose / code / math) | `5.85 / 5.82 / 5.82 ms/step` | **`5.40 / 5.69 / 5.86 ms/step`** |
+| Matched-prompt `T=0` decode (prose / code / math) | `398 / 436 / 814 tok/s` | **`427 / 481 / 1,015 tok/s`** |
+| Single-stream `T=1` decode (prose / code / math) | `345 / 580 / 867 tok/s` | **`383 / 564 / 891 tok/s`** |
+| Coding-agent decode (`8K / 32K / 100K`, 30 turns) | `501 / 465 / 432` (`463` pooled, `6.18 ms/step`) | **`482 / 500 / 418` (`463` pooled, `5.88 ms/step`)** |
+| Depth decode (`1K / 8K / 32K / 131K / 246K / 500K`) | `330 / 320 / 301 / 283 / 260 / 235` | **`350 / 336 / 327 / 307 / 292 / 237 tok/s`** |
+| Needle (`32K–254K`) / Ultra-long (`500K / 750K / 900K`) | `9/9` (`1.19 / 4.56 / 9.63 s`) / `21.4 / 36.0 / 45.2 s` | **`9/9` (`1.08 / 4.18 / 8.99 s`) / `20.5 / 35.5 / 45.8 s`** |
+| GSM8K-200 (`T=0`) / Smoke / Peak VRAM | `197/200` (`C=16`) / `7/7` / `31,996 MiB` | **`196/200` (`C=8`, `29.2 s`) / `7/7` / `32,010 MiB` (`0` retries)** |
+| Paired 260-task hard audit (`v8` vs. `v7`, `T=0`) | `241/260` (`244/260` verified: `30` BFCL, `93` CRUXEval, `97` MATH, `24` AIME) | **`245/260` (`247/260` verified: `29` BFCL, `96` CRUXEval, `99` MATH w/ `0` wrong, `23` AIME w/ `0` wrong); decode PPL Δ `+0.18%`, top-1 `92.89%`** |
+
 ## 2026-12-10 — Default `MAX_CONCURRENCY=8` (`998K` GPU KV, `900K` single-GPU needle)
 
 Lowered the default `MAX_CONCURRENCY` in [export.sh](export.sh) from `16` to `8` on the `JMNI-Labs` v7 NVFP4-KV stack (no Docker image rebuild; `MAX_CONCURRENCY=16` remains available for 16-stream deployments):

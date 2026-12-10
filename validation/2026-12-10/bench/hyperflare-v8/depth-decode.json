@@ -1,0 +1,50 @@
+{
+ "suite": "depth_decode",
+ "label": "nvfp4-v8",
+ "started_unix": 1796924201.151503,
+ "duration_s": 54.71045446395874,
+ "runs": [
+  {
+   "target": 1024,
+   "prompt_tokens": 1067,
+   "completion_tokens": 1024,
+   "ttft_s": 0.07319044999985636,
+   "decode_tok_s": 350.02092322776144
+  },
+  {
+   "target": 8192,
+   "prompt_tokens": 8249,
+   "completion_tokens": 1024,
+   "ttft_s": 0.2655810910000582,
+   "decode_tok_s": 335.96428199577844
+  },
+  {
+   "target": 32768,
+   "prompt_tokens": 32798,
+   "completion_tokens": 1024,
+   "ttft_s": 0.9776710269998148,
+   "decode_tok_s": 327.4048969025645
+  },
+  {
+   "target": 131072,
+   "prompt_tokens": 131104,
+   "completion_tokens": 1024,
+   "ttft_s": 4.177285861999735,
+   "decode_tok_s": 307.2724332091896
+  },
+  {
+   "target": 245760,
+   "prompt_tokens": 245866,
+   "completion_tokens": 1024,
+   "ttft_s": 8.523941637999997,
+   "decode_tok_s": 291.93943158010154
+  },
+  {
+   "target": 500000,
+   "prompt_tokens": 500144,
+   "completion_tokens": 1024,
+   "ttft_s": 20.217583311999988,
+   "decode_tok_s": 236.62728548840653
+  }
+ ]
+}

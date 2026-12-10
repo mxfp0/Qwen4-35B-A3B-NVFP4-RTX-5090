@@ -5,9 +5,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BENCH_HF = ROOT / "validation/2026-12-08/bench"
+BENCH_HF = ROOT / "validation/2026-12-10/bench"
+CONFIGS_ROOT = ROOT / "validation/2026-12-08/bench"
 OUT = ROOT / "assets"
-DEFAULT = "hyperflare-v7"
+DEFAULT = "hyperflare-v8"
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
 THEMES = {
     "light": {"surface": "#ffffff", "text": "#1f2328", "muted": "#59636e", "grid": "#d1d9e0",
@@ -94,7 +95,7 @@ def hero(theme):
         ("Aggregate decode, C=8", f"{c8['aggregate_tok_s']:,.0f}",
          f"tok/s ({c8['per_stream_tok_s']:.0f}/stream; 2,320 at C=16)"),
         ("Agent decode, 8K-100K", f"{agent['decode_tok_s_pooled']:.0f}",
-         "tok/s pooled (5.82 ms T=0 step)"),
+         "tok/s pooled (5.40 ms T=0 step)"),
     ]
     svg = Svg(880, 150, theme, "Qwen4 35B-A3B on one RTX 5090 with Hyperflare: headline numbers")
     tile_w = (880 - 48 - 3 * 16) / 4
@@ -109,7 +110,7 @@ def hero(theme):
 
 
 def vram(theme):
-    data = load("configs.json")["vram_default_gib"]["segments"]
+    data = load("configs.json", CONFIGS_ROOT)["vram_default_gib"]["segments"]
     t = THEMES[theme]
     fills = {"weights": t["series"][0], "runtime": t["neutral"], "kv": t["series"][2], "free": t["free"]}
     svg = Svg(880, 214, theme, "VRAM budget of the Hyperflare default configuration")
@@ -121,7 +122,7 @@ def vram(theme):
         w = segment["gib"] / total * width
         svg.rect(x, y, max(w - 2, 1), 30, fills[segment["id"]], rx=4)
         x += w
-    svg.text(x0 + width, y + 50, f"{total:.2f} GiB total (flat at 31.25 GiB across 254K stress and 900K needle)", 12, "muted", "end")
+    svg.text(x0 + width, y + 50, f"{total:.2f} GiB total (flat at 31.26 GiB across 254K stress and 900K needle)", 12, "muted", "end")
     for index, segment in enumerate(data):
         column, row = index % 2, index // 2
         lx, ly = 24 + column * 436, 162 + row * 28
@@ -133,12 +134,12 @@ def vram(theme):
 
 def context(theme):
     labels = {
-        "hyperflare-v7-c8": "NVFP4 KV, 8 streams (default)",
-        DEFAULT: "NVFP4 KV, 16 streams (C=16)",
+        DEFAULT: "NVFP4 KV, 8 streams (default)",
+        "hyperflare-v7": "NVFP4 KV, 16 streams (C=16)",
         "hyperflare-v5": "FP8 KV, 16 streams (KV_FORMAT=fp8)",
         "hyperflare-v2-c8": "FP8 KV, 8 streams",
     }
-    configs = [c for c in load("configs.json")["configs"] if c["id"] in labels]
+    configs = [c for c in load("configs.json", CONFIGS_ROOT)["configs"] if c["id"] in labels]
     configs.sort(key=lambda c: c["kv_tokens"], reverse=True)
     t = THEMES[theme]
     svg = Svg(880, 96 + 44 * len(configs) + 40, theme, "KV cache capacity per configuration")
@@ -148,7 +149,7 @@ def context(theme):
     scale = plot_w / maximum
     for index, config in enumerate(configs):
         y = top + index * 44
-        is_def = config["id"] == "hyperflare-v7-c8"
+        is_def = config["id"] == DEFAULT
         svg.text(x0 - 14, y + 16, labels[config["id"]], 12, "text" if is_def else "muted",
                  "end", 600 if is_def else 400)
         w = config["kv_tokens"] * scale
