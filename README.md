@@ -5,15 +5,15 @@
 # Qwen4 35B-A3B on a single RTX 5090
 
 Serve [JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid](https://huggingface.co/JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid)
-on one 32 GB RTX 5090 with **895,616 NVFP4 KV tokens, DFlash2 speculative
-decoding, vision, and 16 concurrent streams at the same time**, packaged in
-Docker on [Hyperflare](https://github.com/NVIDIA/hyperflare-inference) (native
-Rust `flare` runtime + compiled Blackwell CUDA graphs, zero Python at serve
-time).
+on one 32 GB RTX 5090 with **997,568 NVFP4 KV tokens, DFlash2 speculative
+decoding, vision, and 8 concurrent streams at the same time** (or `895,616`
+tokens at `C=16`), packaged in Docker on
+[Hyperflare](https://github.com/NVIDIA/hyperflare-inference) (native Rust
+`flare` runtime + compiled Blackwell CUDA graphs, zero Python at serve time).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero.dark.svg">
-  <img alt="Headline numbers: 895,616 NVFP4 KV tokens with vision and C=16, 29.8K peak prefill (254K in 9.54 s), 2,320 tok/s aggregate decode at C=16, 463 tok/s coding-agent decode (5.82 ms T=0 step)" src="assets/hero.light.svg">
+  <img alt="Headline numbers: 997,568 NVFP4 KV tokens with vision and C=8, 29.8K peak prefill (254K in 9.54 s), 1,454 tok/s aggregate decode at C=8 (2,320 at C=16), 463 tok/s coding-agent decode (5.82 ms T=0 step)" src="assets/hero.light.svg">
 </picture>
 
 The recipe combines the `JMNI-Labs` hybrid checkpoint (NVFP4 routed experts,
@@ -33,17 +33,17 @@ head. See [CHANGELOG.md](CHANGELOG.md) for earlier builds,
 
 | | Default configuration |
 | --- | --- |
-| GPU KV pool | **895,616 tokens** (`13,994` NVFP4 pages, `69` snapshot slots) + **28 GiB** compressed host DRAM cache (`66,727` slots; `KV_FORMAT=fp8` reverts to `507,904` FP8 tokens) |
-| Concurrency | **Up to 16 streams** (**2,320 tok/s** aggregate, `160 tok/s` per stream) |
+| GPU KV pool | **997,568 tokens** (`15,587` NVFP4 pages, `77` snapshot slots) + **28 GiB** compressed host DRAM cache (`66,727` slots; `MAX_CONCURRENCY=16` gives `895,616` tokens, `KV_FORMAT=fp8` gives `507,904`) |
+| Concurrency | **Up to 8 streams** default (**1,454 tok/s** aggregate, `205 tok/s` per stream; `MAX_CONCURRENCY=16` scales to **2,320 tok/s**) |
 | Vision | **Enabled** (multi-image, cached multimodal prefixes, M-RoPE aligned in DFlash2) |
 | Prefill | **26.6K–29.8K tok/s** (`1.10 s` at 32K, **9.54 s** TTFT at 254K) |
 | Single-stream decode | **345 prose / 580 code / 867 math** tok/s (`T=0`: `398 / 436 / 814` at **`5.82–5.85 ms/step`**) |
 | Coding-agent decode (`8K / 32K / 100K`) | **501 / 465 / 432 tok/s** (**463 tok/s** pooled across 30 turns) |
 | Depth decode (`1K -> 500K`, thinking off) | **330 / 320 / 301 / 283 / 260 / 235 tok/s** |
-| Long context | **9/9** needle retrieval up to 254K; exact **500K** (`21.4 s`) and **750K** (`36.0 s`) retrieval; 248K cached follow-up in **0.19–0.35 s** |
+| Long context | **9/9** needle retrieval up to 254K; exact **500K** (`21.4 s`), **750K** (`36.0 s`), and **900K** (`45.2 s`) retrieval; 248K cached follow-up in **0.19–0.35 s** |
 | Quality, tools & reasoning | **197/200 (98.5%)** GSM8K (`22.0 s` at `C=16`); **9/10** tool/code eval; paired `v7` vs. `v6` hard audit (`T=0`): **30/30** multi-turn BFCL tools, **90/100** canonical (**93/100** verified) CRUXEval-O, **97/100** MATH-500 L4–L5, **24/30** AIME 2024 (`24/24` finished, `0` wrong); decode PPL Δ `+0.70%` (`-0.30%` code, `-0.91%` prose), top-1 `93.05%` ([v7 report](validation/2026-12-08/precision-audit/v7_vs_v6_comparison_report.json), [NVFP4 vs. FP8 audit](EXPERIMENTS.md#inline-nvfp4-qsa-kv-cache-audit-nvfp4_v5-vs-fp8_v5-2026-12-08)) |
 | Cold start | **~15–26 s** (static core load, zero runtime JIT) |
-| VRAM (`254K` stress & `750K` needle) | **32,030 of 32,607 MiB** flat (**0** allocator retries or OOMs) |
+| VRAM (`254K` stress & `900K` needle) | **31,996 of 32,607 MiB** flat (**0** allocator retries or OOMs) |
 | Features | Reasoning on by default, `reasoning_effort`, thinking off, tools, vision, streaming, GPU + DRAM prefix cache, `/metrics` |
 
 ## Requirements
@@ -79,15 +79,15 @@ curl http://127.0.0.1:8041/v1/chat/completions -H 'Content-Type: application/jso
 - **One-time setup:** `./build.sh` builds the Rust `flare` binary and syncs the
   pinned Hyperflare Python preparation stack from immutable upstream commit SHAs.
   `./export.sh` runs `ignition export` once on your RTX 5090 to autotune SM120
-  kernel plans, compile forward graphs, capture 66 CUDA graphs (2,603 kernels),
-  and write the reusable core to `~/.cache/flare-qwen4`. Expect ~20–30 minutes
+  kernel plans, compile forward graphs, capture 57 CUDA graphs (2,338 kernels),
+  and write the reusable core to `~/.cache/flare-qwen4`. Expect ~15–20 minutes
   on a cold cache (`COMPILE_WORKERS` defaults to `min(nproc, 12)`).
 - **Prefer calibrated FP8 KV over NVFP4 KV?** Export with
   `KV_FORMAT=fp8 ./export.sh` to use FP8 QSA KV pages (`507,904` GPU KV tokens
-  at `C=16`).
-- **Prefer larger GPU KV over 16 streams?** Export with `MAX_CONCURRENCY=8 ./export.sh`
-  to expand the KV pool beyond `896K` tokens with the same single-stream
-  latency and prefill speed.
+  at `C=16`, `~545K+` at `C=8`).
+- **Need up to 16 simultaneous streams?** Export with `MAX_CONCURRENCY=16 ./export.sh`
+  for `2,320 tok/s` aggregate decode at `C=16` (`895,616` NVFP4 KV tokens,
+  `69` snapshot slots).
 - **Prefer slightly faster cold prefill over decode?** Export with `FORCE_MOE_A16=1 ./export.sh`
   to use W4A16 MoE decode + A4 prefill (`30.6K` tok/s at 32K prefill vs `29.9K`,
   at `~6–10%` slower single-stream and concurrent decode).
@@ -219,7 +219,7 @@ thinking-off story decode holds at **330 tok/s** at 1K, **320 tok/s** at 8K,
 | Check | Result |
 | --- | --- |
 | Needle retrieval, 32K / 128K / 254K tokens at 10%, 50%, 90% depth | **9/9 exact**, 1.19 s / 4.56 s / 9.63 s mean each |
-| Ultra-long single-GPU needle retrieval (500K / 750K tokens) | **Exact** at 500,307 tokens (`21.35 s`) and 750,268 tokens (`36.02 s`) |
+| Ultra-long single-GPU needle retrieval (500K / 750K / 900K tokens) | **Exact** at 500,307 (`21.35 s`), 750,268 (`36.02 s`), and **900,166 tokens (`45.19 s`, `C=8`)** |
 | Three distinct prompts of 250,101, 252,125 and 254,034 tokens back to back | **3/3 exact**, 9.58–10.72 s each |
 | Three-turn conversation on a 248K-token prefix | **3/3 exact**; turns 2 and 3 reused 248,057 / 248,088 cached tokens in **0.35 s / 0.19 s** |
 | Smoke checks ([scripts/smoke.py](scripts/smoke.py)) | **7/7 passed** (`text_reasoning`, `thinking_off`, `stream`, `tool_call`, `tool_result_roundtrip`, `image`, `concurrent`) |
@@ -235,7 +235,7 @@ quality or long-agent reliability certification.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/vram.dark.svg">
-  <img alt="VRAM budget: 23.10 GiB weights, 1.72 GiB kernels and 66 CUDA graphs, 6.46 GiB NVFP4 KV cache (895,616 tokens, C=16), 0.56 GiB headroom" src="assets/vram.light.svg">
+  <img alt="VRAM budget: 23.10 GiB weights, 1.60 GiB kernels and 57 CUDA graphs, 6.55 GiB NVFP4 KV cache (997,568 tokens, C=8), 0.59 GiB headroom" src="assets/vram.light.svg">
 </picture>
 
 Hyperflare compiles every forward graph offline via `ignition export` and serves
@@ -247,18 +247,18 @@ and dynamic allocator fragmentation:
   indexer, `embed_tokens`, `lm_head`, vision tower, and the DFlash2 draft
   (`--online-mxfp8` + `--draft-head-quantization mxfp8`). The 19.1 GiB FP8 PLE
   n-gram table lives in host RAM (`--embedding-table-storage ram`).
-- **Kernels, 66 CUDA graphs & static buffers (`1.72 GiB`):** All prefill,
-  packed speculative decode (up to `C=16`), snapshot, and vision graphs are
-  pre-allocated once (`496 MiB` graph capture pool, `2,603` kernels, ELF64 CUDA
-  stack limit lowered `1,024 B -> 128 B`).
-- **NVFP4 KV cache & snapshots (`6.46 GiB`):** `13,994` inline 144-byte KV pages
-  (`128 B` E2M1 + `16 B` E4M3 block-16 scales per token-head) = **895,616 KV
-  tokens** and `69` shared snapshot slots, plus a **28.0 GiB** host-DRAM prefix
+- **Kernels, 57 CUDA graphs & static buffers (`1.60 GiB`):** All prefill,
+  packed speculative decode (up to `C=8`, or `C=16` with `MAX_CONCURRENCY=16`),
+  snapshot, and vision graphs are pre-allocated once (`496 MiB` graph capture
+  pool, `2,338` kernels, ELF64 CUDA stack limit lowered `1,024 B -> 128 B`).
+- **NVFP4 KV cache & snapshots (`6.55 GiB`):** `15,587` inline 144-byte KV pages
+  (`128 B` E2M1 + `16 B` E4M3 block-16 scales per token-head) = **997,568 KV
+  tokens** and `77` shared snapshot slots, plus a **28.0 GiB** host-DRAM prefix
   cache (`66,727` slots) with lossless CPU `ZKV1` compression.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/context.dark.svg">
-  <img alt="KV tokens in 32 GB: 895,616 with NVFP4 KV and 16 streams (default) vs. 507,904 with FP8 KV" src="assets/context.light.svg">
+  <img alt="KV tokens in 32 GB: 997,568 with NVFP4 KV and 8 streams (default), 895,616 at 16 streams, vs. 507,904 with FP8 KV" src="assets/context.light.svg">
 </picture>
 
 ## Patches
@@ -334,9 +334,9 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `GPU_UUID` / `GPU` | `0` | Single GPU for export, by UUID or index |
-| `KV_FORMAT` | `nvfp4` | QSA KV cache format (`nvfp4` inline 144-byte default, `895,616` tok; `fp8` calibrated FP8 fallback, `507,904` tok) |
+| `KV_FORMAT` | `nvfp4` | QSA KV cache format (`nvfp4` inline 144-byte default, `997,568` tok at `C=8`; `fp8` calibrated FP8 fallback, `507,904` tok at `C=16`) |
 | `SPEC` | `dflash2` | `dflash2` (default) or `mtp` (built-in MTP head) |
-| `MAX_CONCURRENCY` | `16` | Maximum simultaneous requests baked into CUDA graphs |
+| `MAX_CONCURRENCY` | `8` | Maximum simultaneous requests baked into CUDA graphs (set `16` for `2,320 tok/s` aggregate at `895,616` KV tokens) |
 | `DRAFT_HEAD_QUANT` | `mxfp8` | Draft `lm_head` precision (`mxfp8` default; `nvfp4` saves ~238 MiB VRAM at lower accept length) |
 | `FORCE_MOE_A16` | `0` | `0` uses SM120 `nvfp4_decode_tc` TC MoE (default); `1` forces W4A16 decode + A4 prefill (`+2.8%` 32K prefill at slower decode) |
 | `CYBER_GLP` | `0` | Opt-in (`1`) downloads, verifies, and compiles [msuiche/qwen4-cyber](https://huggingface.co/msuiche/qwen4-cyber) post-layer GLP steering into the core |

@@ -3,8 +3,8 @@
 <rect width="880" height="150" rx="12" fill="#ffffff"/>
 <rect x="24.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#eaeef2"/>
 <rect x="24.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#257de0"/>
-<text x="42.0" y="46.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">NVFP4 KV (C=16, vision)</text>
-<text x="42.0" y="86.0" font-size="30" fill="#1f2328" text-anchor="start" font-weight="650">895,616</text>
+<text x="42.0" y="46.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">NVFP4 KV (C=8, vision)</text>
+<text x="42.0" y="86.0" font-size="30" fill="#1f2328" text-anchor="start" font-weight="650">997,568</text>
 <text x="42.0" y="112.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">tokens + 28 GiB host cache</text>
 <rect x="236.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#eaeef2"/>
 <rect x="236.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#257de0"/>
@@ -13,9 +13,9 @@
 <text x="254.0" y="112.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">peak; 254K in 9.54 s (26.6K tok/s)</text>
 <rect x="448.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#eaeef2"/>
 <rect x="448.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#257de0"/>
-<text x="466.0" y="46.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">Aggregate decode, C=16</text>
-<text x="466.0" y="86.0" font-size="30" fill="#1f2328" text-anchor="start" font-weight="650">2,320</text>
-<text x="466.0" y="112.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">tok/s (160 tok/s / stream)</text>
+<text x="466.0" y="46.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">Aggregate decode, C=8</text>
+<text x="466.0" y="86.0" font-size="30" fill="#1f2328" text-anchor="start" font-weight="650">1,454</text>
+<text x="466.0" y="112.0" font-size="12" fill="#59636e" text-anchor="start" font-weight="400">tok/s (202/stream; 2,320 at C=16)</text>
 <rect x="660.0" y="20.0" width="196.0" height="110.0" rx="10" fill="#eaeef2"/>
 <rect x="660.0" y="20.0" width="4.0" height="110.0" rx="2" fill="#257de0"/>
 <text x="678.0" y="46.0" font-size="13" fill="#59636e" text-anchor="start" font-weight="400">Agent decode, 8K-100K</text>

@@ -16,6 +16,14 @@ Not yet rebuilt or benchmarked on the RTX 5090.
 - **Engine:** Hyperflare `main` `ef77afa6` (adds `#852`, `#854`, `#862`, `#867`, `#834`, `#846`, `#890` and more) plus PR `#736`; `patches/inference_pr736_merge.patch` regenerated.
 - **Patches:** `patches/nvfp4_kv_cache.py`, `patches/radixark_ple_scale.py`, `patches/glp_residual_steering.py` and `patches/flare_response_metrics.py` apply unchanged. Image tag bumped to `qwen4-hyperflare-rtx5090:main-20261209-nvfp4-kv`.
 
+## 2026-12-10 — Default `MAX_CONCURRENCY=8` (`998K` GPU KV, `900K` single-GPU needle)
+
+Lowered the default `MAX_CONCURRENCY` in [export.sh](export.sh) from `16` to `8` on the `JMNI-Labs` v7 NVFP4-KV stack (no Docker image rebuild; `MAX_CONCURRENCY=16` remains available for 16-stream deployments):
+
+- **GPU KV pool:** Expanded from `895,616` (`13,994` pages, `69` snaps) to **`997,568` tokens (`15,587` pages, `77` shared snapshot slots, `+101,952` tokens / `+11.4%`)**, `57` CUDA graphs (`2,338` kernels, `496 MiB` capture pool), `31,996 MiB` flat VRAM.
+- **Ultra-long single-GPU retrieval:** Verified exact needle retrieval at **`900,166` prompt tokens** in **`45.19 s`** (`19.9K tok/s`).
+- **Throughput & smoke:** Unchanged `32K` (`29.9K`, `1.10 s`) and `254K` (`26.7K`, `9.53 s`) cold prefill, `C=1..8` concurrency (`350 / 607 / 999 / 1,454 tok/s`, `205/stream` at `C=8`), and `7/7` smoke.
+
 ## 2026-12-08b — Recipes `main` lock set, FlashInfer `#232/#255/#272`, Hyperflare `#849/#851` (`896K` GPU KV, `5.82 ms/step`)
 
 Moved all three upstream repositories to the coherent lock set from recipes `main` `e7b4549d` and validated the rebuilt NVFP4-KV core on the RTX 5090 ([validation/2026-12-08/bench/hyperflare-v7](validation/2026-12-08/bench/hyperflare-v7), [validation/2026-12-08/precision-audit/v7_vs_v6_comparison_report.json](validation/2026-12-08/precision-audit/v7_vs_v6_comparison_report.json)).

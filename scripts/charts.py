@@ -86,12 +86,13 @@ def hero(theme):
     conc = load(f"{DEFAULT}/concurrency.json")["runs"]
     agent = load(f"{DEFAULT}/agent.json")["summary"]
     t = THEMES[theme]
+    c8 = next(r for r in conc if r["streams"] == 8)
     tiles = [
-        ("NVFP4 KV (C=16, vision)", "895,616", "tokens + 28 GiB host cache"),
+        ("NVFP4 KV (C=8, vision)", "997,568", "tokens + 28 GiB host cache"),
         ("Prefill, 32K / 254K", f"{prefill_rows[3]['prefill_tok_s'] / 1000:.1f}K",
          f"peak; 254K in {prefill_rows[-1]['ttft_s']:.2f} s ({prefill_rows[-1]['prefill_tok_s'] / 1000:.1f}K tok/s)"),
-        ("Aggregate decode, C=16", f"{conc[-1]['aggregate_tok_s']:,.0f}",
-         f"tok/s ({conc[-1]['per_stream_tok_s']:.0f} tok/s / stream)"),
+        ("Aggregate decode, C=8", f"{c8['aggregate_tok_s']:,.0f}",
+         f"tok/s ({c8['per_stream_tok_s']:.0f}/stream; 2,320 at C=16)"),
         ("Agent decode, 8K-100K", f"{agent['decode_tok_s_pooled']:.0f}",
          "tok/s pooled (5.82 ms T=0 step)"),
     ]
@@ -112,7 +113,7 @@ def vram(theme):
     t = THEMES[theme]
     fills = {"weights": t["series"][0], "runtime": t["neutral"], "kv": t["series"][2], "free": t["free"]}
     svg = Svg(880, 214, theme, "VRAM budget of the Hyperflare default configuration")
-    svg.header("Where the 32 GB go", "Hyperflare static allocation: Hybrid NVFP4/MXFP8 target, vision, DFlash2, 895,616 NVFP4 KV tokens, C=16")
+    svg.header("Where the 32 GB go", "Hyperflare static allocation: Hybrid NVFP4/MXFP8 target, vision, DFlash2, 997,568 NVFP4 KV tokens, C=8")
     total = sum(s["gib"] for s in data)
     x0, width, y = 24, 832, 84
     x = x0
@@ -120,7 +121,7 @@ def vram(theme):
         w = segment["gib"] / total * width
         svg.rect(x, y, max(w - 2, 1), 30, fills[segment["id"]], rx=4)
         x += w
-    svg.text(x0 + width, y + 50, f"{total:.2f} GiB total (flat at 31.28 GiB across 254K stress and 750K needle)", 12, "muted", "end")
+    svg.text(x0 + width, y + 50, f"{total:.2f} GiB total (flat at 31.25 GiB across 254K stress and 900K needle)", 12, "muted", "end")
     for index, segment in enumerate(data):
         column, row = index % 2, index // 2
         lx, ly = 24 + column * 436, 162 + row * 28
@@ -132,7 +133,8 @@ def vram(theme):
 
 def context(theme):
     labels = {
-        DEFAULT: "NVFP4 KV, 16 streams (default)",
+        "hyperflare-v7-c8": "NVFP4 KV, 8 streams (default)",
+        DEFAULT: "NVFP4 KV, 16 streams (C=16)",
         "hyperflare-v5": "FP8 KV, 16 streams (KV_FORMAT=fp8)",
         "hyperflare-v2-c8": "FP8 KV, 8 streams",
     }
@@ -146,7 +148,7 @@ def context(theme):
     scale = plot_w / maximum
     for index, config in enumerate(configs):
         y = top + index * 44
-        is_def = config["id"] == DEFAULT
+        is_def = config["id"] == "hyperflare-v7-c8"
         svg.text(x0 - 14, y + 16, labels[config["id"]], 12, "text" if is_def else "muted",
                  "end", 600 if is_def else 400)
         w = config["kv_tokens"] * scale
