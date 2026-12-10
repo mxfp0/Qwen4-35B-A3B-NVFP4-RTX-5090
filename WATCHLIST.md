@@ -95,16 +95,19 @@ The build now starts from upstream `main` of all three repos, which carries:
 
 ## Future upstream / checkpoint items (no open PR yet)
 
-- **Calibrated MXFP8-dense + W4A4 NVFP4 hybrid of `bottlecapai/ThinkingCap-Qwen4-35B-A3B`:**
+- **ThinkingCap (`bottlecapai/ThinkingCap-Qwen4-35B-A3B`) optimization path:**
   BottleCap's `ThinkingCap-Qwen4-35B-A3B-NVFP4` (`compressed-tensors`
-  `W4A16_NVFP4` + BF16 dense) cuts reasoning tokens by `15.5%`–`26.8%` on our
-  local suites and works well with base DFlash2 (`2.47`–`5.42` accept length,
-  `815,552` KV tokens at `C=8`), but pays `-29%` prefill and `-20%` decode
-  speed vs `JMNI-Labs` Hybrid due to BF16 dense projections and W4A16 MoE
-  ([validation/2026-12-09/README.md](validation/2026-12-09/README.md)). Revisit
-  if a ModelOpt hybrid quant (MXFP8 GDN/QSA + calibrated W4A4 NVFP4 experts)
-  is released for ThinkingCap, or if Hyperflare adds online MXFP8 conversion
-  for target dense projections.
+  `W4A16_NVFP4` + BF16 dense) works well with base DFlash2 and cuts reasoning
+  tokens by `15.5%`–`28.3%` on our local suites
+  ([validation/2026-12-09/README.md](validation/2026-12-09/README.md)). Adding
+  data-free online MXFP8 conversion to the 130 dense GDN/QSA projections
+  ([validation/2026-12-09/patch_online_mxfp8_dense.py](validation/2026-12-09/patch_online_mxfp8_dense.py))
+  reclaimed `1.15 GiB` VRAM (`997,568` KV tokens at `C=8`), recovered prefill
+  to `24.6K` (`32K`) and pooled agent decode to `409 tok/s` (`415` at `100K`,
+  `10/10` tool/code), while keeping higher-precision `W4A16` MoE activations.
+  Revisit for promotion after a paired `llm-precision-audit` on the online-MXFP8
+  build, or if a calibrated MXFP8-dense + W4A4 NVFP4 hybrid checkpoint lands
+  (to close the remaining `~5.2K` prefill / `~0.6 ms/step` decode gap).
 - **MXFP8 target `lm_head` and/or `shared_expert`:** Target `lm_head`
   (`[248320, 2048]`, `~1.0 GB` in BF16) and `shared_expert` account for most of
   the `14.0%` (`~0.95 ms/step`) BF16 `TensorCoreGemv` slice at `B=1`. Block-32
