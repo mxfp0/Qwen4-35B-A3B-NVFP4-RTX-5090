@@ -57,9 +57,28 @@ Paired token reductions observed in our local runs:
 
 `JMNI-Labs` remains faster on cold-prefill-dominated turns (`-0.24 s` at `32K`, `-0.96 s` at `131K`, `-1.81 s` at `254K`) and on thinking-off or fixed-length generation where output token counts are equal.
 
+## Paired precision and hard-capability audit (`precision-audit/tc_mxfp8_vs_tc_bf16_comparison_report.json`)
+
+Standard 6-suite non-executing audit (`T=0`, `C=1` for `logits`/`greedy`, `workers=8` for hard benchmarks) comparing `tc_mxfp8` against `tc_bf16` (exact same ThinkingCap weights) and against `JMNI-Labs` v7 ([../2026-12-08/precision-audit/v7_vs_v6_comparison_report.json](../2026-12-08/precision-audit/v7_vs_v6_comparison_report.json)):
+
+- **Online MXFP8 dense drift (`tc_mxfp8` vs. `tc_bf16`, `1,331` teacher-forced decode steps at `M <= 24`):**
+  - Mean KL `0.0257` (median `0.00216`), JSD `0.0058`, top-1 agreement **`93.91%`** (`98.67%` code with median KL `0.000044`, `95.33%` math, `87.78%` prose), top-5 overlap `88.99%`.
+  - Perplexity delta: **`-0.146%` shared / `-0.114%` bounded** (`code -0.175%`, `math -0.530%`, `prose +0.153%`).
+  - Free-running greedy (`T=0`, `C=1`, 28 prompts): median first divergence token `15.5` (non-thinking) / `5.5` (thinking), pre-divergence KL `0.0146` mean (`0.000033` median).
+
+| Suite (`T=0`, `workers=8`) | `JMNI-Labs` v7 (`C=16`, W4A4) | `ThinkingCap` + online MXFP8 (`C=8`, W4A16) | `ThinkingCap` BF16 (`C=8`, W4A16) |
+| --- | ---: | ---: | ---: |
+| Multi-turn BFCL tools & strict schema (`30`) | `30/30` (`9.2 s`) | `30/30` (`10.3 s`) | `30/30` (`11.5 s`) |
+| CRUXEval-O Python tracing (`100`, `2K` cap) | `90/100` (`93/100` verified, `15.8 s`) | `91/100` (`92/100` verified, `15.9 s`) | `91/100` (`93/100` verified, `17.5 s`) |
+| MATH-500 hard (`100`: 50 L4 + 50 L5, `8K` cap) | `97/100` (`50.0 s`, `1` cap) | `94/100` (`95/100` verified, `45.9 s`, `3` wrong, `2` cap) | `97/100` (`46.9 s`, `2` wrong, `1` cap) |
+| AIME 2024 Olympiad (`30`, `16K` cap) | `24/30` (`81.0 s`, `0` wrong, `6` cap) | `24/30` (`95.7 s`, `1` wrong, `5` cap) | `21/30` (`92.2 s`, `2` wrong, `7` cap) |
+| **Total (`260` tasks)** | **`241/260` (`244/260 = 93.8%` verified) in `156.0 s`** | **`239/260` (`241/260 = 92.7%` verified) in `167.8 s`** | `239/260` (`241/260 = 92.7%` verified) in `168.1 s` |
+
+Hand-verified formatting misses: `tc_mxfp8` produced exact `{}` on CRUXEval `sample_166` (extra `[/ANSWER]` wrapper) and exact `(6, 31, -1)` on MATH-500 `956.json` with a `(p,q,r) = ` prefix; `tc_bf16` produced exact strings on CRUXEval `sample_2` and `sample_186` with closing-tag typos.
+
 ## Analysis and revisit path
 
-- **Online MXFP8 dense works well and is data-free:** It reclaims `1.15 GiB` of VRAM (`815,552 -> 997,568` KV tokens at `C=8`), raises cold prefill by `+17%` to `+18%` (`20.9K -> 24.6K` at `32K`), raises pooled coding-agent decode by `+10.5%` (`371 -> 409 tok/s`, matching v7's `2.67` accept length and reaching `415 tok/s` at `100K`), and passes `10/10` on `tool_code_eval.py` (`7/7` smoke, `9/9` needle).
-- **Remaining speed gap is purely `W4A16` vs. `W4A4` MoE:** The remaining `~5.2K` tok/s prefill gap (`24.6K` vs. `29.8K`) and `~0.6` to `0.9 ms/step` decode gap (`6.4` vs. `5.8 ms/step`) come from keeping routed MoE in `W4A16` instead of calibrated `W4A4` (`nvfp4_decode_tc` + `a4_prefill`).
-- **`W4A16` vs. `W4A4` precision trade-off:** In our earlier paired audit ([../../EXPERIMENTS.md](../../EXPERIMENTS.md)), `W4A16` had lower decode perplexity than `W4A4` (`-1.08%` overall, `-2.26%` math) and slightly higher 260-task accuracy (`245/260` vs. `243/260`). Keeping `ThinkingCap + online MXFP8 + W4A16` avoids FP4 activation quantization error while delivering nearly 1M KV tokens at `C=8`.
-- **Next checks before promoting ThinkingCap:** Run a paired `llm-precision-audit` (`ThinkingCap + online MXFP8` vs. `ThinkingCap BF16` and vs. `JMNI-Labs` v7 across BFCL, CRUXEval-O, MATH-500 L4–L5, and AIME 2024), and optionally test calibrating the 120 KB of per-expert `input_global_scale` scalars for `W4A4` if full `29.8K` prefill / `5.8 ms/step` decode is desired.
+- **Online MXFP8 dense is lossless and data-free:** It causes zero perplexity degradation (`-0.146%` decode PPL, `0.0257` mean KL, `98.67%` code top-1, exact `241/260` tie vs. `tc_bf16`) while reclaiming `1.15 GiB` VRAM (`815,552 -> 997,568` KV tokens at `C=8`), raising cold prefill by `+17%` to `+18%`, and raising pooled coding-agent decode by `+10.5%` (`371 -> 409 tok/s`, matching v7's `2.67` accept length and passing `10/10` on `tool_code_eval.py`).
+- **Why `JMNI-Labs` v7 stays the default:** Across the 260-task hard suite, `JMNI-Labs` v7 scored `+1.1 pp` higher (`244/260` vs. `241/260` verified, consistent with BottleCap's reported `-1.25 pp` ThinkingCap trade-off, with `0` wrong finished AIME answers vs. `1` on `tc_mxfp8`), finished the full 260-task batch faster (`156.0 s` vs. `167.8 s`), and keeps faster cold prefill (`29.8K` vs. `24.6K`) and `C=16`.
+- **When `ThinkingCap + online MXFP8` (`C=8`) makes sense as an opt-in:** Interactive coding-agent sessions with warm prefix caches where shorter thinking (`-28.3%` reasoning chars, faster MATH-500 at `45.9 s` vs. `50.0 s`), `W4A16` MoE activations, and `997,568` KV tokens matter more than max cold-prefill speed or that `~1 pp` hard-math margin.
+- **Revisit trigger for default promotion:** A calibrated MXFP8-dense + W4A4 NVFP4 hybrid checkpoint of ThinkingCap (or a future ThinkingCap finetune that closes the `-1.25 pp` accuracy gap).

@@ -104,10 +104,12 @@ The build now starts from upstream `main` of all three repos, which carries:
   ([validation/2026-12-09/patch_online_mxfp8_dense.py](validation/2026-12-09/patch_online_mxfp8_dense.py))
   reclaimed `1.15 GiB` VRAM (`997,568` KV tokens at `C=8`), recovered prefill
   to `24.6K` (`32K`) and pooled agent decode to `409 tok/s` (`415` at `100K`,
-  `10/10` tool/code), while keeping higher-precision `W4A16` MoE activations.
-  Revisit for promotion after a paired `llm-precision-audit` on the online-MXFP8
-  build, or if a calibrated MXFP8-dense + W4A4 NVFP4 hybrid checkpoint lands
-  (to close the remaining `~5.2K` prefill / `~0.6 ms/step` decode gap).
+  `10/10` tool/code), and passed the paired 6-suite precision audit with zero
+  loss vs. BF16 dense (`0.0257` mean KL, `-0.146%` decode PPL, `98.67%` code
+  top-1, `241/260` verified tie; vs. `JMNI-Labs` v7 `244/260` in `156.0 s` vs.
+  `167.8 s`). Kept as an opt-in candidate rather than replacing `JMNI-Labs` as
+  default; revisit if a calibrated MXFP8-dense + W4A4 NVFP4 hybrid checkpoint
+  or higher-accuracy ThinkingCap finetune lands.
 - **MXFP8 target `lm_head` and/or `shared_expert`:** Target `lm_head`
   (`[248320, 2048]`, `~1.0 GB` in BF16) and `shared_expert` account for most of
   the `14.0%` (`~0.95 ms/step`) BF16 `TensorCoreGemv` slice at `B=1`. Block-32

@@ -231,13 +231,23 @@ logits/greedy):
     and `100K tool` (`0.19 s` vs. `0.68 s`, `3.6x`). `JMNI-Labs` still wins on
     cold-prefill-dominated prompts (`-0.24 s` at `32K`, `-0.96 s` at `131K`)
     and thinking-off / fixed-length outputs.
-  - **Remaining gap and revisit criteria:** The remaining `~5.2K` prefill and
-    `~0.6–0.9 ms/step` decode gap vs. `JMNI-Labs` is purely `W4A16` vs. `W4A4`
-    routed MoE (which trades speed for `W4A16`'s `-1.08%` lower decode PPL).
-    Not promoted as default yet; revisit after running a paired 260-task
-    `llm-precision-audit` on the online-MXFP8 build (and optionally testing
-    calibrated 120 KB `input_global_scale` scalars or a hybrid ModelOpt
-    ThinkingCap checkpoint).
+  - **Paired 6-suite precision audit (`tc_mxfp8` vs. `tc_bf16` and vs. `JMNI-Labs` v7):**
+    Online MXFP8 dense is lossless vs. `tc_bf16` (`1,331` decode steps at
+    `M <= 24`: mean KL `0.0257`, median `0.00216`, JSD `0.0058`, top-1
+    `93.91%` / `98.67%` code, decode PPL `-0.146%` shared / `-0.114%` bounded;
+    exact tie at `239/260` canonical / `241/260 = 92.7%` verified). Against
+    `JMNI-Labs` v7 (`241/260` canonical / `244/260 = 93.8%` verified in
+    `156.0 s`), `tc_mxfp8` scored `241/260` verified in `167.8 s` (`30/30`
+    BFCL, `92/100` verified CRUXEval, `95/100` verified MATH-500 in `45.9 s`
+    vs. `50.0 s`, `24/30` AIME in `95.7 s` vs. `81.0 s` with `1` wrong vs. `0`
+    wrong on v7). The `-1.1 pp` accuracy delta matches BottleCap's reported
+    `-1.25 pp` ThinkingCap trade-off.
+  - **Decision and revisit criteria:** Keep `JMNI-Labs` v7 as default (higher
+    hard-task accuracy, faster 260-task batch, faster cold prefill, `C=16`);
+    `ThinkingCap + online MXFP8` (`C=8`, `997,568` KV) is verified as an opt-in
+    for warm-cache coding agents. Revisit for default promotion if a hybrid
+    MXFP8-dense + W4A4 NVFP4 checkpoint or higher-accuracy ThinkingCap finetune
+    is released.
 
 ### Hyperflare / SM120 kernel and flag experiments (December 5)
 
@@ -347,5 +357,5 @@ graph LR
   E303 --> S3TC["S3-TC DEFAULT (v3): nvfp4_decode_tc + #170 + #218, 479K KV, 491 agent (6.53ms), 197/200 GSM8K, 10/10 tools"]
   S3TC --> V7["v7 DEFAULT: NVFP4 KV + #849/#851, 896K KV, 463 agent (5.82ms), 29.8K prefill"]
   V7 --> TC["ThinkingCap NVFP4 BF16-dense (pruned): C=8, 816K KV, -16-27% tokens, 371 agent / 20.9K prefill"]
-  TC --> TCMX["ThinkingCap + online MXFP8 dense (C=8, W4A16 MoE): 998K KV, 409 agent (6.37ms), 24.6K prefill, 10/10 tools (pending precision audit)"]
+  TC --> TCMX["ThinkingCap + online MXFP8 dense (opt-in, C=8, W4A16): 998K KV, 409 agent (6.37ms), 24.6K prefill, 10/10 tools, 241/260 verified (-0.15% PPL vs BF16)"]
 ```
