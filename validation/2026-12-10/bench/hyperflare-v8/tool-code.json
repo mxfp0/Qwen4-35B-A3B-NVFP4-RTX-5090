@@ -1,0 +1,76 @@
+{
+  "passed": 8,
+  "total": 10,
+  "results": [
+    {
+      "name": "tool_exact_read_lines",
+      "pass": true,
+      "detail": "calls=[{'id': 'call_1f1e4797c73c12835fd711810a5fa979', 'name': 'read_lines', 'args': {'path': 'src/scheduler/cache.rs', 'start_line': 42, 'end_line': 88}}]",
+      "s": 0.27,
+      "reasoning_chars": 44
+    },
+    {
+      "name": "tool_typed_enum_bool",
+      "pass": true,
+      "detail": "calls=[{'id': 'call_43864b5ae9d8dc7729d27343e1af1122', 'name': 'create_ticket', 'args': {'title': 'SM120 H2D deadlock', 'priority': 'p1', 'labels': ['cuda', 'sm120'], 'dry_run': True}}]",
+      "s": 0.31,
+      "reasoning_chars": 135
+    },
+    {
+      "name": "tool_parallel_two_calls",
+      "pass": true,
+      "detail": "calls=[{'id': 'call_7bdf7ace367b645d31b1840c0ae5228a', 'name': 'get_gpu_metrics', 'args': {'gpu_index': 0, 'fields': ['temp_c', 'sm_mhz']}}, {'id': 'call_663f97f73d1976193e491a102a333d18', 'name': 'search_files', 'args': {'glob': '*.py', 'regex': 'nvfp4_decode_tc', 'case_sensitive': True}}]",
+      "s": 0.34,
+      "reasoning_chars": 33
+    },
+    {
+      "name": "tool_abstain_arithmetic",
+      "pass": true,
+      "detail": "calls=0 content='391'",
+      "s": 0.08,
+      "reasoning_chars": 14
+    },
+    {
+      "name": "tool_multiturn_roundtrip",
+      "pass": true,
+      "detail": "c2=0 ans='here are the current metrics for gpu 0:\\n\\n- **power draw:** 382.5 w\\n- **temperatu'",
+      "s": 0.34,
+      "reasoning_chars": 32
+    },
+    {
+      "name": "json_schema_code_review",
+      "pass": true,
+      "detail": "{\"bugs\": [{\"line\": 5, \"severity\": \"high\", \"symbol\": \"len(xs)\"}, {\"line\": 5, \"severity\": \"low\", \"symb",
+      "s": 0.96,
+      "reasoning_chars": 1419
+    },
+    {
+      "name": "code_cuda_off_by_one",
+      "pass": true,
+      "detail": "content='{\"bug\": \"Off-by-one in the bounds guard: `i <= n` lets the thread whose global index equal'",
+      "s": 1.74,
+      "reasoning_chars": 2149
+    },
+    {
+      "name": "code_python_mutable_default",
+      "pass": false,
+      "detail": "content='```\\n1 3 [3]\\n```\\n\\n**Why:** The default `acc=[]` is created once and shared across'",
+      "s": 0.34,
+      "reasoning_chars": 256
+    },
+    {
+      "name": "code_rust_trace_exact",
+      "pass": true,
+      "detail": "content='124'",
+      "s": 0.16,
+      "reasoning_chars": 167
+    },
+    {
+      "name": "code_ml_vram_calc",
+      "pass": false,
+      "detail": "content=''",
+      "s": 1.41,
+      "reasoning_chars": 1869
+    }
+  ]
+}

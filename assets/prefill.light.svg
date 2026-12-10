@@ -18,14 +18,14 @@
 <text x="459.1" y="292.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">16K</text>
 <text x="651.7" y="292.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">64K</text>
 <text x="844.3" y="292.0" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">256K</text>
-<polyline points="80.0,192.4 267.6,153.1 459.5,142.1 555.8,139.6 651.8,140.3 747.9,144.7 804.3,149.6 840.0,153.5" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="80.0" cy="192.4" r="6" fill="#ffffff"/><circle cx="80.0" cy="192.4" r="4" fill="#257de0"/>
-<circle cx="267.6" cy="153.1" r="6" fill="#ffffff"/><circle cx="267.6" cy="153.1" r="4" fill="#257de0"/>
-<circle cx="459.5" cy="142.1" r="6" fill="#ffffff"/><circle cx="459.5" cy="142.1" r="4" fill="#257de0"/>
-<circle cx="555.8" cy="139.6" r="6" fill="#ffffff"/><circle cx="555.8" cy="139.6" r="4" fill="#257de0"/>
-<circle cx="651.8" cy="140.3" r="6" fill="#ffffff"/><circle cx="651.8" cy="140.3" r="4" fill="#257de0"/>
-<circle cx="747.9" cy="144.7" r="6" fill="#ffffff"/><circle cx="747.9" cy="144.7" r="4" fill="#257de0"/>
-<circle cx="804.3" cy="149.6" r="6" fill="#ffffff"/><circle cx="804.3" cy="149.6" r="4" fill="#257de0"/>
-<circle cx="840.0" cy="153.5" r="6" fill="#ffffff"/><circle cx="840.0" cy="153.5" r="4" fill="#257de0"/>
-<text x="840.0" y="141.5" font-size="12" fill="#1f2328" text-anchor="end" font-weight="600">26,638</text>
+<polyline points="80.0,186.9 267.6,138.2 459.5,127.5 555.8,123.8 651.8,125.8 747.9,132.8 804.3,139.9 840.0,145.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="80.0" cy="186.9" r="6" fill="#ffffff"/><circle cx="80.0" cy="186.9" r="4" fill="#257de0"/>
+<circle cx="267.6" cy="138.2" r="6" fill="#ffffff"/><circle cx="267.6" cy="138.2" r="4" fill="#257de0"/>
+<circle cx="459.5" cy="127.5" r="6" fill="#ffffff"/><circle cx="459.5" cy="127.5" r="4" fill="#257de0"/>
+<circle cx="555.8" cy="123.8" r="6" fill="#ffffff"/><circle cx="555.8" cy="123.8" r="4" fill="#257de0"/>
+<circle cx="651.8" cy="125.8" r="6" fill="#ffffff"/><circle cx="651.8" cy="125.8" r="4" fill="#257de0"/>
+<circle cx="747.9" cy="132.8" r="6" fill="#ffffff"/><circle cx="747.9" cy="132.8" r="4" fill="#257de0"/>
+<circle cx="804.3" cy="139.9" r="6" fill="#ffffff"/><circle cx="804.3" cy="139.9" r="4" fill="#257de0"/>
+<circle cx="840.0" cy="145.0" r="6" fill="#ffffff"/><circle cx="840.0" cy="145.0" r="4" fill="#257de0"/>
+<text x="840.0" y="133.0" font-size="12" fill="#1f2328" text-anchor="end" font-weight="600">28,582</text>
 </svg>
