@@ -1,0 +1,26 @@
+{
+  "prose": {
+    "tokens": 1024,
+    "decode_s": 3.2045,
+    "tok_s": 319.2,
+    "rounds": 503,
+    "step_ms": 6.37,
+    "accept_len": 2.036
+  },
+  "code": {
+    "tokens": 1024,
+    "decode_s": 2.5667,
+    "tok_s": 398.6,
+    "rounds": 399,
+    "step_ms": 6.43,
+    "accept_len": 2.566
+  },
+  "math": {
+    "tokens": 1024,
+    "decode_s": 2.0246,
+    "tok_s": 505.3,
+    "rounds": 300,
+    "step_ms": 6.75,
+    "accept_len": 3.413
+  }
+}

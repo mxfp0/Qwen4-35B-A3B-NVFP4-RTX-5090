@@ -1,0 +1,7 @@
+{"check": "text_reasoning", "pass": true, "content": "391", "reasoning_chars": 14, "usage": {"prompt_tokens": 37, "completion_tokens": 17, "total_tokens": 54, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 12}}, "seconds": 0.06}
+{"check": "thinking_off", "pass": true, "content": "Paris", "reasoning_chars": 0}
+{"check": "stream", "pass": true, "chunks": 1421, "content": "dusk in the tower—\na thousand suns still working\nwhile the house all sleeps", "reasoning_chars": 4095, "usage": {"prompt_tokens": 29, "completion_tokens": 1445, "total_tokens": 1474, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 1424}}}
+{"check": "tool_call", "pass": true, "tool_calls": [{"id": "call_edfa233e40802c74cfa2ba414b9ead38", "type": "function", "function": {"name": "get_weather", "arguments": "{\"city\":\"Lisbon\"}"}}], "finish_reason": "tool_calls"}
+{"check": "tool_result_roundtrip", "pass": true, "content": "It's currently **19°C with clear skies** in Lisbon. ☀️ Enjoy the weather!"}
+{"check": "image", "pass": true, "content": "red circle.", "usage": {"prompt_tokens": 100, "completion_tokens": 63, "total_tokens": 163, "prompt_tokens_details": {"cached_tokens": 0, "multimodal_tokens": {"image": 64}}, "completion_tokens_details": {"reasoning_tokens": 58}}}
+{"check": "concurrent", "pass": true, "results": [[2, "4", 0.16], [3, "6", 0.26], [4, "8", 0.22], [5, "10", 0.22]]}

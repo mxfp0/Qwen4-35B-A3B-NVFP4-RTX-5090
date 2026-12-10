@@ -1,0 +1,32 @@
+{
+ "suite": "concurrency",
+ "label": "tc-mxfp8",
+ "started_unix": 1796861728.2905035,
+ "duration_s": 17.437498331069946,
+ "runs": [
+  {
+   "streams": 1,
+   "aggregate_tok_s": 321.82564710008677,
+   "per_stream_tok_s": 325.9175445363764,
+   "ttft_p50_s": 0.0414019299996653
+  },
+  {
+   "streams": 2,
+   "aggregate_tok_s": 545.1664569253907,
+   "per_stream_tok_s": 284.13992051446746,
+   "ttft_p50_s": 0.11154306949993043
+  },
+  {
+   "streams": 4,
+   "aggregate_tok_s": 895.2460702843845,
+   "per_stream_tok_s": 232.05385919629288,
+   "ttft_p50_s": 0.035603744499894674
+  },
+  {
+   "streams": 8,
+   "aggregate_tok_s": 1345.8463977280337,
+   "per_stream_tok_s": 197.74875445539544,
+   "ttft_p50_s": 0.14911984750006013
+  }
+ ]
+}

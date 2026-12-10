@@ -1,0 +1,7 @@
+{"check": "text_reasoning", "pass": true, "content": "391", "reasoning_chars": 14, "usage": {"prompt_tokens": 37, "completion_tokens": 17, "total_tokens": 54, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 12}}, "seconds": 0.07}
+{"check": "thinking_off", "pass": true, "content": "Paris", "reasoning_chars": 0}
+{"check": "stream", "pass": true, "chunks": 312, "content": "Ten thousand small suns—\na river of little sparks\ncarving light from dark.", "reasoning_chars": 943, "usage": {"prompt_tokens": 29, "completion_tokens": 316, "total_tokens": 345, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 295}}}
+{"check": "tool_call", "pass": true, "tool_calls": [{"id": "call_f45e5943e03ae70700cda9b6bfb6cd0b", "type": "function", "function": {"name": "get_weather", "arguments": "{\"city\":\"Lisbon\"}"}}], "finish_reason": "tool_calls"}
+{"check": "tool_result_roundtrip", "pass": true, "content": "It's currently 19°C with clear skies in Lisbon. 🌞"}
+{"check": "image", "pass": true, "content": "red circle.", "usage": {"prompt_tokens": 100, "completion_tokens": 58, "total_tokens": 158, "prompt_tokens_details": {"cached_tokens": 0, "multimodal_tokens": {"image": 64}}, "completion_tokens_details": {"reasoning_tokens": 53}}}
+{"check": "concurrent", "pass": true, "results": [[2, "4", 0.29], [3, "6", 0.2], [4, "8", 0.16], [5, "10", 0.22]]}

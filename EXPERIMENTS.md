@@ -195,6 +195,60 @@ logits/greedy):
 
 ## What did not work (pruned — do not re-test without a new kernel/engine change)
 
+### Candidate checkpoint evaluation (December 9)
+
+- **`bottlecapai/ThinkingCap-Qwen4-35B-A3B-NVFP4` (`0a6ccbe9`, archived in [validation/2026-12-09](validation/2026-12-09/README.md)):**
+  Exported and benchmarked on the v7 Docker image (`C=8`, `SPEC=dflash2`,
+  `KV_FORMAT=nvfp4`) both as-is (BF16 dense) and with data-free online MXFP8
+  conversion of the 130 dense GDN/QSA projections
+  ([validation/2026-12-09/patch_online_mxfp8_dense.py](validation/2026-12-09/patch_online_mxfp8_dense.py)).
+  All 95,849 tensors pass `qwen38` validation cleanly (needing only the missing
+  `metadata.total_size` fallback fixed upstream in
+  `NVIDIA/hyperflare-inference#893`), and base DFlash2 transfers well (`2.47`
+  to `2.67` median agent accept length, `5.42` to `5.72` on `T=1` reasoning).
+  - **As-is (BF16 dense + `W4A16` MoE):** `815,552` KV tokens (`25.31 GiB`
+    loaded), `7/7` smoke, `9/9` needle, `9/10` tool/code (lone miss was exact
+    `1 3 [3]` in backticks), `197/200` GSM8K (`-15.5%` tokens), `-26.8%`
+    coding-agent reasoning chars (`2.1x` completed content), but `-29%` cold
+    prefill (`20.9K` vs. `29.8K` at `32K`) and `-20%` decode (`371` vs. `463`
+    pooled agent; `6.83–7.38` vs. `5.82–5.85 ms/step`).
+  - **With online MXFP8 on the 130 GDN/QSA projections (+ `W4A16` MoE):**
+    Shrunk GPU weights to `23.1 GiB` (`24.19 GiB` total), expanded `C=8` NVFP4
+    KV cache to **`997,568` tokens (`77` snaps)**, raised `32K` prefill to
+    `24.6K` (`1.34 s`, `+17.8%`) and `254K` to `22.4K` (`11.35 s`), raised
+    pooled agent decode to `409 tok/s` (`415` at `100K`, al `2.67`), `T=1`
+    decode to `312 / 501 / 838`, `T=0` step latency to `6.37–6.75 ms`, and
+    scored **`10/10`** on `tool_code_eval` (`5.00 s`, `-14.4%` reasoning chars),
+    `7/7` smoke, `9/9` needle, `196/200` GSM8K (`-10.6%` tokens), and `-28.3%`
+    agent reasoning chars (`2.15x` completed content).
+  - **Effective wall-clock math (`TC MXFP8` vs. `JMNI-Labs` v7):** Because raw
+    decode is `0.885x`–`0.980x` of v7 (`409` vs. `463` pooled agent, `415` vs.
+    `432` at `100K`, `838` vs. `867` `T=1` reasoning, `198` vs. `202` per-stream
+    at `C=8`), break-even is only `2.0%`–`11.5%` fewer tokens. At BottleCap's
+    `-29%` mean token reduction (matching our `-28.3%` agent reasoning cut),
+    `TC MXFP8` is `1.25x`–`1.38x` faster wall-clock (`1.67x`–`1.85x` at `-47%`),
+    with concrete turn wins like `32K refactor` (`0.53 s` vs. `3.72 s`, `7.0x`)
+    and `100K tool` (`0.19 s` vs. `0.68 s`, `3.6x`). `JMNI-Labs` still wins on
+    cold-prefill-dominated prompts (`-0.24 s` at `32K`, `-0.96 s` at `131K`)
+    and thinking-off / fixed-length outputs.
+  - **Paired 6-suite precision audit (`tc_mxfp8` vs. `tc_bf16` and vs. `JMNI-Labs` v7):**
+    Online MXFP8 dense is lossless vs. `tc_bf16` (`1,331` decode steps at
+    `M <= 24`: mean KL `0.0257`, median `0.00216`, JSD `0.0058`, top-1
+    `93.91%` / `98.67%` code, decode PPL `-0.146%` shared / `-0.114%` bounded;
+    exact tie at `239/260` canonical / `241/260 = 92.7%` verified). Against
+    `JMNI-Labs` v7 (`241/260` canonical / `244/260 = 93.8%` verified in
+    `156.0 s`), `tc_mxfp8` scored `241/260` verified in `167.8 s` (`30/30`
+    BFCL, `92/100` verified CRUXEval, `95/100` verified MATH-500 in `45.9 s`
+    vs. `50.0 s`, `24/30` AIME in `95.7 s` vs. `81.0 s` with `1` wrong vs. `0`
+    wrong on v7). The `-1.1 pp` accuracy delta matches BottleCap's reported
+    `-1.25 pp` ThinkingCap trade-off.
+  - **Decision and revisit criteria:** Keep `JMNI-Labs` v7 as default (higher
+    hard-task accuracy, faster 260-task batch, faster cold prefill, `C=16`);
+    `ThinkingCap + online MXFP8` (`C=8`, `997,568` KV) is verified as an opt-in
+    for warm-cache coding agents. Revisit for default promotion if a hybrid
+    MXFP8-dense + W4A4 NVFP4 checkpoint or higher-accuracy ThinkingCap finetune
+    is released.
+
 ### Hyperflare / SM120 kernel and flag experiments (December 5)
 
 - **Custom FlashInfer fork for `M > 24` MoE (`nvfp4_decode_tc` widened to `512` routed rows + `w4a16` multi-mode, `E401`):**
@@ -301,4 +355,7 @@ graph LR
   E303 --> S3CSF["S3 CSF scales (pruned, +5-9ms/step)"]
   E303 --> S3A16["S3-A16: v0.6.2+ + #170 + #218 (30.6K prefill, 432 agent)"]
   E303 --> S3TC["S3-TC DEFAULT (v3): nvfp4_decode_tc + #170 + #218, 479K KV, 491 agent (6.53ms), 197/200 GSM8K, 10/10 tools"]
+  S3TC --> V7["v7 DEFAULT: NVFP4 KV + #849/#851, 896K KV, 463 agent (5.82ms), 29.8K prefill"]
+  V7 --> TC["ThinkingCap NVFP4 BF16-dense (pruned): C=8, 816K KV, -16-27% tokens, 371 agent / 20.9K prefill"]
+  TC --> TCMX["ThinkingCap + online MXFP8 dense (opt-in, C=8, W4A16): 998K KV, 409 agent (6.37ms), 24.6K prefill, 10/10 tools, 241/260 verified (-0.15% PPL vs BF16)"]
 ```
