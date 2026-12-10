@@ -45,7 +45,7 @@ ARG HYPERFLARE_PR736_REV=bb64202f99fad460208d372478cb7f27ef715170
 
 COPY patches/inference_pr736_merge.patch /opt/patches/inference_pr736_merge.patch
 
-# Clone Hyperflare main (incl. merged #812, #814, #715, #726, #849, #851) and merge pinned PR #736 (VMM snapshot zeroing)
+# Clone Hyperflare main (incl. merged #715, #726, #849, #851, #867, #890) and merge pinned PR #736 (VMM snapshot zeroing)
 RUN git clone --filter=blob:none "${HYPERFLARE_REPO}" /opt/hyperflare-inference \
     && cd /opt/hyperflare-inference \
     && git config user.name "build" && git config user.email "build@local" \

@@ -197,7 +197,7 @@ diff --git a/helios/src/server/runtime/phase_tests.rs b/helios/src/server/runtim
 index a974582ff..28794476f 100644
 --- a/helios/src/server/runtime/phase_tests.rs
 +++ b/helios/src/server/runtime/phase_tests.rs
-@@ -13925,3 +13925,152 @@ fn tml_frame_guard_multi_slot_concurrent_transitions_and_validate_prompt_rejecti
+@@ -13925,3 +13925,159 @@ fn tml_frame_guard_multi_slot_concurrent_transitions_and_validate_prompt_rejecti
      assert!(!t1.contains(&4));
      assert!(!t1.contains(&ids.json_call));
  }
@@ -325,19 +325,26 @@ index a974582ff..28794476f 100644
 +        );
 +
 +        if !inject_zero_error {
-+            assert!(result.is_ok(), "unexpected admission result: {result:?}");
++            if let Err(err) = &result {
++                panic!("unexpected admission result: {err:?}");
++            }
 +        }
 +        let mut actual_zeroed = zeroed_pages.borrow().clone();
 +        actual_zeroed.sort_unstable();
 +        let expected_reclaimed: Vec<u32> = (4..16).collect();
-+        assert_eq!(actual_zeroed, expected_reclaimed, "result={result:?}");
++        assert_eq!(actual_zeroed, expected_reclaimed, "is_ok={}", result.is_ok());
 +        assert!(worker.scheduler.take_reclaimed_snapshot_pages().is_empty());
 +        if inject_zero_error {
 +            assert!(result.is_err());
 +            assert_eq!(*events.borrow(), vec!["zero"]);
 +            assert!(store.inner.fetched.is_empty());
 +        } else {
-+            let (_handle, outcome) = result.unwrap();
++            let outcome = match result.unwrap_or_else(|err| panic!("unexpected err: {err:?}")) {
++                HostAdmission::Admitted(_handle, outcome) => outcome,
++                HostAdmission::DeferredStoreInbound => {
++                    panic!("expected HostAdmission::Admitted, got DeferredStoreInbound")
++                }
++            };
 +            assert_eq!(outcome, Some(crate::offload::LookupOutcome::Admitted));
 +            assert_eq!(*events.borrow(), vec!["zero", "fetch"]);
 +            assert_eq!(store.inner.fetched.len(), 1);
