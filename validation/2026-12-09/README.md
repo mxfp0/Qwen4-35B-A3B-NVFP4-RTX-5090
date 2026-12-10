@@ -38,6 +38,25 @@ Evaluation of [bottlecapai/ThinkingCap-Qwen4-35B-A3B-NVFP4](https://huggingface.
 | GSM8K-200 (`T=0`) | `197/200` (`21.97 s` @ `C=16`, `43,699` tok, avg `218.5`) | `197/200` (`26.83 s` @ `C=8`, `36,908` tok, avg `184.5`, `-15.5%`) | `196/200` (`26.63 s` @ `C=8`, `39,048` tok, avg `195.2`, `-10.6%`) |
 | Smoke / Needle (`32K / 128K / 254K`) | `7/7` / `9/9` (`1.18 / 4.55 / 9.63 s`) | `7/7` / `9/9` (`1.66 / 6.43 / 13.29 s`) | `7/7` / `9/9` (`1.42 / 5.51 / 11.48 s`) |
 
+## Effective wall-clock speed and break-even (`ThinkingCap + online MXFP8` vs. `JMNI-Labs` v7)
+
+Effective wall-clock speedup is `(tok/s_TC / tok/s_JMNI) / (1 - token_reduction)`. With online MXFP8 dense projections, ThinkingCap breaks even once it uses `2.0%` to `13.7%` fewer tokens:
+
+| Regime | Raw speed ratio (`TC / JMNI`) | Break-even reduction | Effective speed at `-15%` tokens | Effective speed at `-29%` tokens (mean) | Effective speed at `-47%` tokens (heavy reasoning) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Coding-agent pooled (`409` vs. `463`) | `0.885x` | `11.5%` | `1.04x` | `1.25x` | `1.67x` |
+| Coding-agent at `100K` (`415` vs. `432`) | `0.961x` | `3.9%` | `1.13x` | `1.35x` | `1.81x` |
+| `T=1` reasoning (`838` vs. `867`) | `0.967x` | `3.3%` | `1.14x` | `1.36x` | `1.82x` |
+| `T=0` code (`399` vs. `436`) | `0.915x` | `8.5%` | `1.08x` | `1.29x` | `1.73x` |
+| `C=8` per-stream (`198` vs. `202`) | `0.980x` | `2.0%` | `1.15x` | `1.38x` | `1.85x` |
+
+Paired token reductions observed in our local runs:
+- **GSM8K-200 (`T=0`, short ~200-tok math):** `-10.6%` total tokens on `TC MXFP8` (`39,048` vs. `43,699`; fewer on `143/200` problems; `-15.5%` on `TC BF16`).
+- **Tool + code eval (10 tasks):** `-14.4%` reasoning chars (`4,434` vs. `5,182`), tied wall-clock (`5.00 s` vs. `4.97 s`) while passing `10/10` vs. `9/10`.
+- **Coding-agent (`repeat 0`, 15 turns, `max_tokens=2048`):** `-28.3%` reasoning chars (`51,545` vs. `71,841`), fewer cap-outs (`7/15` vs. `10/15`), and `2.15x` more completed answer/code output (`29,342` vs. `13,647` chars). Concrete turn-level wins: `32K refactor` `0.53 s` (`221` tok) vs. `3.72 s` (`2,048` cap, `7.0x`), `100K tool` `0.19 s` (`82` tok) vs. `0.68 s` (`270` tok, `3.6x`), `32K diff` `3.01 s` (`1,109` tok) vs. `4.77 s` (`2,048` cap, `1.6x`).
+
+`JMNI-Labs` remains faster on cold-prefill-dominated turns (`-0.24 s` at `32K`, `-0.96 s` at `131K`, `-1.81 s` at `254K`) and on thinking-off or fixed-length generation where output token counts are equal.
+
 ## Analysis and revisit path
 
 - **Online MXFP8 dense works well and is data-free:** It reclaims `1.15 GiB` of VRAM (`815,552 -> 997,568` KV tokens at `C=8`), raises cold prefill by `+17%` to `+18%` (`20.9K -> 24.6K` at `32K`), raises pooled coding-agent decode by `+10.5%` (`371 -> 409 tok/s`, matching v7's `2.67` accept length and reaching `415 tok/s` at `100K`), and passes `10/10` on `tool_code_eval.py` (`7/7` smoke, `9/9` needle).

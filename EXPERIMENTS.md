@@ -221,6 +221,16 @@ logits/greedy):
     scored **`10/10`** on `tool_code_eval` (`5.00 s`, `-14.4%` reasoning chars),
     `7/7` smoke, `9/9` needle, `196/200` GSM8K (`-10.6%` tokens), and `-28.3%`
     agent reasoning chars (`2.15x` completed content).
+  - **Effective wall-clock math (`TC MXFP8` vs. `JMNI-Labs` v7):** Because raw
+    decode is `0.885x`–`0.980x` of v7 (`409` vs. `463` pooled agent, `415` vs.
+    `432` at `100K`, `838` vs. `867` `T=1` reasoning, `198` vs. `202` per-stream
+    at `C=8`), break-even is only `2.0%`–`11.5%` fewer tokens. At BottleCap's
+    `-29%` mean token reduction (matching our `-28.3%` agent reasoning cut),
+    `TC MXFP8` is `1.25x`–`1.38x` faster wall-clock (`1.67x`–`1.85x` at `-47%`),
+    with concrete turn wins like `32K refactor` (`0.53 s` vs. `3.72 s`, `7.0x`)
+    and `100K tool` (`0.19 s` vs. `0.68 s`, `3.6x`). `JMNI-Labs` still wins on
+    cold-prefill-dominated prompts (`-0.24 s` at `32K`, `-0.96 s` at `131K`)
+    and thinking-off / fixed-length outputs.
   - **Remaining gap and revisit criteria:** The remaining `~5.2K` prefill and
     `~0.6–0.9 ms/step` decode gap vs. `JMNI-Labs` is purely `W4A16` vs. `W4A4`
     routed MoE (which trades speed for `W4A16`'s `-1.08%` lower decode PPL).
