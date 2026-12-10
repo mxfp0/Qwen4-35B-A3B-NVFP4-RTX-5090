@@ -76,6 +76,8 @@ Standard 6-suite non-executing audit (`T=0`, `C=1` for `logits`/`greedy`, `worke
 
 Hand-verified formatting misses: `tc_mxfp8` produced exact `{}` on CRUXEval `sample_166` (extra `[/ANSWER]` wrapper) and exact `(6, 31, -1)` on MATH-500 `956.json` with a `(p,q,r) = ` prefix; `tc_bf16` produced exact strings on CRUXEval `sample_2` and `sample_186` with closing-tag typos.
 
+Wall-clock split: across the 230 non-AIME tasks (`BFCL + CRUXEval + MATH-500`), `tc_mxfp8` was faster than `JMNI-Labs` v7 (`72.1 s` vs. `75.0 s`). The entire `+11.8 s` total gap (`167.8 s` vs. `156.0 s`) comes from AIME 2024 (`+14.7 s`), where both models still had 5–6 problems hit the `16,384`-token cap and long tail stragglers ran at low batch where W4A4 decode finishes sooner.
+
 ## Analysis and revisit path
 
 - **Online MXFP8 dense is lossless and data-free:** It causes zero perplexity degradation (`-0.146%` decode PPL, `0.0257` mean KL, `98.67%` code top-1, exact `241/260` tie vs. `tc_bf16`) while reclaiming `1.15 GiB` VRAM (`815,552 -> 997,568` KV tokens at `C=8`), raising cold prefill by `+17%` to `+18%`, and raising pooled coding-agent decode by `+10.5%` (`371 -> 409 tok/s`, matching v7's `2.67` accept length and passing `10/10` on `tool_code_eval.py`).
