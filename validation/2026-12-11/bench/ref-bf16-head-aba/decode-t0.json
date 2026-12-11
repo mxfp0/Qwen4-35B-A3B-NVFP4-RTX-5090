@@ -1,0 +1,128 @@
+{
+  "prose": {
+    "median_tok_s": 351.5,
+    "median_step_ms": 5.685,
+    "accept_len": 2.0,
+    "runs": [
+      {
+        "tokens": 1024,
+        "tok_s": 336.7,
+        "rounds": 538,
+        "step_ms": 5.648,
+        "accept_len": 1.903
+      },
+      {
+        "tokens": 1024,
+        "tok_s": 351.5,
+        "rounds": 512,
+        "step_ms": 5.685,
+        "accept_len": 2.0
+      },
+      {
+        "tokens": 1024,
+        "tok_s": 377.5,
+        "rounds": 474,
+        "step_ms": 5.717,
+        "accept_len": 2.16
+      },
+      {
+        "tokens": 1024,
+        "tok_s": 385.2,
+        "rounds": 467,
+        "step_ms": 5.687,
+        "accept_len": 2.193
+      },
+      {
+        "tokens": 1024,
+        "tok_s": 342.4,
+        "rounds": 526,
+        "step_ms": 5.68,
+        "accept_len": 1.947
+      }
+    ]
+  },
+  "code": {
+    "median_tok_s": 472.7,
+    "median_step_ms": 6.201,
+    "accept_len": 2.934,
+    "runs": [
+      {
+        "tokens": 1024,
+        "tok_s": 524.1,
+        "rounds": 315,
+        "step_ms": 6.196,
+        "accept_len": 3.251
+      },
+      {
+        "tokens": 1024,
+        "tok_s": 669.9,
+        "rounds": 245,
+        "step_ms": 6.233,
+        "accept_len": 4.18
+      },
+      {
+        "tokens": 1024,
+        "tok_s": 472.7,
+        "rounds": 349,
+        "step_ms": 6.201,
+        "accept_len": 2.934
+      },
+      {
+        "tokens": 1024,
+        "tok_s": 454.3,
+        "rounds": 369,
+        "step_ms": 6.103,
+        "accept_len": 2.775
+      },
+      {
+        "tokens": 1024,
+        "tok_s": 459.3,
+        "rounds": 358,
+        "step_ms": 6.222,
+        "accept_len": 2.86
+      }
+    ]
+  },
+  "math": {
+    "median_tok_s": 902.1,
+    "median_step_ms": 6.167,
+    "accept_len": 5.565,
+    "runs": [
+      {
+        "tokens": 1024,
+        "tok_s": 957.9,
+        "rounds": 173,
+        "step_ms": 6.173,
+        "accept_len": 5.919
+      },
+      {
+        "tokens": 1024,
+        "tok_s": 894.1,
+        "rounds": 186,
+        "step_ms": 6.152,
+        "accept_len": 5.505
+      },
+      {
+        "tokens": 1024,
+        "tok_s": 902.1,
+        "rounds": 184,
+        "step_ms": 6.163,
+        "accept_len": 5.565
+      },
+      {
+        "tokens": 1024,
+        "tok_s": 973.0,
+        "rounds": 170,
+        "step_ms": 6.185,
+        "accept_len": 6.024
+      },
+      {
+        "tokens": 1024,
+        "tok_s": 877.7,
+        "rounds": 189,
+        "step_ms": 6.167,
+        "accept_len": 5.418
+      }
+    ]
+  }
+}

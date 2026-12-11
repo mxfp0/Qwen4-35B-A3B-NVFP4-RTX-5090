@@ -1,0 +1,565 @@
+diff --git a/hyperflare_recipes/components/dflash2.py b/hyperflare_recipes/components/dflash2.py
+index d1867963b..9ec68298b 100644
+--- a/hyperflare_recipes/components/dflash2.py
++++ b/hyperflare_recipes/components/dflash2.py
+@@ -473,7 +473,7 @@ class PreparedDraft:
+                  shortlist_only=False, shortlist_runtime=None,
+                  logit_slice: tuple[int, int] | None = None,
+                  selector_softcap_mode="before_correction", valid_vocabulary=None,
+-                 embedding_norm_weight=None):
++                 embedding_norm_weight=None, head_activation_mode="a16"):
+         if selector_softcap_mode not in ("before_correction", "after_correction"):
+             raise ValueError(f"unsupported DFlash2 selector softcap mode: {selector_softcap_mode!r}")
+         rows = metadata.starts.numel()
+@@ -544,7 +544,7 @@ class PreparedDraft:
+                 raise ValueError("distributed DFlash2 shortlist selection requires shortlist_runtime")
+             self.head = PreparedVocabularyProjection(head_hidden, head, head_local_logits, head_local_logits,
+                 runtime=None, coordinator=coordinator, session=session, name=name + ".head",
+-                activation_mode="a16", workspace=workspace, gather=False).functional(session=session)
++                activation_mode=head_activation_mode, workspace=workspace, gather=False).functional(session=session)
+             self.vocab_offset = persistent_copy(torch.tensor(
+                 weights.shard.rank * scratch.local_vocabulary_size, dtype=torch.int32, device=embedding.device))
+             if self.world_size > 1:
+@@ -561,7 +561,7 @@ class PreparedDraft:
+         else:
+             self.head = PreparedVocabularyProjection(head_hidden, head, head_local_logits, head_gathered_logits,
+                 runtime=vocabulary_runtime, coordinator=coordinator, session=session, name=name + ".head",
+-                activation_mode="a16", workspace=workspace).functional(session=session)
++                activation_mode=head_activation_mode, workspace=workspace).functional(session=session)
+             self.vocab_offset = None
+             self.shortlist_cols = 0
+             self.shortlist_gather = None
+diff --git a/hyperflare_recipes/components/dflash2_preparation.py b/hyperflare_recipes/components/dflash2_preparation.py
+index 0a935994b..7ea27f31a 100644
+--- a/hyperflare_recipes/components/dflash2_preparation.py
++++ b/hyperflare_recipes/components/dflash2_preparation.py
+@@ -22,7 +22,7 @@ class DFlash2Preparation:
+                  vocabulary_top_k=None, target_topk_runtime=None, logprob_runtime=None,
+                  final_logit_softcapping=None, selector_softcap_mode="before_correction",
+                  valid_vocabulary=None, embedding_norm_weight=None,
+-                 ):
++                 head_activation_mode="a16"):
+         width = verification_width if study_width is None else study_width
+         if type(width) is not int or not 1 <= width <= 16:
+             raise ValueError("DFlash2 verification capacity must be an integer in [1,16]")
+@@ -48,7 +48,8 @@ class DFlash2Preparation:
+                 selector_softcap_mode=selector_softcap_mode, valid_vocabulary=valid_vocabulary,
+                 embedding_norm_weight=embedding_norm_weight,
+                 embedding_runtime=gather_runtime, examples=self.examples,
+-                shortlist_only=shortlist_only, shortlist_runtime=shortlist_runtime), markov=None)
++                shortlist_only=shortlist_only, shortlist_runtime=shortlist_runtime,
++                head_activation_mode=head_activation_mode), markov=None)
+         self.rng = SpeculativeRngState.allocate(pool.backing.device, capacity=requests.capacity)
+         self.generation, self.offset = torch.zeros_like(requests.generation), torch.zeros_like(requests.generation)
+         block_size = width if block_size is None else block_size
+diff --git a/hyperflare_recipes/parameters.py b/hyperflare_recipes/parameters.py
+index cdc4ae596..e565574de 100644
+--- a/hyperflare_recipes/parameters.py
++++ b/hyperflare_recipes/parameters.py
+@@ -19,6 +19,14 @@ from ignition.parameters import (
+ )
+ 
+ 
++def mxfp8_packed_bytes(rows: int, cols: int) -> int:
++    """Device bytes for one packed MXFP8 linear weight (E4M3 values plus row-major and MMA-swizzled UE8M0 scales)."""
++    if rows <= 0 or cols <= 0 or rows % 128 != 0 or cols % 128 != 0:
++        raise ValueError("packed MXFP8 linear weights require positive 128-aligned dimensions")
++    values = rows * cols
++    return values + 2 * (values // 32)
++
++
+ @dataclass(frozen=True)
+ class NativeDenseActivationsParameters(ParameterGroup):
+     """Quantized activation override for dense projections."""
+diff --git a/hyperflare_recipes/recipes/deepseek41/config.py b/hyperflare_recipes/recipes/deepseek41/config.py
+index fffe34b10..c2ebce519 100644
+--- a/hyperflare_recipes/recipes/deepseek41/config.py
++++ b/hyperflare_recipes/recipes/deepseek41/config.py
+@@ -8,6 +8,8 @@ import json
+ from dataclasses import dataclass
+ from pathlib import Path
+ 
++from hyperflare_recipes.parameters import mxfp8_packed_bytes
++
+ 
+ @dataclass(frozen=True)
+ class CacheSource:
+@@ -86,13 +88,6 @@ def row_shard_attention_encoder_layers(config):
+     return tuple(range(stop))
+ 
+ 
+-def _mxfp8_packed_bytes(rows: int, cols: int) -> int:
+-    if rows <= 0 or cols <= 0 or rows % 128 != 0 or cols % 128 != 0:
+-        raise ValueError("replicated MXFP8 attention projections require positive 128-aligned dimensions")
+-    values = rows * cols
+-    return values + 2 * (values // 32)
+-
+-
+ def replicated_attention_layer_bytes(text=TEXT_GEOMETRY) -> int:
+     """Per-rank device bytes for one layer's replicated MXFP8 projections and FP32 sinks.
+ 
+@@ -103,9 +98,9 @@ def replicated_attention_layer_bytes(text=TEXT_GEOMETRY) -> int:
+     heads_dim = text["num_attention_heads"] * text["head_dim"]
+     groups_rank = text["o_groups"] * text["o_lora_rank"]
+     group_width = heads_dim // text["o_groups"]
+-    q_b_bytes = _mxfp8_packed_bytes(heads_dim, text["q_lora_rank"])
+-    wo_a_bytes = _mxfp8_packed_bytes(groups_rank, group_width)
+-    wo_b_bytes = _mxfp8_packed_bytes(text["hidden_size"], groups_rank)
++    q_b_bytes = mxfp8_packed_bytes(heads_dim, text["q_lora_rank"])
++    wo_a_bytes = mxfp8_packed_bytes(groups_rank, group_width)
++    wo_b_bytes = mxfp8_packed_bytes(text["hidden_size"], groups_rank)
+     sink_bytes = text["num_attention_heads"] * 4
+     return q_b_bytes + wo_a_bytes + wo_b_bytes + sink_bytes
+ 
+diff --git a/hyperflare_recipes/recipes/qwen38/bootstrap.py b/hyperflare_recipes/recipes/qwen38/bootstrap.py
+index ab51a4fb3..953cd1da8 100644
+--- a/hyperflare_recipes/recipes/qwen38/bootstrap.py
++++ b/hyperflare_recipes/recipes/qwen38/bootstrap.py
+@@ -152,6 +152,10 @@ class PreparationConfig(BasePreparationConfig):
+     def mtp_expert_quantization(self) -> str | None:
+         return self.parameters.mtp_expert_quantization
+ 
++    @property
++    def target_head_quantization(self) -> str | None:
++        return self.parameters.target_head_quantization
++
+     @property
+     def stream_overlap(self) -> bool:
+         return self.parameters.stream_overlap.enabled
+@@ -194,6 +198,8 @@ class PreparationConfig(BasePreparationConfig):
+             raise ValueError("--expert-scale-compression cannot accompany tiered MoE offload")
+         if self.mtp_expert_quantization is not None and (not self.mtp or self.speculative_method != "mtp"):
+             raise ValueError("--mtp-expert-quantization requires MTP speculation")
++        if self.target_head_quantization not in (None, "mxfp8"):
++            raise ValueError("target head quantization must be mxfp8")
+         if (self.online_mxfp8 or self.draft_head_quantization is not None) and (
+                 not self.mtp or self.speculative_method != "dflash2"):
+             raise ValueError("Flash Next online MXFP8 and draft head conversion require DFlash2")
+@@ -368,7 +374,9 @@ def _identity(manifest, world_size=1, *, config=None, draft_config=None, steerin
+         value["arithmetic"] = dict(native_dense_activations=config.native_dense_activations,
+             force_moe_decode_a16=config.force_moe_decode_a16,
+             expert_scale_compression=config.expert_scale_compression,
+-            shard_hyperconnections=config.shard_hyperconnections)
++            shard_hyperconnections=config.shard_hyperconnections,
++            **({} if config.target_head_quantization is None else {
++                "target_head_quantization": config.target_head_quantization}))
+         if config.tiered_moe_offload.enabled:
+             from hyperflare_recipes.components.tiered_moe_offload import TieredMoeAttachment
+ 
+@@ -659,6 +667,10 @@ def _prepare_model(snapshot: Path, config: PreparationConfig | None = None, *, t
+     torch.cuda.set_device(device)
+     with phase(progress, "Inspect checkpoint"):
+         manifest = inspect_qwen38_checkpoint(snapshot)
++    if config.draft_head_quantization is not None and "lm_head" in (manifest.quantized_layers or ()):
++        raise ValueError("draft head conversion requires BF16 checkpoint vocabulary weights")
++    if config.target_head_quantization is not None and "lm_head" in (manifest.quantized_layers or ()):
++        raise ValueError("vocabulary head conversion requires BF16 checkpoint vocabulary weights")
+     g = manifest.geometry
+     # Loading, construction and tuning free most of what they allocate; a transient core pool returns
+     # that memory to the device once tuning completes, before compiled forwards are bound.
+@@ -693,7 +705,8 @@ def _prepare_model(snapshot: Path, config: PreparationConfig | None = None, *, t
+         tiered_packer=tiered.packer,
+         include_replicated_row_shard=include_replicated_row_shard,
+         steering_sidecar=config.steering_sidecar,
+-        online_mxfp8=target_online_mxfp8)
++        online_mxfp8=target_online_mxfp8,
++        target_head_quantization=config.target_head_quantization)
+     tiered.bind_weights(weights, device=device, core_storage=core_storage)
+     has_steering = getattr(weights, "steering", None) is not None
+     steering_hex = weights.steering.sha256.hex() if has_steering else None
+@@ -705,12 +718,17 @@ def _prepare_model(snapshot: Path, config: PreparationConfig | None = None, *, t
+     has_mtp = config.mtp and config.speculative_method == "mtp"
+     has_dflash = config.mtp and config.speculative_method == "dflash2"
+     draft_config = draft_weights = draft_head = draft_embedding = None
++    if config.target_head_quantization is not None and (
++        not isinstance(weights.target_lm_head, torch.Tensor)
++        or weights.target_lm_head.dtype != torch.bfloat16
++    ):
++        raise ValueError("vocabulary head conversion requires BF16 checkpoint vocabulary weights")
+     if has_mtp:
+         from .mtp_weights import MTPWeights
+ 
+         mtp_weights = MTPWeights.load(manifest, device,
+             embedding_weight=weights.tree.model.language_model.embed_tokens.weight,
+-            lm_head_weight=weights.tree.lm_head.weight, progress=progress, shard=shard,
++            lm_head_weight=weights.target_lm_head, progress=progress, shard=shard,
+             shard_hyperconnections=config.shard_hyperconnections,
+             expert_quantization=config.mtp_expert_quantization)
+     if has_dflash:
+@@ -727,21 +745,30 @@ def _prepare_model(snapshot: Path, config: PreparationConfig | None = None, *, t
+         if config.draft_head_quantization is not None:
+             from hyperflare_recipes.components.vocabulary import mxfp8_draft_head, nvfp4_draft_head
+ 
+-            head = weights.tree.lm_head.weight
+-            if head.dtype != torch.bfloat16:
++            head = weights.target_lm_head
++            if not isinstance(head, torch.Tensor) or head.dtype != torch.bfloat16:
+                 raise ValueError("draft head conversion requires BF16 checkpoint vocabulary weights")
+             converters = {"mxfp8": mxfp8_draft_head, "nvfp4": nvfp4_draft_head}
+             draft_head = converters[config.draft_head_quantization](head)
+             del head
+-    if target_online_mxfp8 and weights.tree.lm_head.weight.dtype == torch.bfloat16:
++    if (
++        (config.target_head_quantization is not None or target_online_mxfp8)
++        and weights.lm_head is None
++        and weights.tree.lm_head.weight.dtype == torch.bfloat16
++    ):
+         from hyperflare_recipes.components.vocabulary import mxfp8_draft_head
+ 
+         bf16_head = weights.tree.lm_head.weight
+         bf16_head_bytes = bf16_head.nbytes
+         reused_draft_head = config.draft_head_quantization == "mxfp8" and draft_head is not None
+         target_head = draft_head if reused_draft_head else mxfp8_draft_head(bf16_head)
+-        if has_dflash and draft_head is None:
++        if has_dflash and draft_head is None and config.target_head_quantization is None:
+             draft_head = target_head
++        if mtp_weights is not None:
++            # Release the transient BF16 head before deleting it; classic MTP drafts
++            # through its NVFP4 draft_head, and clearing lm_head keeps each MXFP8
++            # target-head leaf declared once under weights.lm_head.
++            mtp_weights = replace(mtp_weights, lm_head=None)
+         scale_mma = getattr(target_head.weight, "scale_mma", None)
+         # draft_head (if pre-allocated above) is outside ModelWeights.load's accounting,
+         # so add target_head's MXFP8 footprint unconditionally when replacing BF16 lm_head.
+@@ -813,7 +840,9 @@ def _prepare_model(snapshot: Path, config: PreparationConfig | None = None, *, t
+                       if config.online_mxfp8_scope != "all" else {}),
+                    **({"expert_scale_compression": config.expert_scale_compression}
+                       if config.expert_scale_compression is not None else {}),
+-                   **({"steering_sidecar_sha256": steering_hex} if steering_hex is not None else {})},
++                   **({"steering_sidecar_sha256": steering_hex} if steering_hex is not None else {}),
++                   **({} if config.target_head_quantization is None else {
++                       "target_head_quantization": config.target_head_quantization})},
+         forward_namespace=tiered.identity_fields(),
+         headroom_bytes=config.headroom_bytes, benchmark_storage=core_storage)
+     session.__enter__()
+@@ -1176,7 +1205,8 @@ def _prepare_model(snapshot: Path, config: PreparationConfig | None = None, *, t
+             "compiled_decoder": compile_decoder, "rank": rank, "world_size": shard.world_size,
+             "shard_hyperconnections": config.shard_hyperconnections,
+             "force_moe_decode_a16": config.force_moe_decode_a16,
+-            "expert_scale_compression": config.expert_scale_compression}
++            "expert_scale_compression": config.expert_scale_compression,
++            "target_head_quantization": config.target_head_quantization}
+         if scoring is not None:
+             memory.update(scoring.memory_report())
+         if speculation is not None:
+diff --git a/hyperflare_recipes/recipes/qwen38/checkpoint.py b/hyperflare_recipes/recipes/qwen38/checkpoint.py
+index abd3d7651..65ca48cca 100644
+--- a/hyperflare_recipes/recipes/qwen38/checkpoint.py
++++ b/hyperflare_recipes/recipes/qwen38/checkpoint.py
+@@ -529,9 +529,15 @@ def _validate_config_and_quantization(config: dict) -> tuple[QwenGeometry, dict[
+                     raise CheckpointError(
+                         f"{name}: Qwen dense projections do not support {storage} storage"
+                     )
++        if "lm_head" in actual:
++            storage = linear_format(actual, "lm_head")
++            if storage != "mxfp8":
++                raise CheckpointError(
++                    f"lm_head: Qwen vocabulary head only supports BF16 or MXFP8 storage, got {storage}"
++                )
+     except ValueError as exc:
+         raise CheckpointError(str(exc)) from exc
+-    extra = actual.keys() - expected.keys()
++    extra = actual.keys() - expected.keys() - {"lm_head"}
+     if extra:
+         raise CheckpointError(f"unmapped quantization entry: {min(extra)}")
+     return geometry, actual
+diff --git a/hyperflare_recipes/recipes/qwen38/checkpoint_schema.py b/hyperflare_recipes/recipes/qwen38/checkpoint_schema.py
+index d42d5a829..4ad9bc6d8 100644
+--- a/hyperflare_recipes/recipes/qwen38/checkpoint_schema.py
++++ b/hyperflare_recipes/recipes/qwen38/checkpoint_schema.py
+@@ -280,7 +280,7 @@ def expected_tensors(quantization=None, geometry: QwenGeometry = QWEN38_GEOMETRY
+     residual = geometry.residual_width
+     compressed = _is_compressed_tensors_map(quantization)
+     allow_bf16 = not geometry.strict_frontend_hashes or compressed
+-    yield from _linear("lm_head", geometry.vocab_size, hidden)
++    yield from _linear("lm_head", geometry.vocab_size, hidden, quantization=quantization, allow_unquantized=True)
+     yield from _linear(f"{TEXT_PREFIX}.embed_tokens", geometry.vocab_size, hidden)
+     yield from _hyperconnection(
+         f"{TEXT_PREFIX}.hyper_connection_mixer", geometry, block=False, allow_bf16_norm=compressed
+diff --git a/hyperflare_recipes/recipes/qwen38/decoder.py b/hyperflare_recipes/recipes/qwen38/decoder.py
+index 83341288f..f76d80c0a 100644
+--- a/hyperflare_recipes/recipes/qwen38/decoder.py
++++ b/hyperflare_recipes/recipes/qwen38/decoder.py
+@@ -103,7 +103,8 @@ class ModelWeights:
+              expert_scale_compression: str | None = None,
+              tiered_packer=None, include_replicated_row_shard: bool | None = None,
+              steering_sidecar: str | None = None,
+-             online_mxfp8: bool = False) -> ModelWeights:
++             online_mxfp8: bool = False,
++             target_head_quantization: str | None = None) -> ModelWeights:
+         device = torch.device(device)
+         if device.type != "cuda":
+             raise ValueError("model weights require a CUDA device")
+@@ -168,7 +169,17 @@ class ModelWeights:
+                 packed_down_projection(tree.get_submodule(prefix))
+ 
+             parameters((f"{TEXT_PREFIX}.embed_tokens.weight",))
+-            parameters(("lm_head.weight",), (slice(*shard.partition(g.vocab_size)),), temporary=online_mxfp8)
++            lm_head_is_quantized = "lm_head" in (getattr(manifest, "quantized_layers", None) or ())
++            head = loader.load_linear(
++                "lm_head",
++                rows=shard.partition(g.vocab_size),
++                temporary=(online_mxfp8 or target_head_quantization is not None) and not lm_head_is_quantized,
++            )
++            if isinstance(head, torch.Tensor):
++                tree.get_submodule("lm_head").weight = torch.nn.Parameter(head, requires_grad=False)
++                packed_head = None
++            else:
++                packed_head = head
+             hyperconnection(f"{TEXT_PREFIX}.hyper_connection_mixer")
+             for layer in range(g.num_hidden_layers):
+                 prefix = f"{TEXT_PREFIX}.layers.{layer}"
+@@ -227,7 +238,7 @@ class ModelWeights:
+             steering_sidecar, device, hidden_size=g.hidden_size, layer_count=len(layers)
+         )
+         return cls(tree, tuple(layers), vision,
+-                   allocated_tensor_bytes(device) - before, shard, g, steering)
++                   allocated_tensor_bytes(device) - before, shard, g, steering, packed_head)
+ 
+ 
+ @dataclass(frozen=True)
+diff --git a/hyperflare_recipes/recipes/qwen38/dflash.py b/hyperflare_recipes/recipes/qwen38/dflash.py
+index f198a68fc..bda149039 100644
+--- a/hyperflare_recipes/recipes/qwen38/dflash.py
++++ b/hyperflare_recipes/recipes/qwen38/dflash.py
+@@ -260,7 +260,8 @@ class SpeculativePreparation(DFlash2Preparation):
+             result_runtime=result_runtime, shortlist_runtime=shortlist_runtime,
+             block_proposal_broadcast=block_proposal_broadcast, shortlist_only=shortlist_only,
+             vocabulary_top_k=vocabulary_top_k, target_topk_runtime=target_topk_runtime,
+-            logprob_runtime=logprob_runtime)
++            logprob_runtime=logprob_runtime,
++            head_activation_mode="a16" if draft_head is not None else "auto")
+ 
+     def buffers(self):
+         return {}
+diff --git a/hyperflare_recipes/recipes/qwen38/mtp.py b/hyperflare_recipes/recipes/qwen38/mtp.py
+index 1da9100b1..6a67794f3 100644
+--- a/hyperflare_recipes/recipes/qwen38/mtp.py
++++ b/hyperflare_recipes/recipes/qwen38/mtp.py
+@@ -230,19 +230,25 @@ class PreparedMTP:
+                     session=session, coordinator=coordinator, name=f"{name}.moe_reduce",
+                     has_addend=not getattr(self.moe.experts, "reduces_into_shared", False)),
+             )
+-        if vocabulary_runtime is None and weights.draft_head is not None:
+-            self.lm_head = QuantizedProjection(scratch.selected_hidden, weights.draft_head, scratch.logits,
+-                                               session=session, name=f"{name}.lm_head", activation_mode="a16", workspace=workspace)
+-        elif vocabulary_runtime is None:
+-            self.lm_head = UnquantizedProjection(scratch.selected_hidden, weights.lm_head, scratch.logits,
+-                                         session=session, name=f"{name}.lm_head")
++        head = weights.draft_head if weights.draft_head is not None else weights.lm_head
++        head_activation_mode = "a16" if weights.draft_head is not None else "auto"
++        if vocabulary_runtime is None:
++            if weights.draft_head is not None or (
++                not isinstance(head, torch.Tensor) and hasattr(head, "out_features")
++            ):
++                self.lm_head = QuantizedProjection(scratch.selected_hidden, head, scratch.logits,
++                    session=session, name=f"{name}.lm_head",
++                    activation_mode=head_activation_mode, workspace=workspace)
++            else:
++                self.lm_head = UnquantizedProjection(scratch.selected_hidden, head, scratch.logits,
++                    session=session, name=f"{name}.lm_head")
+         else:
+             from hyperflare_recipes.components.vocabulary import PreparedVocabularyProjection
+ 
+-            head = weights.draft_head if weights.draft_head is not None else weights.lm_head
+             self.lm_head = PreparedVocabularyProjection(scratch.selected_hidden, head,
+                 scratch.local_logits, scratch.logits, runtime=vocabulary_runtime, session=session,
+-                coordinator=coordinator, name=f"{name}.lm_head", workspace=workspace)
++                coordinator=coordinator, name=f"{name}.lm_head",
++                activation_mode=head_activation_mode, workspace=workspace)
+ 
+     def rebind_pages_for_preparation(self, state):
+         self.attention.rebind_pages_for_preparation(state)
+diff --git a/hyperflare_recipes/recipes/qwen38/mtp_weights.py b/hyperflare_recipes/recipes/qwen38/mtp_weights.py
+index ad1d2755f..28dd57e30 100644
+--- a/hyperflare_recipes/recipes/qwen38/mtp_weights.py
++++ b/hyperflare_recipes/recipes/qwen38/mtp_weights.py
+@@ -162,7 +162,7 @@ class MTPWeights:
+     attention: dict[str, torch.Tensor]
+     moe: QwenMoeWeights
+     embedding: torch.Tensor
+-    lm_head: torch.Tensor
++    lm_head: object
+     stored_bytes: int
+     allocated_bytes: int
+     shard: TensorParallelShard = TensorParallelShard(0, 1)
+@@ -178,11 +178,29 @@ class MTPWeights:
+             raise ValueError("MTP weights require a CUDA device")
+         device = torch.device("cuda", torch.cuda.current_device() if device.index is None else device.index)
+         g = manifest.geometry
+-        for label, tensor in (("embedding", embedding_weight), ("lm_head", lm_head_weight)):
+-            rows = g.vocab_size if label == "embedding" else g.vocab_size // shard.world_size
+-            if (tensor.shape != (rows, g.hidden_size) or tensor.dtype != torch.bfloat16
+-                    or tensor.device != device or not tensor.is_contiguous()):
+-                raise ValueError(f"shared MTP {label} must be contiguous BF16 [{rows},{g.hidden_size}] on {device}")
++        if (not isinstance(embedding_weight, torch.Tensor)
++                or embedding_weight.shape != (g.vocab_size, g.hidden_size)
++                or embedding_weight.dtype != torch.bfloat16
++                or embedding_weight.device != device or not embedding_weight.is_contiguous()):
++            raise ValueError(f"shared MTP embedding must be contiguous BF16 [{g.vocab_size},{g.hidden_size}] on {device}")
++        local_vocab = g.vocab_size // shard.world_size
++        if isinstance(lm_head_weight, torch.Tensor):
++            if (lm_head_weight.shape != (local_vocab, g.hidden_size)
++                    or lm_head_weight.dtype != torch.bfloat16
++                    or lm_head_weight.device != device or not lm_head_weight.is_contiguous()):
++                raise ValueError(
++                    f"shared MTP lm_head must be contiguous BF16 [{local_vocab},{g.hidden_size}] on {device}"
++                )
++        else:
++            from b12x.gemm.blockscaled import MXFP8LinearWeight
++
++            if (not isinstance(lm_head_weight, MXFP8LinearWeight)
++                    or lm_head_weight.out_features != local_vocab
++                    or lm_head_weight.in_features != g.hidden_size
++                    or lm_head_weight.weight.values.device != device):
++                raise ValueError(
++                    f"shared MTP lm_head must be contiguous BF16 or MXFP8 [{local_vocab},{g.hidden_size}] on {device}"
++                )
+         stored = sum(t.nbytes for t in manifest.tensors.values() if t.component == "mtp")
+         module = create_mtp_modules(manifest)
+         before = allocated_tensor_bytes(device)
+@@ -228,9 +246,9 @@ class MTPWeights:
+         attention_module.register_buffer("packed_qkv", qkv, persistent=False)
+         attention = {"qkv_proj": qkv, **{name: attention_module.get_submodule(name).weight
+                      for name in ("o_proj", "indexer.index_qk_proj")}}
+-        # Drafts read the vocabulary through an NVFP4 copy of the BF16 head: a proposal
+-        # distribution only has to be the q that generated it; verification keeps BF16.
+-        draft_head = nvfp4_draft_head(lm_head_weight)
++        # BF16 checkpoints build an NVFP4 proposal copy while keeping BF16 verification;
++        # native MXFP8 heads are shared directly without double quantization.
++        draft_head = nvfp4_draft_head(lm_head_weight) if isinstance(lm_head_weight, torch.Tensor) else None
+         torch.cuda.synchronize(device)
+         return cls(module, attention, moe, embedding_weight, lm_head_weight,
+                    stored, allocated_tensor_bytes(device) - before, shard, draft_head)
+diff --git a/hyperflare_recipes/recipes/qwen38/recipe.py b/hyperflare_recipes/recipes/qwen38/recipe.py
+index 49388a7b4..3fa2470a6 100644
+--- a/hyperflare_recipes/recipes/qwen38/recipe.py
++++ b/hyperflare_recipes/recipes/qwen38/recipe.py
+@@ -38,6 +38,7 @@ from hyperflare_recipes.parameters import (
+     DraftQuantizationParameters,
+     ExpertScaleCompressionParameters,
+     NativeDenseActivationsParameters,
++    mxfp8_packed_bytes,
+     OnlineMXFP8Parameters,
+     StreamOverlapParameters,
+     TieredMoeOffloadParameters,
+@@ -73,12 +74,18 @@ def _geometry_for_context(context: ParameterContext):
+     return QWEN38_GEOMETRY
+ 
+ 
++def _target_head_mxfp8_savings(geometry) -> int:
++    bf16_bytes = geometry.vocab_size * geometry.hidden_size * 2
++    return bf16_bytes - mxfp8_packed_bytes(geometry.vocab_size, geometry.hidden_size)
++
++
+ @dataclass(frozen=True)
+ class Qwen38Checkpoint(Checkpoint):
+     """Qwen3.8 checkpoint carrying the checkpoint configuration's validated rotary parameters."""
+ 
+     rope_parameters: Mapping[str, object] | None = None
+     bf16_mtp_experts: bool = False
++    mxfp8_lm_head: bool = False
+ 
+ 
+ @dataclass(frozen=True)
+@@ -142,6 +149,17 @@ class Qwen38Parameters(RecipeParameters):
+         help="path to a safetensors steering sidecar removing up to two orthonormal directions from attention outputs, scaled per request by core_parameters.steering_scale in [0, 1]",
+         status_label=lambda v: f"steering sidecar ({Path(v).name})" if v else None,
+     )
++    target_head_quantization: str | None = param(
++        None,
++        flag="--target-head-quantization",
++        group="advanced options",
++        choices=("mxfp8",),
++        manifest_key="target_head_quantization",
++        scope=ParameterScope.TARGET_WEIGHT,
++        default_label="checkpoint precision",
++        help="store the target vocabulary head as MXFP8 while loading instead of BF16",
++        status_label=lambda v: f"target head {v.upper()}" if v else None,
++    )
+ 
+     def validate(self, context: ParameterContext) -> None:
+         super().validate(context)
+@@ -188,6 +206,24 @@ class Qwen38Parameters(RecipeParameters):
+             or self.draft_quantization.draft_head_quantization is not None
+         ) and (self.speculation is None or self.speculation.method != "dflash2"):
+             raise UsageError("Flash Next online MXFP8 and draft head conversion require --speculative-method dflash2")
++        if (
++            self.draft_quantization.draft_head_quantization is not None
++            and isinstance(context.checkpoint, Qwen38Checkpoint)
++            and context.checkpoint.mxfp8_lm_head
++        ):
++            raise UsageError(
++                "--draft-head-quantization requires BF16 checkpoint vocabulary weights; "
++                "this checkpoint's lm_head is already MXFP8"
++            )
++        if (
++            self.target_head_quantization is not None
++            and isinstance(context.checkpoint, Qwen38Checkpoint)
++            and context.checkpoint.mxfp8_lm_head
++        ):
++            raise UsageError(
++                "--target-head-quantization requires BF16 checkpoint vocabulary weights; "
++                "this checkpoint's lm_head is already MXFP8"
++            )
+         if self.mtp_expert_quantization is not None and (
+             self.speculation is None or (self.speculation.method or "mtp") != "mtp"
+         ):
+@@ -212,17 +248,18 @@ class Qwen38Parameters(RecipeParameters):
+             # independently of --online-mxfp8.
+             weights_bytes += g.num_hidden_layers * 15 * g.hidden_size * 2
+         if (
+-            self.online_mxfp8.enabled
+-            and self.online_mxfp8.effective_scope == "all"
++            (
++                self.target_head_quantization == "mxfp8"
++                or (self.online_mxfp8.enabled and self.online_mxfp8.effective_scope == "all")
++            )
++            and not (isinstance(checkpoint, Qwen38Checkpoint) and checkpoint.mxfp8_lm_head)
+             and context.world_size
+         ):
+-            # Conservative BF16 -> MXFP8 target savings (2 B -> 17/16 B, saving 15/16 B/elem)
+-            # on schema-guaranteed BF16 sharded lm_head. Projections that may already be
++            # BF16 -> MXFP8 savings (2 B -> 17/16 B, saving 15/16 B/elem) on sharded lm_head.
++            # Under --online-mxfp8 --online-mxfp8-scope all, projections that may already be
+             # pre-quantized in checkpoints (in_proj_ba, indexer.index_qk_proj, shared_expert)
+             # are not subtracted here so pre-quantized checkpoints are never underestimated.
+-            world = context.world_size
+-            lm_head_saving = ((g.vocab_size * g.hidden_size) // world) * 15 // 16
+-            weights_bytes = max(1, weights_bytes - lm_head_saving)
++            weights_bytes = max(1, weights_bytes - _target_head_mxfp8_savings(g) // context.world_size)
+         return weights_bytes
+ 
+     def adjust_headroom_bytes(self, headroom_bytes: int, context: ParameterContext) -> int:
+@@ -348,10 +385,15 @@ def inspect_replacement(metadata, replacement):
+         and bool(qlayers)
+         and "mtp.layers.0.mlp.experts" not in qlayers
+     )
++    lm_head_entry = qlayers.get("lm_head")
++    mxfp8_lm_head = isinstance(lm_head_entry, Mapping) and lm_head_entry.get("quant_algo") == "MXFP8"
+     if has_qcfg or geometry is QWEN4_35B_GEOMETRY:
+-        if ple_fp8 or not is_csf:
++        if ple_fp8 or not is_csf or mxfp8_lm_head:
+             ple_bytes = geometry.ple_fp8_bytes if ple_fp8 else geometry.ple_table_bytes
+             values["device_bytes"] = max(1, replacement.stored_bytes - ple_bytes)
++        if mxfp8_lm_head:
++            # MXFP8 linear weights retain a second MMA-swizzled UE8M0 scale plane in VRAM.
++            values["device_bytes"] += geometry.vocab_size * (geometry.hidden_size // 32)
+         if not is_csf:
+             values["expansion_bytes"] = 0
+         if is_csf:
+@@ -369,12 +411,13 @@ def inspect_replacement(metadata, replacement):
+             })
+         else:
+             values["scale_compressed_device_bytes"] = MappingProxyType({})
+-    if values == original and not bf16_mtp_experts:
++    if values == original and not bf16_mtp_experts and not mxfp8_lm_head:
+         return None
+     return Qwen38Checkpoint(
+         **values,
+         rope_parameters=MappingProxyType(dict(text["rope_parameters"])),
+         bf16_mtp_experts=bf16_mtp_experts,
++        mxfp8_lm_head=mxfp8_lm_head,
+     )
+ 
+ 

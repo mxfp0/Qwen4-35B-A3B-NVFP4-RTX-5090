@@ -1,0 +1,42 @@
+{
+ "shape": [
+  248320,
+  2048
+ ],
+ "bf16_mantissa_note": "BF16 itself rounds to 8 significant bits (rel. step 2^-8)",
+ "mxfp8_production_error": "ValueError('source must be on CUDA')",
+ "mxfp8_reference": {
+  "format": "MXFP8 E4M3 block-32 pow2 scale (reference reimplementation)",
+  "rel_fro_error_pct": 2.7581,
+  "row_rel_error_pct": {
+   "p50": 2.6601,
+   "p95": 2.7516,
+   "p99": 2.7903,
+   "max": 2.8976
+  },
+  "snr_db": 31.19,
+  "h=head_rows": {
+   "logit_err_rel_to_centered_rms_pct": 1.0499
+  },
+  "h=gaussian": {
+   "logit_err_rel_to_centered_rms_pct": 2.9117
+  }
+ },
+ "int8_block32_q8_0_like": {
+  "format": "INT8 block-32 linear scale (GGUF Q8_0-like)",
+  "rel_fro_error_pct": 0.5542,
+  "row_rel_error_pct": {
+   "p50": 0.5542,
+   "p95": 0.5901,
+   "p99": 0.6329,
+   "max": 0.8515
+  },
+  "snr_db": 45.13,
+  "h=head_rows": {
+   "logit_err_rel_to_centered_rms_pct": 0.1995
+  },
+  "h=gaussian": {
+   "logit_err_rel_to_centered_rms_pct": 0.6086
+  }
+ }
+}

@@ -89,10 +89,15 @@ FROM base AS recipes-src
 ARG RECIPES_REPO=https://github.com/local-inference-lab/hyperflare-recipes.git
 ARG RECIPES_REV=204cf3d8f146fe9c42e8b2b49ca74eab42337f1d
 
+COPY patches/recipes_target_head_mxfp8.patch /opt/patches/recipes_target_head_mxfp8.patch
+
 # Clone Hyperflare recipes main (incl. merged #166 DFlash2 fusion, #206 fused QSA output gate, #223, #226, #239, #202)
+# and backport the code of merged #240 (7b8022f0) + #40 (98d6db34): opt-in --target-head-quantization mxfp8.
+# Drop the patch once RECIPES_REV contains 98d6db34.
 RUN git clone --filter=blob:none "${RECIPES_REPO}" /opt/hyperflare-recipes \
     && cd /opt/hyperflare-recipes \
-    && git checkout "${RECIPES_REV}"
+    && git checkout "${RECIPES_REV}" \
+    && git apply /opt/patches/recipes_target_head_mxfp8.patch
 
 
 FROM base AS final

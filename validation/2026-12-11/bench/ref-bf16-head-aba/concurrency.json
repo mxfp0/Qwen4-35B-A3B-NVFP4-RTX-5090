@@ -1,0 +1,32 @@
+{
+ "suite": "concurrency",
+ "label": "ref-bf16-head-aba",
+ "started_unix": 1797000079.593698,
+ "duration_s": 15.558917045593262,
+ "runs": [
+  {
+   "streams": 1,
+   "aggregate_tok_s": 393.4215019400843,
+   "per_stream_tok_s": 399.39041871968544,
+   "ttft_p50_s": 0.04003200700026355
+  },
+  {
+   "streams": 2,
+   "aggregate_tok_s": 604.5595929369113,
+   "per_stream_tok_s": 309.3557189897173,
+   "ttft_p50_s": 0.015037342499908846
+  },
+  {
+   "streams": 4,
+   "aggregate_tok_s": 969.9962653946749,
+   "per_stream_tok_s": 274.5963897420747,
+   "ttft_p50_s": 0.02409008150016234
+  },
+  {
+   "streams": 8,
+   "aggregate_tok_s": 1517.8683237655823,
+   "per_stream_tok_s": 212.82023617254492,
+   "ttft_p50_s": 0.16255679249979949
+  }
+ ]
+}

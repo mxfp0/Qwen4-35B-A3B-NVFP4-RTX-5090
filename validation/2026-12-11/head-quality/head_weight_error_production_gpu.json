@@ -1,0 +1,7 @@
+{
+ "elements": 508559360,
+ "production_vs_reference_mismatched_elements": 0,
+ "production_rel_fro_error_pct": 2.6611,
+ "int8_block32_rel_fro_error_pct": 0.5542,
+ "note": "production b12x quantize_mxfp8_rows_torch on GPU; the CPU float8 cast in head_weight_error_cpu_reference.json rounds differently (2.76%)"
+}
