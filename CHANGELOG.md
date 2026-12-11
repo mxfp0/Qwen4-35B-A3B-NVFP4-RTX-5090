@@ -16,7 +16,12 @@ breakdowns and rejected experiments are documented in
 
 - Recipes [#240](https://github.com/local-inference-lab/hyperflare-recipes/pull/240) `feat(qwen38): support checkpoint-native MXFP8 lm_head`, commit [`7b8022f0`](https://github.com/local-inference-lab/hyperflare-recipes/commit/7b8022f0e3190dee58ac31327f08a41296da5278) (merged 2026-12-09).
 - Recipes [#40](https://github.com/local-inference-lab/hyperflare-recipes/pull/40) `qwen38: add opt-in MXFP8 target lm_head quantization`, commit [`98d6db34`](https://github.com/local-inference-lab/hyperflare-recipes/commit/98d6db3480095ea9621b719c3f2098b3d6bb0480) (merged 2026-12-09). Upstream claims `476,774,400` bytes saved on `qwen4-35b-a3b` TP1 and `+2.7–9.0%` decode on DGX Spark GB10 (Qwen3.8-Flash-Next DFlash2); `qwen4-35b-a3b` and SM120 export/serving are still listed as unqualified in its `docs/TODO.txt`.
-- Not yet rebuilt, audited or benchmarked on the RTX 5090.
+- Validated on the RTX 5090 on 2026-12-11 ([PR #10 validation](https://github.com/mxfp0/Qwen4-35B-A3B-NVFP4-RTX-5090/pull/10#issuecomment-7624100643)), core `gb202-tp1-202612111418` vs. v8 `gb202-tp1-202612101732` (`C=8`, NVFP4 KV):
+  - **Memory:** weights `24.20 -> 23.25 GiB`, KV `997,568 -> 1,157,760` tokens (`+16.1%`).
+  - **Decode:** soaked `T=0` step time `-3.0% / -4.4% / -4.6%` (prose / code / math); prefill unchanged.
+  - **Precision:** teacher-forced KL `0.070` vs. a ref-vs-ref floor of `0.072`, top-1 `92.14%` vs. `92.11%`; 260-task hard suite mean `238.7` vs. `239.3` (reference alone spans `238–245`). No regression above run-to-run noise; a small effect can't be excluded.
+  - **Serving:** smoke `7/7`, tool/code `10/10`, GSM8K-200 `197/200`, needle `9/9` to `254K` and `3/3` to `900K`.
+  - Stays opt-in until BF16 and MXFP8 head logits are compared directly on the same hidden states.
 
 ## 2026-12-10b — Recipes `main` `204cf3d8` (`#202` merged), Hyperflare `ef77afa6`, FlashInfer `b3c4a205` (`33.4K` prefill, `5.40 ms/step`)
 

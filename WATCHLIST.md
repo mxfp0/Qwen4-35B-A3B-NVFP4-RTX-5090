@@ -137,8 +137,10 @@ The build now starts from upstream `main` of all three repos, which carries:
     `RECIPES_REV` via `patches/recipes_target_head_mxfp8.patch` and exposed as
     `TARGET_HEAD_QUANT=mxfp8` (default off). Upstream lists `qwen4-35b-a3b` and
     SM120 as not yet qualified (`docs/TODO.txt`). Retire the patch once
-    `RECIPES_REV` contains `98d6db34`; make it default only after a local
-    precision audit and bench. `shared_expert` MXFP8 is still open.
+    `RECIPES_REV` contains `98d6db34`. RTX 5090 validation (2026-12-11, PR #10):
+    `+16.1%` KV tokens, `-3.0–4.6%` step time, no drift above run-to-run noise.
+    Make it default only after a direct BF16-vs-MXFP8 head-logit comparison on
+    the same hidden states. `shared_expert` MXFP8 is still open.
 - **Upstream `b12x` MoE `M > 24` crossover and `SOURCE_NATIVE` prefill (`E401`):**
   Raising `NVFP4_DECODE_TC_MAX_ROUTED_ROWS` from `256` to `512` gives `+5–7%`
   MoE speedup at `M = 32..64` (`~3–5%` at `C=8..16`), and a faster
