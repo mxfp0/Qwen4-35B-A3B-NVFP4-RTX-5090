@@ -1,0 +1,64 @@
+{
+  "tag": "cand_run3",
+  "base_url": "http://127.0.0.1:8042",
+  "model": "qwen4-35b-a3b-nvfp4",
+  "logits": {
+    "elapsed_s": 16.312045298999692,
+    "total_steps": 1350,
+    "exact_m1_steps": 411,
+    "le24_steps": 1340,
+    "target_in_top20": 1300,
+    "top1_hits": 1032
+  },
+  "greedy": {
+    "elapsed_s": 14.111627101000522,
+    "n_nothink": 20,
+    "n_think": 8
+  },
+  "bfcl": {
+    "passed": 29,
+    "total": 30,
+    "by_category": {
+      "single_tool": {
+        "passed": 7,
+        "total": 7
+      },
+      "parallel_tool": {
+        "passed": 4,
+        "total": 5
+      },
+      "multiturn": {
+        "passed": 8,
+        "total": 8
+      },
+      "abstention": {
+        "passed": 5,
+        "total": 5
+      },
+      "json_schema": {
+        "passed": 5,
+        "total": 5
+      }
+    },
+    "elapsed_s": 8.131632940999225
+  },
+  "cruxeval": {
+    "elapsed_s": 15.556218329999865,
+    "passed": 94,
+    "total": 100,
+    "truncated": 2
+  },
+  "math500": {
+    "elapsed_s": 53.942466152000634,
+    "passed": 80,
+    "total": 100,
+    "truncated": 2
+  },
+  "aime24": {
+    "elapsed_s": 73.18124696500035,
+    "passed": 26,
+    "total": 30,
+    "truncated": 4
+  },
+  "last_run_elapsed_s": 181.3
+}

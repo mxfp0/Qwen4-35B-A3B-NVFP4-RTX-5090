@@ -1,0 +1,76 @@
+{
+  "passed": 10,
+  "total": 10,
+  "results": [
+    {
+      "name": "tool_exact_read_lines",
+      "pass": true,
+      "detail": "calls=[{'id': 'call_225307ce2b246a07eb5399b34232fb60', 'name': 'read_lines', 'args': {'path': 'src/scheduler/cache.rs', 'start_line': 42, 'end_line': 88}}]",
+      "s": 0.25,
+      "reasoning_chars": 77
+    },
+    {
+      "name": "tool_typed_enum_bool",
+      "pass": true,
+      "detail": "calls=[{'id': 'call_17de6065f71c9462f6276fab1d851b46', 'name': 'create_ticket', 'args': {'title': 'SM120 H2D deadlock', 'priority': 'p1', 'labels': ['cuda', 'sm120'], 'dry_run': True}}]",
+      "s": 0.26,
+      "reasoning_chars": 59
+    },
+    {
+      "name": "tool_parallel_two_calls",
+      "pass": true,
+      "detail": "calls=[{'id': 'call_87f782cc5c12d37606bcdc50033b7fc7', 'name': 'get_gpu_metrics', 'args': {'gpu_index': 0, 'fields': ['temp_c', 'sm_mhz']}}, {'id': 'call_ee9f063baf8ef0a801f82d1fd5fe9030', 'name': 'search_files', 'args': {'glob': '*.py', 'regex': 'nvfp4_decode_tc', 'case_sensitive': True}}]",
+      "s": 0.37,
+      "reasoning_chars": 178
+    },
+    {
+      "name": "tool_abstain_arithmetic",
+      "pass": true,
+      "detail": "calls=0 content='391'",
+      "s": 0.07,
+      "reasoning_chars": 14
+    },
+    {
+      "name": "tool_multiturn_roundtrip",
+      "pass": true,
+      "detail": "c2=0 ans='here are the current metrics for gpu 0:\\n\\n- **power draw:** 382.5 w\\n- **temperatu'",
+      "s": 0.32,
+      "reasoning_chars": 7
+    },
+    {
+      "name": "json_schema_code_review",
+      "pass": true,
+      "detail": "{\"bugs\": [{\"line\": 5, \"severity\": \"medium\", \"symbol\": \"avg\"}], \"safe_to_merge\": false}",
+      "s": 0.46,
+      "reasoning_chars": 537
+    },
+    {
+      "name": "code_cuda_off_by_one",
+      "pass": true,
+      "detail": "content='{\"bug\": \"Off-by-one out-of-bounds access. The guard uses `i <= n` instead of `i < n`. When'",
+      "s": 1.53,
+      "reasoning_chars": 1998
+    },
+    {
+      "name": "code_python_mutable_default",
+      "pass": true,
+      "detail": "content='```\\n2 3 [3]\\n```\\n\\n**Why:** `acc=[]` is evaluated once, so the same list object is'",
+      "s": 0.39,
+      "reasoning_chars": 296
+    },
+    {
+      "name": "code_rust_trace_exact",
+      "pass": true,
+      "detail": "content='124'",
+      "s": 0.17,
+      "reasoning_chars": 197
+    },
+    {
+      "name": "code_ml_vram_calc",
+      "pass": true,
+      "detail": "content='17280'",
+      "s": 0.98,
+      "reasoning_chars": 1394
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+ "suite": "depth_decode",
+ "label": "cand-mxfp8-head",
+ "started_unix": 1796999698.5870886,
+ "duration_s": 53.69765543937683,
+ "runs": [
+  {
+   "target": 1024,
+   "prompt_tokens": 1067,
+   "completion_tokens": 1024,
+   "ttft_s": 0.06364125900017825,
+   "decode_tok_s": 374.0972696907931
+  },
+  {
+   "target": 8192,
+   "prompt_tokens": 8249,
+   "completion_tokens": 1024,
+   "ttft_s": 0.27739458400083095,
+   "decode_tok_s": 361.9148612617642
+  },
+  {
+   "target": 32768,
+   "prompt_tokens": 32798,
+   "completion_tokens": 1024,
+   "ttft_s": 0.9807400899999266,
+   "decode_tok_s": 360.3832927636513
+  },
+  {
+   "target": 131072,
+   "prompt_tokens": 131104,
+   "completion_tokens": 1024,
+   "ttft_s": 4.224038284999551,
+   "decode_tok_s": 315.2447248635828
+  },
+  {
+   "target": 245760,
+   "prompt_tokens": 245866,
+   "completion_tokens": 1024,
+   "ttft_s": 8.522237928999857,
+   "decode_tok_s": 303.0505608009286
+  },
+  {
+   "target": 500000,
+   "prompt_tokens": 500144,
+   "completion_tokens": 1024,
+   "ttft_s": 20.312832110000272,
+   "decode_tok_s": 252.28550936247933
+  }
+ ]
+}

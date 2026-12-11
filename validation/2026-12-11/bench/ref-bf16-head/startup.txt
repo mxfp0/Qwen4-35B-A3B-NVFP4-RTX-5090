@@ -1,0 +1,32 @@
+[ PENDING  ] Verify core.  0.0s
+[    OK    ] Verify core.  3 signatures · gb202-tp1 (resident)  0.2s
+[ PENDING  ] Verify stored data.  0.0s
+[    OK    ] Verify stored data.  281.8 MiB  0.2s
+[ PENDING  ] Prepare model.  0.0s
+[    OK    ] Prepare model.  1 rank  0.0s
+[ PENDING  ] Initialize GPU.  0.0s
+[    OK    ] Initialize GPU.  GPU 0 · SM120  0.4s
+[ PENDING  ] Allocate model memory.  0.0s
+[    OK    ] Allocate model memory.  24.1 GiB GPU · 0.0 GiB host (overlapping)  0.0s
+[ PENDING  ] Load weights.  0.0s
+[ PENDING  ] Load weights.  18.5 / 23.1 GiB  10.0s
+[    OK    ] Load weights.  23.1 GiB  12.5s
+[ PENDING  ] Prepare kernels.  0.0s
+[    OK    ] Prepare kernels.  2307 kernels · stack 160 B (max 136 B, recorded 1024 B)  0.5s
+[ PENDING  ] Prepare execution.  0.0s
+[    OK    ] Prepare execution.  concurrency 8  0.5s
+[ PENDING  ] Prepare embedding tables.  0.0s
+[    OK    ] Prepare embedding tables.  19.1 GiB · RAM  6.3s
+[ PENDING  ] Plan cache.  0.0s
+[    OK    ] Plan cache.  per GPU: 24.20 GiB loaded · 6.53 GiB cache budget · 15587 KV pages · 77 shared snapshot slots  0.0s
+[ PENDING  ] Allocate cache.  0.0s
+[    OK    ] Allocate cache.  6.5 GiB · 997568 KV tokens · 77 shared snapshot slots · limited by memory  0.2s
+[ PENDING  ] Prepare host prefix cache.  0.0s
+[    OK    ] Prepare host prefix cache.  memory 28.0 GiB (66727 slots, populate 4.6s, register 0.9s) · CPU inputs 4.0 GiB limit, 0.1 GiB staging  5.5s
+[ PENDING  ] Read model configuration.  0.0s
+[    OK    ] Read model configuration.  target  0.0s
+[ PENDING  ] Load tokenizer.  0.0s
+[    OK    ] Load tokenizer.  tokenizer ready  0.0s
+[ PENDING  ] Start server.  0.0s
+[    OK    ] Start server.  http://0.0.0.0:30000  2.1s
+[    OK    ] Startup complete.  28.5s

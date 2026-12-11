@@ -1,0 +1,73 @@
+{
+ "suite": "needle",
+ "label": "cand-mxfp8-head",
+ "started_unix": 1796999752.3405936,
+ "duration_s": 43.11015176773071,
+ "runs": [
+  {
+   "target": 32768,
+   "depth": 0.1,
+   "prompt_tokens": 32869,
+   "pass": true,
+   "seconds": 1.1111268439999549
+  },
+  {
+   "target": 32768,
+   "depth": 0.5,
+   "prompt_tokens": 32848,
+   "pass": true,
+   "seconds": 1.0495759180003006
+  },
+  {
+   "target": 32768,
+   "depth": 0.9,
+   "prompt_tokens": 32771,
+   "pass": true,
+   "seconds": 1.0453819570002452
+  },
+  {
+   "target": 128000,
+   "depth": 0.1,
+   "prompt_tokens": 127995,
+   "pass": true,
+   "seconds": 4.165220404999673
+  },
+  {
+   "target": 128000,
+   "depth": 0.5,
+   "prompt_tokens": 127984,
+   "pass": true,
+   "seconds": 4.184679441999833
+  },
+  {
+   "target": 128000,
+   "depth": 0.9,
+   "prompt_tokens": 128152,
+   "pass": true,
+   "seconds": 4.20115312300004
+  },
+  {
+   "target": 253952,
+   "depth": 0.1,
+   "prompt_tokens": 253926,
+   "pass": true,
+   "seconds": 9.002466425999955
+  },
+  {
+   "target": 253952,
+   "depth": 0.5,
+   "prompt_tokens": 253846,
+   "pass": true,
+   "seconds": 8.98288551099995
+  },
+  {
+   "target": 253952,
+   "depth": 0.9,
+   "prompt_tokens": 253927,
+   "pass": true,
+   "seconds": 9.055796556000132
+  }
+ ],
+ "passed": 9,
+ "total": 9
+}
