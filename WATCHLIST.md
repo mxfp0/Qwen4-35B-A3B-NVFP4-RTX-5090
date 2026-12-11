@@ -139,8 +139,9 @@ The build now starts from upstream `main` of all three repos, which carries:
     SM120 as not yet qualified (`docs/TODO.txt`). Retire the patch once
     `RECIPES_REV` contains `98d6db34`. RTX 5090 validation (2026-12-11, PR #10):
     `+16.1%` KV tokens, `-3.0–4.6%` step time, no drift above run-to-run noise.
-    Make it default only after a direct BF16-vs-MXFP8 head-logit comparison on
-    the same hidden states. `shared_expert` MXFP8 is still open.
+    Follow-up quality comparison (11 hard-suite runs, 2 GSM8K passes per side):
+    flat, `~0.002` nats KL; kept opt-in. Open: AIME `2024-I-3` regression and a
+    wider MXFP8 hard-suite spread. `shared_expert` MXFP8 is still open.
 - **Upstream `b12x` MoE `M > 24` crossover and `SOURCE_NATIVE` prefill (`E401`):**
   Raising `NVFP4_DECODE_TC_MAX_ROUTED_ROWS` from `256` to `512` gives `+5–7%`
   MoE speedup at `M = 32..64` (`~3–5%` at `C=8..16`), and a faster

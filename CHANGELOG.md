@@ -21,7 +21,7 @@ breakdowns and rejected experiments are documented in
   - **Decode:** soaked `T=0` step time `-3.0% / -4.4% / -4.6%` (prose / code / math); prefill unchanged.
   - **Precision:** teacher-forced KL `0.070` vs. a ref-vs-ref floor of `0.072`, top-1 `92.14%` vs. `92.11%`; 260-task hard suite mean `238.7` vs. `239.3` (reference alone spans `238–245`). No regression above run-to-run noise; a small effect can't be excluded.
   - **Serving:** smoke `7/7`, tool/code `10/10`, GSM8K-200 `197/200`, needle `9/9` to `254K` and `3/3` to `900K`.
-  - Stays opt-in until BF16 and MXFP8 head logits are compared directly on the same hidden states.
+  - **Follow-up ([PR #10 quality comparison](https://github.com/mxfp0/Qwen4-35B-A3B-NVFP4-RTX-5090/pull/10#issuecomment-7627630396)):** averaged over 29 teacher-forced runs, 11 hard-suite runs and 2 GSM8K passes per side, accuracy, perplexity, hard suite (`240.45` vs. `240.55`) and GSM8K (`97.50%` vs. `97.42%`) are flat; the only resolved shift is `~0.002` nats KL. Open: AIME `2024-I-3` (11/11 BF16, 7/11 MXFP8) and a wider MXFP8 hard-suite spread. Kept opt-in, default off.
 
 ## 2026-12-10b — Recipes `main` `204cf3d8` (`#202` merged), Hyperflare `ef77afa6`, FlashInfer `b3c4a205` (`33.4K` prefill, `5.40 ms/step`)
 
