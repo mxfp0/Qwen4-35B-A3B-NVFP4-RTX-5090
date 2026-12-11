@@ -5,6 +5,19 @@ Raw benchmark JSONs and logs live under [validation/](validation); profiling
 breakdowns and rejected experiments are documented in
 [EXPERIMENTS.md](EXPERIMENTS.md).
 
+## Unreleased — Opt-in MXFP8 target `lm_head` (`TARGET_HEAD_QUANT=mxfp8`)
+
+### Added
+
+- **`TARGET_HEAD_QUANT=mxfp8` (default off):** passes `--target-head-quantization mxfp8` at export, converting the BF16 target `lm_head` (`[248320, 2048]`, `970 MiB`) to MXFP8 while loading. With the default `DRAFT_HEAD_QUANT=mxfp8`, the target reuses the already-built MXFP8 draft head instead of keeping a separate BF16 copy.
+- **`patches/recipes_target_head_mxfp8.patch`:** code-only backport (`hyperflare_recipes/`, no tests/docs) of two merged recipes commits onto `RECIPES_REV` `204cf3d8`. FlashInfer `b3c4a205` and Hyperflare `ef77afa6` are unchanged; the only new b12x import (`MXFP8LinearWeight`) already exists there, and `patches/nvfp4_kv_cache.py` / `patches/radixark_ple_scale.py` still apply and stay idempotent on top.
+
+### Provenance
+
+- Recipes [#240](https://github.com/local-inference-lab/hyperflare-recipes/pull/240) `feat(qwen38): support checkpoint-native MXFP8 lm_head`, commit [`7b8022f0`](https://github.com/local-inference-lab/hyperflare-recipes/commit/7b8022f0e3190dee58ac31327f08a41296da5278) (merged 2026-12-09).
+- Recipes [#40](https://github.com/local-inference-lab/hyperflare-recipes/pull/40) `qwen38: add opt-in MXFP8 target lm_head quantization`, commit [`98d6db34`](https://github.com/local-inference-lab/hyperflare-recipes/commit/98d6db3480095ea9621b719c3f2098b3d6bb0480) (merged 2026-12-09). Upstream claims `476,774,400` bytes saved on `qwen4-35b-a3b` TP1 and `+2.7–9.0%` decode on DGX Spark GB10 (Qwen3.8-Flash-Next DFlash2); `qwen4-35b-a3b` and SM120 export/serving are still listed as unqualified in its `docs/TODO.txt`.
+- Not yet rebuilt, audited or benchmarked on the RTX 5090.
+
 ## 2026-12-10b — Recipes `main` `204cf3d8` (`#202` merged), Hyperflare `ef77afa6`, FlashInfer `b3c4a205` (`33.4K` prefill, `5.40 ms/step`)
 
 Moved the upstream pins to recipes `main` `204cf3d8` (`#202` merged), Hyperflare `main` `ef77afa6` + PR `#736`, and FlashInfer `main` `b3c4a205` (the commit before `#143`), verified 4 targeted Rust tests (`--features server`), and validated the rebuilt `C=8` NVFP4-KV core on the RTX 5090 ([validation/2026-12-10/bench/hyperflare-v8](validation/2026-12-10/bench/hyperflare-v8), [validation/2026-12-10/precision-audit/v8_vs_v7_comparison_report.json](validation/2026-12-10/precision-audit/v8_vs_v7_comparison_report.json)).

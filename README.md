@@ -338,6 +338,7 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
 | `SPEC` | `dflash2` | `dflash2` (default) or `mtp` (built-in MTP head) |
 | `MAX_CONCURRENCY` | `8` | Maximum simultaneous requests baked into CUDA graphs (set `16` for `2,320 tok/s` aggregate at `895,616` KV tokens) |
 | `DRAFT_HEAD_QUANT` | `mxfp8` | Draft `lm_head` precision (`mxfp8` default; `nvfp4` saves ~238 MiB VRAM at lower accept length) |
+| `TARGET_HEAD_QUANT` | empty (BF16) | Opt-in `mxfp8` converts the target `lm_head` to MXFP8 at export (upstream recipes [#40](https://github.com/local-inference-lab/hyperflare-recipes/pull/40); reuses the MXFP8 draft head when `DRAFT_HEAD_QUANT=mxfp8`). Not yet qualified upstream on `qwen4-35b-a3b` / SM120; run the precision audit before using it |
 | `FORCE_MOE_A16` | `0` | `0` uses SM120 `nvfp4_decode_tc` TC MoE (default); `1` forces W4A16 decode + A4 prefill (`+2.8%` 32K prefill at slower decode) |
 | `CYBER_GLP` | `0` | Opt-in (`1`) downloads, verifies, and compiles [msuiche/qwen4-cyber](https://huggingface.co/msuiche/qwen4-cyber) post-layer GLP steering into the core |
 | `STEERING_DEFAULT` | `0.5` | Default `core_parameters.steering_scale` in `[0.0, 1.0]` when `CYBER_GLP=1` / `STEERING_GGUF` / `STEERING_SIDECAR` is enabled |

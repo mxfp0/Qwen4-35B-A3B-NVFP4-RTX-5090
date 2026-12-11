@@ -8,6 +8,7 @@ MAX_CONCURRENCY="${MAX_CONCURRENCY:-8}"
 PREFILL_CHUNK="${PREFILL_CHUNK:-4096}"
 AUTOTUNE_EFFORT="${AUTOTUNE_EFFORT:-default}"
 DRAFT_HEAD_QUANT="${DRAFT_HEAD_QUANT:-mxfp8}"
+TARGET_HEAD_QUANT="${TARGET_HEAD_QUANT:-}"
 FORCE_MOE_A16="${FORCE_MOE_A16:-0}"
 KV_FORMAT="${KV_FORMAT:-nvfp4}"
 SPEC="${SPEC:-dflash2}"
@@ -72,6 +73,13 @@ case "$SPEC" in
     )
     ;;
   *) die "SPEC must be dflash2 or mtp" ;;
+esac
+
+# Opt-in MXFP8 target lm_head (recipes #40, backported via patches/recipes_target_head_mxfp8.patch)
+case "$TARGET_HEAD_QUANT" in
+  "" | bf16) ;;
+  mxfp8) EXTRA_EXPORT_ARGS+=(--target-head-quantization mxfp8) ;;
+  *) die "TARGET_HEAD_QUANT must be empty, bf16 or mxfp8" ;;
 esac
 
 DOCKER_STEERING_ARGS=()

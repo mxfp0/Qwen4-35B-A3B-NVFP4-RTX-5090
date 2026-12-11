@@ -129,6 +129,16 @@ The build now starts from upstream `main` of all three repos, which carries:
   `~500–900 MiB` VRAM (`+40–70K` KV tokens), pending recipe support, a
   quantized checkpoint, and a full precision audit (KL/JSD/PPL + 260-task hard
   suite).
+  - **`lm_head` part landed upstream (2026-12-09), backported opt-in here:**
+    recipes [#240](https://github.com/local-inference-lab/hyperflare-recipes/pull/240)
+    (`7b8022f0`, checkpoint-native MXFP8 `lm_head`) and
+    [#40](https://github.com/local-inference-lab/hyperflare-recipes/pull/40)
+    (`98d6db34`, `--target-head-quantization mxfp8`) are applied on top of
+    `RECIPES_REV` via `patches/recipes_target_head_mxfp8.patch` and exposed as
+    `TARGET_HEAD_QUANT=mxfp8` (default off). Upstream lists `qwen4-35b-a3b` and
+    SM120 as not yet qualified (`docs/TODO.txt`). Retire the patch once
+    `RECIPES_REV` contains `98d6db34`; make it default only after a local
+    precision audit and bench. `shared_expert` MXFP8 is still open.
 - **Upstream `b12x` MoE `M > 24` crossover and `SOURCE_NATIVE` prefill (`E401`):**
   Raising `NVFP4_DECODE_TC_MAX_ROUTED_ROWS` from `256` to `512` gives `+5–7%`
   MoE speedup at `M = 32..64` (`~3–5%` at `C=8..16`), and a faster
