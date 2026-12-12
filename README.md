@@ -106,6 +106,11 @@ of [UkisAI's fine-tune](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B).
 They share the 46.9 GB download and the RadixArk DFlash2 draft. Each profile
 has its own compiled core, kernel cache, port and server log. Run one at a time.
 
+In the [five-seed comparison](validation/2026-12-12/README.md), Swift MXFP8
+used 44% fewer thinking tokens and took 26% less time across 75 simulated
+coding turns than JMNI. The 260-task suite finished 7% sooner on average.
+JMNI remains the default.
+
 | `QWEN4_PROFILE` | Main GDN and QSA projections | Port | API model ID | Cache under `~/.cache/` |
 | --- | --- | ---: | --- | --- |
 | `jmni` (default) | Checkpoint MXFP8 | 8041 | `qwen4-35b-a3b-nvfp4` | `flare-qwen4` |
