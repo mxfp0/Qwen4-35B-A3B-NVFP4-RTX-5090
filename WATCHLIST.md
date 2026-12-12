@@ -5,13 +5,13 @@ Tracked upstream PRs and checkpoint improvements relevant to serving Qwen4
 [Dockerfile](Dockerfile) instead of maintaining long-lived downstream forks;
 revisit and rebuild once these merge upstream.
 
-Last checked: **2026-12-09**
+Last checked: **2026-12-12**
 
 ## New PRs to adopt once merged
 
 | Repo / PR | Status | Why it matters (RTX 5090 / SM120) | Verify on adoption |
 | --- | --- | --- | --- |
-| Upstream QSA NVFP4 KV (after [flashinfer#143](https://github.com/local-inference-lab/flashinfer/pull/143)) | `#143` merged Dec 9 (`df2ecd58`); QSA + recipes support not upstream | `#143` adds a generic paged `nvfp4_4o6k` KV writer, decode and prefill (separate K/V scale tensors, 4-or-6 K block scales, no global scale). It has no QSA path and `hyperflare-recipes` does not use it, so it does not replace our inline 144-byte QSA KV cache. It does rewrite `paged_decode/_kv_write.py` and `paged_kv_write/_preparation.py`, which breaks the writer edits in [patches/nvfp4_kv_cache.py](patches/nvfp4_kv_cache.py); FlashInfer stays at `b3c4a205` (the commit before `#143`) until the writer edits are ported onto the new kernel. | Port the writer edits (reuse `#143`'s kernel with the Qwen4 QAT `amax/6` clamp and inline scales), then confirm `>= 850K` KV tokens at `C=16`, same-stack precision audit, and 500K/750K needle retrieval. |
+| Upstream QSA NVFP4 KV ([flashinfer#339](https://github.com/local-inference-lab/flashinfer/pull/339), [recipes#278](https://github.com/local-inference-lab/hyperflare-recipes/pull/278)) | FlashInfer merged (`dd16f32e`); Qwen4 recipe opt-in still open | FlashInfer now has native block-16 `nvfp4_4o6kv` QSA read/write support with separate K/V scale planes. The recipe PR wires it into `qwen4_35b`. This is not a drop-in replacement for our inline 144-byte cache and does not by itself unblock the `b3c4a205` pin. The earlier generic [flashinfer#143](https://github.com/local-inference-lab/flashinfer/pull/143) rewrite still conflicts with the local writer patch. | Once the recipe merges, test compatible pins and a fresh export with vision and DFlash2. At `C=16`, require `>= 850K` KV tokens, a same-stack precision audit, and 500K/750K needle retrieval before retiring [the local patch](patches/nvfp4_kv_cache.py). |
 
 ## Pinned PRs already in `Dockerfile` (cleanup once merged)
 
@@ -143,10 +143,9 @@ The build now starts from upstream `main` of all three repos, which carries:
 
 ```bash
 for spec in \
-  "local-inference-lab/flashinfer:232" \
+  "local-inference-lab/flashinfer:339" \
   "NVIDIA/hyperflare-inference:736" \
-  "local-inference-lab/hyperflare-recipes:166" \
-  "local-inference-lab/hyperflare-recipes:202"
+  "local-inference-lab/hyperflare-recipes:278"
 do
   repo="${spec%%:*}"; pr="${spec##*:}"
   curl -s "https://api.github.com/repos/$repo/pulls/$pr" \
