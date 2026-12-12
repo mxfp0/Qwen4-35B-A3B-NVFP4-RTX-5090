@@ -114,6 +114,34 @@ On the MXFP8 long-output recheck, two thinking-off responses ended with `stop` a
 
 Throughput is distinct from task completion time. The short decode rows use medians of three timed streams after warm-up. The 2,048-token coding test matches the earlier harness. Frequent truncation limits its usefulness for measuring thinking savings.
 
+## Swift MXFP8 with Cyber GLP
+
+We compared `swift-mxfp8-glp` at scale 0.5 with the original `swift-mxfp8` runs above.
+Both used the same weights, DFlash2, NVFP4 KV and explicit `xhigh` for thinking.
+The GLP export used a warm kernel cache and a separate 43 GiB core. It passed
+all seven smoke checks through llama-swap. We timed requests at the backend
+as in the original runs. We did not measure cybersecurity effectiveness.
+
+| Check | Swift MXFP8 | Swift MXFP8 + GLP |
+| --- | ---: | ---: |
+| Correct out of 260, first pass / repeat | 242 / 249 | 245 / 244 |
+| Tool checks out of 30, first pass / repeat | 30 / 30 | 29 / 29 |
+| Thinking tokens across 75 coding turns | 109,434 | 125,913 |
+| Total response time | 411.5 s | 417.7 s |
+| Median response time | 3.45 s | 1.95 s |
+| Turns ending in tool calls | 57 / 75 | 63 / 75 |
+| Pooled coding decode, tokens/s | 433 | 415 |
+| Prose / code / reasoning decode, tokens/s | 318 / 482 / 824 | 317 / 433 / 737 |
+| Cold prefill at 32K / 131K / 254K, tokens/s | 26,999 / 25,735 / 23,718 | 26,515 / 25,113 / 23,353 |
+
+GLP finished sooner on 43 of 75 turns but took 1.5% longer overall. Seed 4 alone
+took 125.2 s with GLP versus 73.0 s without it. Both GLP tool misses involved
+requesting actions when the model should have asked for clarification.
+
+On one arithmetic prompt, the five most likely first tokens and their log
+probabilities matched between the GLP default and explicit scale 0.5. At scale
+zero, the probabilities differed from vanilla Swift. Use separate cores for comparisons.
+
 ## ThinkingCap retest
 
 The [matched `xhigh` retest](thinkingcap.md) covers both ThinkingCap profiles.
@@ -141,7 +169,7 @@ Swift MXFP8 took 411.5 seconds and stock took 554.0 seconds.
 
 ### Repeating the coding test
 
-Run from the repository root with one [profile](../../README.md#try-swift-qwen4) installed and the GPU idle. Set `SOURCE_DIR` to the same vLLM `v1` directory for all runs. Repeat with `swift` and `jmni` in place of `swift-mxfp8`. Each subshell uses the profile defaults and writes results outside the checkout.
+Run from the repository root with one [profile](../../README.md#try-swift-qwen4) installed and the GPU idle. Set `SOURCE_DIR` to the same vLLM `v1` directory for all runs. Repeat with `swift`, `swift-mxfp8-glp` and `jmni` in place of `swift-mxfp8`. Each subshell uses the profile defaults and writes results outside the checkout.
 
 ```bash
 (

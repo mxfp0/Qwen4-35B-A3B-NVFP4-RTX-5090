@@ -7,11 +7,16 @@ case "${QWEN4_PROFILE:-jmni}" in
     FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-qwen4}"
     PORT="${PORT:-8041}"
     ;;
-  swift|swift-mxfp8)
+  swift|swift-mxfp8|swift-mxfp8-glp)
     MODEL_REPO="AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6"
     MODEL_REVISION="d2c6c8247b3f24f76fe19ed5aec0163b42a4b06b"
     MODEL_ID="swift-qwen4-35b-a3b-nvfp4"
-    if [[ $QWEN4_PROFILE == swift-mxfp8 ]]; then
+    if [[ $QWEN4_PROFILE == swift-mxfp8-glp ]]; then
+      CYBER_GLP=1
+      MODEL_ID+="-mxfp8-glp"
+      FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-swift-qwen4-mxfp8-glp}"
+      PORT="${PORT:-8048}"
+    elif [[ $QWEN4_PROFILE == swift-mxfp8 ]]; then
       MODEL_ID+="-mxfp8"
       FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-swift-qwen4-mxfp8}"
       PORT="${PORT:-8047}"

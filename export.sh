@@ -103,7 +103,7 @@ exec docker run --rm --name "qwen4-35b-a3b-export-$$" \
   "$IMAGE" bash -lc '
     set -Eeuo pipefail
     python3 /opt/patches/radixark_ple_scale.py
-    if [[ "$QWEN4_PROFILE" == swift-mxfp8 ]]; then
+    if [[ "$QWEN4_PROFILE" == swift-mxfp8* ]]; then
       patch --fuzz=0 -p1 < /opt/patches/swift_mxfp8.patch
     fi
     if [[ "${ENABLE_GLP_STEERING:-0}" == 1 ]]; then
