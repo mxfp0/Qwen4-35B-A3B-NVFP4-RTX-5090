@@ -117,7 +117,7 @@ the selection local to the example.
 
 ```bash
 (
-  export QWEN4_PROFILE=swift
+  export QWEN4_PROFILE=swift REASONING_EFFORT=xhigh
   ./install.sh && ./start.sh || exit 1
   trap './stop.sh' EXIT
   python3 scripts/smoke.py http://127.0.0.1:8046 swift-qwen4-35b-a3b-nvfp4
@@ -129,6 +129,23 @@ Both Swift profiles use W4A16 routed experts. Keep `SPEC=dflash2` and
 `FLARE_CACHE_DIR`, give each profile a different path. The launcher selects
 the newest core in that directory. The [MXFP8 patch](patches/swift_mxfp8.patch)
 converts 130 projections during export and leaves the source files untouched.
+
+Send `"reasoning_effort": "xhigh"` in chat requests for Swift.
+[UkisAI recommends this setting](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B#efficiency-across-reasoning-efforts).
+The shared chat template defaults to `high`. The benchmark scripts send
+`xhigh` for the Swift model IDs above. Set `REASONING_EFFORT=xhigh` for
+both models when comparing with the default profile. This environment variable
+affects benchmark clients only. Explicit request settings and thinking-off
+checks take precedence.
+
+```bash
+curl http://127.0.0.1:8046/v1/chat/completions -H 'Content-Type: application/json' -d '{
+  "model": "swift-qwen4-35b-a3b-nvfp4",
+  "reasoning_effort": "xhigh",
+  "messages": [{"role": "user", "content": "Explain B-trees in two sentences."}],
+  "max_tokens": 8192
+}'
+```
 
 ## API notes
 

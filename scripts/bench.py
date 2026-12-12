@@ -14,6 +14,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+from chat_request import chat_request, reasoning_effort
+
 WORDS = "river stone lantern copper meadow signal harbor quiet orbit timber velvet canyon".split()
 DECODE_PROMPTS = {
     "prose": "Write a detailed essay on the history of the printing press and its effect on Europe.",
@@ -32,8 +34,7 @@ class Client:
         payload = {"model": self.model, "messages": messages, "max_tokens": max_tokens, **extra}
         if stream:
             payload |= {"stream": True, "stream_options": {"include_usage": True}}
-        request = urllib.request.Request(self.base + "/v1/chat/completions", json.dumps(payload).encode(),
-                                         {"Content-Type": "application/json"})
+        request = chat_request(self.base, payload)
         started = time.perf_counter()
         first = last = None
         content, reasoning, usage = [], [], None
@@ -64,6 +65,7 @@ class Client:
         tokens = usage["completion_tokens"]
         decode_s = last - first if first and last else 0
         return {"content": "".join(content), "reasoning_chars": len("".join(reasoning)), "usage": usage,
+                "reasoning_effort": reasoning_effort(self.model, payload),
                 "ttft_s": (first or finished) - started, "seconds": finished - started,
                 "decode_s": decode_s, "decode_tok_s": (tokens - 1) / decode_s if decode_s else None}
 
@@ -187,7 +189,8 @@ def suite_stress(client, args):
     steps = []
 
     def record(name, out, expected=None):
-        steps.append({"step": name, "prompt_tokens": out["usage"]["prompt_tokens"],
+        steps.append({"step": name, "reasoning_effort": out["reasoning_effort"],
+                      "prompt_tokens": out["usage"]["prompt_tokens"],
                       "cached_tokens": (out["usage"].get("prompt_tokens_details") or {}).get("cached_tokens", 0),
                       "completion_tokens": out["usage"]["completion_tokens"], "seconds": out["seconds"],
                       "pass": None if expected is None else expected in out["content"]})
@@ -250,7 +253,8 @@ def suite_gsm8k(client, args):
                             "\nPut the final numeric answer after '####'."}], 16384, stream=False, temperature=0.0)
         got = extract_answer(out["content"])
         ok = got is not None and float(got) == float(expected)
-        return {"expected": expected, "got": got, "pass": ok, "completion_tokens": out["usage"]["completion_tokens"],
+        return {"reasoning_tokens": out["usage"].get("completion_tokens_details", {}).get("reasoning_tokens"),
+                "expected": expected, "got": got, "pass": ok, "completion_tokens": out["usage"]["completion_tokens"],
                 "answer_tail": out["content"][-300:]}
 
     with concurrent.futures.ThreadPoolExecutor(args.parallel) as pool:
@@ -284,8 +288,9 @@ def main():
     started = time.time()
     result = globals()["suite_" + args.suite](client, args)
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    effort = {"prefill": "off", "depth_decode": "off", "stress": "mixed"}.get(args.suite, reasoning_effort(args.model))
     args.output.write_text(json.dumps({"suite": args.suite, "label": args.label, "started_unix": started,
-                                       "duration_s": time.time() - started, **result}, indent=1) + "\n")
+                                       "reasoning_effort": effort, "duration_s": time.time() - started, **result}, indent=1) + "\n")
 
 
 if __name__ == "__main__":

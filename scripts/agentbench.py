@@ -8,6 +8,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+from chat_request import chat_request, reasoning_effort
+
 TOOLS = [
     {"type": "function", "function": {"name": "read_file", "description": "Read a file from the repository.",
      "parameters": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}}},
@@ -37,10 +39,10 @@ TASKS = {
 
 
 def post(base, payload, timeout=3600):
-    request = urllib.request.Request(base + "/v1/chat/completions", json.dumps(payload).encode(),
-                                     {"Content-Type": "application/json"})
+    request = chat_request(base, payload)
     started = time.perf_counter()
     first = last = None
+    finish_reason = None
     usage, content, reasoning, tool_args, spec = None, [], 0, [], None
     with urllib.request.urlopen(request, timeout=timeout) as response:
         for raw in response:
@@ -51,6 +53,7 @@ def post(base, payload, timeout=3600):
             usage = event.get("usage") or usage
             spec = (event.get("sglext") or {}).get("spec_tokens_details") or spec
             for choice in event.get("choices", []):
+                finish_reason = choice.get("finish_reason") or finish_reason
                 delta = choice.get("delta", {})
                 text = delta.get("content") or ""
                 thought = delta.get("reasoning_content") or delta.get("reasoning") or ""
@@ -63,7 +66,7 @@ def post(base, payload, timeout=3600):
                 reasoning += len(thought)
                 tool_args += [c.get("function", {}).get("arguments") or "" for c in calls]
     finished = time.perf_counter()
-    return {"usage": usage, "ttft_s": (first or finished) - started, "seconds": finished - started,
+    return {"usage": usage, "finish_reason": finish_reason, "ttft_s": (first or finished) - started, "seconds": finished - started,
             "decode_window_s": (last - first) if first and last else None, "content": "".join(content),
             "reasoning_chars": reasoning, "tool_arguments": "".join(tool_args), "spec": spec}
 
@@ -128,10 +131,11 @@ def main():
     args = parser.parse_args()
     base = args.base_url.rstrip("/")
     files = sorted(p for p in args.source_dir.rglob("*.py") if 4000 < p.stat().st_size < 60000)
+    extra = json.loads(args.extra)
     results = []
     for context in args.contexts:
         prefix = history(files, context * 3.9, context)
-        warm = post(base, {"model": args.model, "messages": prefix + [{"role": "user", "content": "Reply OK."}],
+        warm = post(base, {**extra, "model": args.model, "messages": prefix + [{"role": "user", "content": "Reply OK."}],
                            "tools": TOOLS, "max_tokens": 1, "stream": True,
                            "stream_options": {"include_usage": True}})
         print(json.dumps({"context": context, "warm_prompt_tokens": warm["usage"]["prompt_tokens"],
@@ -141,7 +145,7 @@ def main():
                 payload = {"model": args.model, "messages": prefix + [{"role": "user", "content": TASKS[task]}],
                            "tools": TOOLS, "max_tokens": args.max_tokens, "stream": True,
                            "stream_options": {"include_usage": True}, "return_spec_tokens_details": True,
-                           **json.loads(args.extra)}
+                           **extra}
                 before = counters(base)
                 out = post(base, payload)
                 after = counters(base)
@@ -151,6 +155,8 @@ def main():
                 row = {"context": context, "task": task, "repeat": repeat,
                        "prompt_tokens": out["usage"]["prompt_tokens"],
                        "cached_tokens": (out["usage"].get("prompt_tokens_details") or {}).get("cached_tokens", 0),
+                       "reasoning_tokens": out["usage"].get("completion_tokens_details", {}).get("reasoning_tokens"),
+                       "finish_reason": out["finish_reason"], "elapsed_s": round(out["seconds"], 4),
                        "completion_tokens": tokens, "ttft_s": round(out["ttft_s"], 3),
                        "decode_tok_s": round((tokens - 1) / out["decode_window_s"], 2)
                        if out["decode_window_s"] else None,
@@ -169,7 +175,8 @@ def main():
                "by_context": {c: pooled([r for r in results if r["context"] == c]) for c in args.contexts}}
     print(json.dumps(summary), flush=True)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps({"label": args.label, "args": {k: str(v) for k, v in vars(args).items()},
+    args.output.write_text(json.dumps({"label": args.label, "reasoning_effort": reasoning_effort(args.model, extra),
+                                       "args": {k: str(v) for k, v in vars(args).items()},
                                        "summary": summary, "runs": results}, indent=1) + "\n")
 
 
