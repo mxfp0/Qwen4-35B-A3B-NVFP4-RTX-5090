@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PORT="${PORT:-8041}"
+source "$SCRIPT_DIR/config.sh"
 PID_FILE="$SCRIPT_DIR/server-${PORT}.pid"
 [[ -f "$PID_FILE" ]] || exit 0
 SERVER_PID="$(cat "$PID_FILE")"

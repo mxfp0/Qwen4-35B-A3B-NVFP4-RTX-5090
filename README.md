@@ -99,6 +99,70 @@ curl http://127.0.0.1:8041/v1/chat/completions -H 'Content-Type: application/jso
   `HF_TOKEN` if needed. Xet transfers are disabled (`HF_HUB_DISABLE_XET=1`)
   because Xet stalled on our network.
 
+### Try Swift Qwen4
+
+The Swift profiles use [AdrienBrault's NVFP4A16 Four-Over-Six checkpoint](https://huggingface.co/AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6)
+of [UkisAI's fine-tune](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B).
+They share the 46.9 GB download and the RadixArk DFlash2 draft. Each profile
+has its own compiled core, kernel cache, port and server log. Run one at a time.
+
+In the [five-seed comparison](validation/2026-12-12/README.md), Swift MXFP8
+used 44% fewer thinking tokens and took 26% less time across 75 simulated
+coding turns than JMNI. The 260-task suite finished 7% sooner on average.
+JMNI remains the default.
+
+| `QWEN4_PROFILE` | Main GDN and QSA projections | Port | API model ID | Cache under `~/.cache/` |
+| --- | --- | ---: | --- | --- |
+| `jmni` (default) | Checkpoint MXFP8 | 8041 | `qwen4-35b-a3b-nvfp4` | `flare-qwen4` |
+| `swift` | BF16 | 8046 | `swift-qwen4-35b-a3b-nvfp4` | `flare-swift-qwen4` |
+| `swift-mxfp8` | MXFP8 at export | 8047 | `swift-qwen4-35b-a3b-nvfp4-mxfp8` | `flare-swift-qwen4-mxfp8` |
+| `swift-mxfp8-glp` | MXFP8 at export + GLP | 8048 | `swift-qwen4-35b-a3b-nvfp4-mxfp8-glp` | `flare-swift-qwen4-mxfp8-glp` |
+
+Use `QWEN4_PROFILE=swift-mxfp8-glp` for the optional [Cyber GLP](https://huggingface.co/msuiche/qwen4-cyber)
+profile. It includes MXFP8 attention and defaults to steering scale `0.5`.
+The [GLP comparison](validation/2026-12-12/README.md#swift-mxfp8-with-cyber-glp)
+covers general quality and speed. Use `swift-mxfp8` for the unsteered baseline.
+Repeat installs reuse the newest core in the profile cache. Give custom steering
+settings a separate `FLARE_CACHE_DIR`. If you already exported custom settings
+there, unset those overrides and run `QWEN4_PROFILE=swift-mxfp8-glp FORCE_EXPORT=1 ./install.sh`
+to restore the default GLP core.
+
+Use the same profile for installation, startup and shutdown. Change only
+`QWEN4_PROFILE` in the smoke test below to try a different row from the table.
+
+```bash
+(
+  export QWEN4_PROFILE=swift REASONING_EFFORT=xhigh
+  source ./config.sh
+  ./install.sh && ./start.sh || exit 1
+  trap './stop.sh' EXIT
+  python3 scripts/smoke.py "http://127.0.0.1:$PORT" "$MODEL_ID"
+)
+```
+
+All Swift profiles use W4A16 routed experts. Keep `SPEC=dflash2` and
+`FORCE_MOE_A16=0` so Hyperflare detects the activation format. If you override
+`FLARE_CACHE_DIR`, give each profile a different path. The launcher selects
+the newest core in that directory. The [MXFP8 patch](patches/swift_mxfp8.patch)
+converts 130 projections during export and leaves the source files untouched.
+
+Send `"reasoning_effort": "xhigh"` in chat requests for Swift.
+[UkisAI recommends this setting](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B#efficiency-across-reasoning-efforts).
+The shared chat template defaults to `high`. The benchmark scripts send
+`xhigh` for the Swift model IDs above. Set `REASONING_EFFORT=xhigh` for
+both models when comparing with the default profile. This environment variable
+affects benchmark clients only. Explicit request settings and thinking-off
+checks take precedence.
+
+```bash
+curl http://127.0.0.1:8046/v1/chat/completions -H 'Content-Type: application/json' -d '{
+  "model": "swift-qwen4-35b-a3b-nvfp4",
+  "reasoning_effort": "xhigh",
+  "messages": [{"role": "user", "content": "Explain B-trees in two sentences."}],
+  "max_tokens": 8192
+}'
+```
+
 ## API notes
 
 - **Reasoning** is on by default and returned in `message.reasoning_content`
@@ -303,8 +367,9 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
   `STEERING_DEFAULT=1.0` for full refusal removal or `STEERING_DEFAULT=0.0` for
   strictly per-request opt-in).
 - **Per-request override (no restart):** Any `/v1/chat/completions` request can
-  override the scale live in `[0.0, 1.0]` (`0.0` is a bit-exact no-op matching
-  stock weights, and Flare's GPU + DRAM prefix cache isolates entries per scale):
+  override the scale live in `[0.0, 1.0]`. Flare isolates prefix cache entries by scale.
+  Setting `0.0` disables the projection. A separately compiled core can still give
+  different token probabilities, as observed with Swift MXFP8.
   ```bash
   curl http://127.0.0.1:8041/v1/chat/completions -H 'Content-Type: application/json' -d '{
     "model": "qwen4-35b-a3b-nvfp4",
@@ -351,10 +416,11 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `PORT` | `8041` | Host port |
+| `QWEN4_PROFILE` | `jmni` | Select a [profile](#try-swift-qwen4) for install, export, start and stop |
+| `PORT` | Profile default | Host port from the [profile table](#try-swift-qwen4) |
 | `BIND_ADDRESS` | `127.0.0.1` | Host address to bind; `0.0.0.0` exposes to LAN |
 | `GPU_UUID` / `GPU` | `0` | Single GPU, by UUID or index |
-| `SERVED_MODEL_ID` | `qwen4-35b-a3b-nvfp4` | Model ID advertised by `/v1/models` |
+| `SERVED_MODEL_ID` | Profile default | Model ID advertised by `/v1/models` |
 | `PLE_STORAGE` | `ram` | Host PLE embedding table placement (`ram` or `disk`) |
 | `PREFIX_CACHE_MEM` | `32G` | Host DRAM prefix cache budget (lower on 64 GiB hosts, `0` to disable) |
 | `KV_COMPRESSION` | `cpu` | Lossless KV checkpoint compression (`cpu`, `gpu`, or `off`) |
@@ -385,7 +451,10 @@ Activity columns.
   C++/Python/Rust/VRAM code-reasoning checks (no model code executed).
 - [scripts/needle.py](scripts/needle.py): exact retrieval from one long prompt.
 - [scripts/bench.py](scripts/bench.py): `decode`, `prefill`, `depth_decode`,
-  `needle`, `stress`, `concurrency`, and `gsm8k` suites.
+  `needle`, `stress`, `concurrency`, and `gsm8k` suites. Use
+  `decode --temperature 0` for greedy decoding. Run it without other clients.
+  `step_ms` divides the time between the first and last streamed tokens by
+  the change in the server's verification round counter.
 - [scripts/agentbench.py](scripts/agentbench.py): coding-agent decode over long
   tool-result histories from any Python source tree.
 
