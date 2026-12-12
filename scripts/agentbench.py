@@ -50,6 +50,8 @@ def post(base, payload, timeout=3600):
             if not line.startswith("data: ") or line == "data: [DONE]":
                 continue
             event = json.loads(line[6:])
+            if event.get("error"):
+                raise RuntimeError(f"Chat stream failed: {event['error']}")
             usage = event.get("usage") or usage
             spec = (event.get("sglext") or {}).get("spec_tokens_details") or spec
             for choice in event.get("choices", []):
@@ -66,6 +68,8 @@ def post(base, payload, timeout=3600):
                 reasoning += len(thought)
                 tool_args += [c.get("function", {}).get("arguments") or "" for c in calls]
     finished = time.perf_counter()
+    if not usage or "completion_tokens" not in usage:
+        raise RuntimeError("Chat stream ended without completion token usage")
     return {"usage": usage, "finish_reason": finish_reason, "ttft_s": (first or finished) - started, "seconds": finished - started,
             "decode_window_s": (last - first) if first and last else None, "content": "".join(content),
             "reasoning_chars": reasoning, "tool_arguments": "".join(tool_args), "spec": spec}
