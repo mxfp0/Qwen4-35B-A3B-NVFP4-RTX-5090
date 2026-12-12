@@ -99,6 +99,37 @@ curl http://127.0.0.1:8041/v1/chat/completions -H 'Content-Type: application/jso
   `HF_TOKEN` if needed. Xet transfers are disabled (`HF_HUB_DISABLE_XET=1`)
   because Xet stalled on our network.
 
+### Try Swift Qwen4
+
+The two Swift profiles use [AdrienBrault's NVFP4A16 Four-Over-Six checkpoint](https://huggingface.co/AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6)
+of [UkisAI's fine-tune](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B).
+They share the 46.9 GB download and the RadixArk DFlash2 draft. Each profile
+has its own compiled core, kernel cache, port and server log. Run one at a time.
+
+| `QWEN4_PROFILE` | Main GDN and QSA projections | Port | API model ID | Cache under `~/.cache/` |
+| --- | --- | ---: | --- | --- |
+| `jmni` (default) | Checkpoint MXFP8 | 8041 | `qwen4-35b-a3b-nvfp4` | `flare-qwen4` |
+| `swift` | BF16 | 8046 | `swift-qwen4-35b-a3b-nvfp4` | `flare-swift-qwen4` |
+| `swift-mxfp8` | MXFP8 at export | 8047 | `swift-qwen4-35b-a3b-nvfp4-mxfp8` | `flare-swift-qwen4-mxfp8` |
+
+Use the same profile for installation, startup and shutdown. A subshell keeps
+the selection local to the example.
+
+```bash
+(
+  export QWEN4_PROFILE=swift
+  ./install.sh && ./start.sh || exit 1
+  trap './stop.sh' EXIT
+  python3 scripts/smoke.py http://127.0.0.1:8046 swift-qwen4-35b-a3b-nvfp4
+)
+```
+
+Both Swift profiles use W4A16 routed experts. Keep `SPEC=dflash2` and
+`FORCE_MOE_A16=0` so Hyperflare detects the activation format. If you override
+`FLARE_CACHE_DIR`, give each profile a different path. The launcher selects
+the newest core in that directory. The [MXFP8 patch](patches/swift_mxfp8.patch)
+converts 130 projections during export and leaves the source files untouched.
+
 ## API notes
 
 - **Reasoning** is on by default and returned in `message.reasoning_content`
@@ -351,10 +382,11 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `PORT` | `8041` | Host port |
+| `QWEN4_PROFILE` | `jmni` | Select `jmni`, `swift` or `swift-mxfp8` for install, export, start and stop |
+| `PORT` | Profile default | Host port from the [profile table](#try-swift-qwen4) |
 | `BIND_ADDRESS` | `127.0.0.1` | Host address to bind; `0.0.0.0` exposes to LAN |
 | `GPU_UUID` / `GPU` | `0` | Single GPU, by UUID or index |
-| `SERVED_MODEL_ID` | `qwen4-35b-a3b-nvfp4` | Model ID advertised by `/v1/models` |
+| `SERVED_MODEL_ID` | Profile default | Model ID advertised by `/v1/models` |
 | `PLE_STORAGE` | `ram` | Host PLE embedding table placement (`ram` or `disk`) |
 | `PREFIX_CACHE_MEM` | `32G` | Host DRAM prefix cache budget (lower on 64 GiB hosts, `0` to disable) |
 | `KV_COMPRESSION` | `cpu` | Lossless KV checkpoint compression (`cpu`, `gpu`, or `off`) |
@@ -385,7 +417,10 @@ Activity columns.
   C++/Python/Rust/VRAM code-reasoning checks (no model code executed).
 - [scripts/needle.py](scripts/needle.py): exact retrieval from one long prompt.
 - [scripts/bench.py](scripts/bench.py): `decode`, `prefill`, `depth_decode`,
-  `needle`, `stress`, `concurrency`, and `gsm8k` suites.
+  `needle`, `stress`, `concurrency`, and `gsm8k` suites. Use
+  `decode --temperature 0` for greedy decoding. Run it without other clients.
+  `step_ms` divides the time between the first and last streamed tokens by
+  the change in the server's verification round counter.
 - [scripts/agentbench.py](scripts/agentbench.py): coding-agent decode over long
   tool-result histories from any Python source tree.
 

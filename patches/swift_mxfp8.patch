@@ -1,0 +1,30 @@
+--- a/hyperflare_recipes/recipes/qwen38/weights.py
++++ b/hyperflare_recipes/recipes/qwen38/weights.py
+@@ -383,8 +383,12 @@
+                 "out_proj": self.load_linear(f"{prefix}.out_proj", columns=value),
+             }
++        from hyperflare_recipes.components.weights import quantize_bf16_linear_as_mxfp8
++
+         result = {
+-            "in_proj_qkvz": self.load_linear_group(qkvz_parts, row_ranges=(*qkv, value)),
++            "in_proj_qkvz": quantize_bf16_linear_as_mxfp8(
++                self.load_linear_group(qkvz_parts, row_ranges=(*qkv, value), temporary=True)),
+             "in_proj_ba": self.load_linear_group(ba_parts, row_ranges=(heads, heads)),
+-            "out_proj": self.load_linear(f"{prefix}.out_proj", columns=value),
++            "out_proj": quantize_bf16_linear_as_mxfp8(
++                self.load_linear(f"{prefix}.out_proj", columns=value, temporary=True)),
+         }
+         ba_formats = {
+@@ -415,8 +419,9 @@
+         indexer_prefix = f"{prefix}.indexer.index_qk_proj"
+         out = {
+-            "qkv_proj": self.load_linear_group(
++            "qkv_proj": quantize_bf16_linear_as_mxfp8(self.load_linear_group(
+                 tuple(f"{prefix}.{name}" for name in ("q_proj", "k_proj", "v_proj")),
+-                row_ranges=(self.shard.partition(g.qsa_q_proj_width), kv, kv)),
+-            "o_proj": self.load_linear(f"{prefix}.o_proj", columns=self.shard.partition(g.qsa_o_proj_width)),
++                row_ranges=(self.shard.partition(g.qsa_q_proj_width), kv, kv), temporary=True)),
++            "o_proj": quantize_bf16_linear_as_mxfp8(self.load_linear(
++                f"{prefix}.o_proj", columns=self.shard.partition(g.qsa_o_proj_width), temporary=True)),
+             "indexer.index_qk_proj": (
+                 quantize_bf16_linear_as_mxfp8(self.load_linear(indexer_prefix, temporary=True))

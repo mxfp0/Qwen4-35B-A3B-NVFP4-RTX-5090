@@ -21,6 +21,9 @@ COMPILE_WORKERS="${COMPILE_WORKERS:-$DEFAULT_WORKERS}"
 
 die() { echo "[qwen4] $*" >&2; exit 1; }
 [[ "$GPU" != *,* ]] || die "Export on exactly one GPU"
+if [[ ${QWEN4_PROFILE:-} == swift* && ( $SPEC != dflash2 || $FORCE_MOE_A16 != 0 ) ]]; then
+  die "Swift already uses W4A16 experts. Use SPEC=dflash2 and FORCE_MOE_A16=0."
+fi
 docker image inspect "$IMAGE" >/dev/null 2>&1 || die "Image $IMAGE missing; run $SCRIPT_DIR/build.sh"
 [[ -f "$MODEL_DIR/config.json" ]] || die "Target weights missing at $MODEL_DIR; run $SCRIPT_DIR/install.sh"
 [[ "$SPEC" != dflash2 || -f "$DRAFT_DIR/model.safetensors" ]] || die "Draft weights missing at $DRAFT_DIR; run $SCRIPT_DIR/install.sh"
@@ -93,11 +96,16 @@ exec docker run --rm --name "qwen4-35b-a3b-export-$$" \
   -v "$FLARE_CACHE_DIR/cache:/root/.cache" \
   -v "$FLARE_CACHE_DIR/config:/root/.config" \
   -v "$SCRIPT_DIR/patches/radixark_ple_scale.py:/opt/patches/radixark_ple_scale.py:ro" \
+  -v "$SCRIPT_DIR/patches/swift_mxfp8.patch:/opt/patches/swift_mxfp8.patch:ro" \
+  -e QWEN4_PROFILE="${QWEN4_PROFILE:-jmni}" \
   "${DOCKER_STEERING_ARGS[@]}" \
   -e HF_HUB_OFFLINE=1 -e HF_HUB_DISABLE_XET=1 -e PYTHONFAULTHANDLER=1 -e QWEN4_KV_FORMAT="$KV_FORMAT" \
   "$IMAGE" bash -lc '
     set -Eeuo pipefail
     python3 /opt/patches/radixark_ple_scale.py
+    if [[ "$QWEN4_PROFILE" == swift-mxfp8 ]]; then
+      patch --fuzz=0 -p1 < /opt/patches/swift_mxfp8.patch
+    fi
     if [[ "${ENABLE_GLP_STEERING:-0}" == 1 ]]; then
       python3 /opt/patches/glp_residual_steering.py
     fi

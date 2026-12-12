@@ -62,9 +62,10 @@ class Client:
         finished = time.perf_counter()
         assert usage, "stream ended without usage"
         tokens = usage["completion_tokens"]
+        decode_s = last - first if first and last else 0
         return {"content": "".join(content), "reasoning_chars": len("".join(reasoning)), "usage": usage,
                 "ttft_s": (first or finished) - started, "seconds": finished - started,
-                "decode_tok_s": (tokens - 1) / (last - first) if first and last and last > first else None}
+                "decode_s": decode_s, "decode_tok_s": (tokens - 1) / decode_s if decode_s else None}
 
     def counters(self):
         text = urllib.request.urlopen(self.base + "/metrics", timeout=10).read().decode()
@@ -110,23 +111,27 @@ def needle_prompt(tokens, depth, seed):
 
 def suite_decode(client, args):
     results = []
+    sampling = {} if args.temperature is None else {"temperature": args.temperature}
     for kind, prompt in DECODE_PROMPTS.items():
-        client.chat([{"role": "user", "content": prompt}], 64)
+        messages = [{"role": "user", "content": prompt}]
+        client.chat(messages, 64, **sampling)
         for run in range(args.runs):
             before = client.counters()
-            out = client.chat([{"role": "user", "content": prompt}], args.max_tokens)
+            out = client.chat(messages, args.max_tokens, **sampling)
             after = client.counters()
             verify = after["spec_verify_calls_total"] - before["spec_verify_calls_total"]
             generated = after["generation_tokens_total"] - before["generation_tokens_total"]
             results.append({"kind": kind, "run": run, "completion_tokens": out["usage"]["completion_tokens"],
                             "ttft_s": out["ttft_s"], "decode_tok_s": out["decode_tok_s"],
+                            "verify_rounds": verify,
+                            "step_ms": 1000 * out["decode_s"] / verify if verify else None,
                             "accept_length": generated / verify if verify else None})
             print(json.dumps(results[-1]), flush=True)
     summary = {kind: {"decode_tok_s": statistics.median(r["decode_tok_s"] for r in results if r["kind"] == kind),
                       "accept_length": (statistics.median(a) if (a := [r["accept_length"] for r in results
                                         if r["kind"] == kind and r["accept_length"]]) else None)}
                for kind in DECODE_PROMPTS}
-    return {"runs": results, "median": summary}
+    return {"temperature": args.temperature, "runs": results, "median": summary}
 
 
 def suite_prefill(client, args):
@@ -262,6 +267,7 @@ def main():
     parser.add_argument("--model", default="qwen4-35b-a3b-nvfp4")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--runs", type=int, default=3)
+    parser.add_argument("--temperature", type=float, help="Override decode sampling temperature")
     parser.add_argument("--max-tokens", type=int, default=1024)
     parser.add_argument("--sizes", type=int, nargs="+",
                         default=[1024, 4096, 16384, 32768, 65536, 131072, 196608, 253952])
@@ -272,6 +278,8 @@ def main():
     parser.add_argument("--gpu")
     parser.add_argument("--label", default="")
     args = parser.parse_args()
+    if args.temperature is not None and args.suite != "decode":
+        parser.error("--temperature applies only to decode")
     client = Client(args.base_url, args.model)
     started = time.time()
     result = globals()["suite_" + args.suite](client, args)

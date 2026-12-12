@@ -1,12 +1,32 @@
 #!/usr/bin/env bash
-MODEL_REPO="JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid"
-MODEL_REVISION="423a7ab1f0da3e3d2abbc70b5fa0db4c0c7210e7"
+case "${QWEN4_PROFILE:-jmni}" in
+  jmni)
+    MODEL_REPO="JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid"
+    MODEL_REVISION="423a7ab1f0da3e3d2abbc70b5fa0db4c0c7210e7"
+    MODEL_ID="qwen4-35b-a3b-nvfp4"
+    FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-qwen4}"
+    PORT="${PORT:-8041}"
+    ;;
+  swift|swift-mxfp8)
+    MODEL_REPO="AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6"
+    MODEL_REVISION="d2c6c8247b3f24f76fe19ed5aec0163b42a4b06b"
+    MODEL_ID="swift-qwen4-35b-a3b-nvfp4"
+    if [[ $QWEN4_PROFILE == swift-mxfp8 ]]; then
+      MODEL_ID+="-mxfp8"
+      FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-swift-qwen4-mxfp8}"
+      PORT="${PORT:-8047}"
+    else
+      FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-swift-qwen4}"
+      PORT="${PORT:-8046}"
+    fi
+    ;;
+  *) echo "Unknown QWEN4_PROFILE: $QWEN4_PROFILE" >&2; exit 1 ;;
+esac
 DRAFT_REPO="RadixArk/Qwen4-35B-A3B-Dflash2"
 DRAFT_REVISION="cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7"
-MODEL_ID="qwen4-35b-a3b-nvfp4"
 MODEL_ROOT="${MODEL_ROOT:-$HOME/models}"
-MODEL_DIR="${MODEL_DIR:-$MODEL_ROOT/JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid}"
-DRAFT_DIR="${DRAFT_DIR:-$MODEL_ROOT/RadixArk/Qwen4-35B-A3B-Dflash2}"
+MODEL_DIR="${MODEL_DIR:-$MODEL_ROOT/$MODEL_REPO}"
+DRAFT_DIR="${DRAFT_DIR:-$MODEL_ROOT/$DRAFT_REPO}"
 
 # Optional GLP v1 post-layer residual steering extra (opt-in via CYBER_GLP=1)
 GLP_REPO="msuiche/qwen4-cyber"
@@ -32,4 +52,3 @@ RECIPES_REV="204cf3d8f146fe9c42e8b2b49ca74eab42337f1d"
 FLASHINFER_REV="b3c4a205554e81952b4d59ef9db49eb1fa9e22be"
 
 IMAGE="${IMAGE:-qwen4-hyperflare-rtx5090:main-20261209-nvfp4-kv}"
-FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-qwen4}"

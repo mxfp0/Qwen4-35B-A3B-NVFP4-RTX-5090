@@ -3,7 +3,6 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/config.sh"
 
-PORT="${PORT:-8041}"
 SERVED_MODEL_ID="${SERVED_MODEL_ID:-$MODEL_ID}"
 GPU="${GPU_UUID:-${GPU:-0}}"
 BIND_ADDRESS="${BIND_ADDRESS:-127.0.0.1}"
