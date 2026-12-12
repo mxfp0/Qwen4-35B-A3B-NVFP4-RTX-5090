@@ -15,12 +15,13 @@ RESPONSE_METRICS="${RESPONSE_METRICS:-0}"
 
 die() { echo "[qwen4] $*" >&2; exit 1; }
 [[ "$GPU" != *,* ]] || die "Serve on exactly one GPU"
-docker image inspect "$IMAGE" >/dev/null 2>&1 || die "Image $IMAGE missing; run $SCRIPT_DIR/install.sh"
+INSTALL="QWEN4_PROFILE=${QWEN4_PROFILE:-jmni} $SCRIPT_DIR/install.sh"
+docker image inspect "$IMAGE" >/dev/null 2>&1 || die "Image $IMAGE missing. Run $INSTALL"
 
 CORE_REL="${CORE_PATH:-}"
 if [[ -z "$CORE_REL" ]]; then
   CORE_HOST="$(find "$FLARE_CACHE_DIR/cache/flare/cores" -name model.safetensors -type f -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2- || true)"
-  [[ -n "$CORE_HOST" ]] || die "No exported core found under $FLARE_CACHE_DIR/cache/flare/cores; run $SCRIPT_DIR/export.sh first"
+  [[ -n "$CORE_HOST" ]] || die "No exported core under $FLARE_CACHE_DIR/cache/flare/cores. Run $INSTALL"
   CORE_REL="/root/.cache/${CORE_HOST#"$FLARE_CACHE_DIR/cache/"}"
 fi
 

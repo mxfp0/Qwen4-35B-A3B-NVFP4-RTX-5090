@@ -38,3 +38,7 @@ if [[ "${SKIP_EXPORT:-0}" != 1 ]]; then
 fi
 
 echo "[qwen4] installed $MODEL_REPO and $DRAFT_REPO; image $IMAGE"
+if [[ ${QWEN4_PROFILE:-} == swift* ]]; then
+  echo "[qwen4] Use QWEN4_PROFILE=$QWEN4_PROFILE for start and stop. The default is JMNI."
+  echo "[qwen4] Send model=${SERVED_MODEL_ID:-$MODEL_ID} reasoning_effort=xhigh in chat requests"
+fi

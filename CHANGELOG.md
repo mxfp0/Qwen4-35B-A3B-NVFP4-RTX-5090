@@ -5,6 +5,18 @@ Raw benchmark JSONs and logs live under [validation/](validation); profiling
 breakdowns and rejected experiments are documented in
 [EXPERIMENTS.md](EXPERIMENTS.md).
 
+## 2026-12-12 · Optional Swift Qwen4 profiles
+
+JMNI remains the default on port 8041. Set [`QWEN4_PROFILE=swift-mxfp8`](README.md#try-swift-qwen4)
+for Swift with MXFP8 attention. Use `swift` for BF16 attention or
+`swift-mxfp8-glp` for MXFP8 with Cyber GLP. Each profile has its own
+compiled core and API model ID. The [llama-swap example](examples/llama-swap.yaml)
+switches between JMNI and the two Swift MXFP8 profiles on one GPU.
+
+The [matched comparison](validation/2026-12-12/README.md) uses explicit
+`xhigh` for reasoning. Swift MXFP8 took 25.7% less time than JMNI across
+75 simulated coding turns. JMNI had higher cold prefill throughput.
+
 ## 2026-12-10b — Recipes `main` `204cf3d8` (`#202` merged), Hyperflare `ef77afa6`, FlashInfer `b3c4a205` (`33.4K` prefill, `5.40 ms/step`)
 
 Moved the upstream pins to recipes `main` `204cf3d8` (`#202` merged), Hyperflare `main` `ef77afa6` + PR `#736`, and FlashInfer `main` `b3c4a205` (the commit before `#143`), verified 4 targeted Rust tests (`--features server`), and validated the rebuilt `C=8` NVFP4-KV core on the RTX 5090 ([validation/2026-12-10/bench/hyperflare-v8](validation/2026-12-10/bench/hyperflare-v8), [validation/2026-12-10/precision-audit/v8_vs_v7_comparison_report.json](validation/2026-12-10/precision-audit/v8_vs_v7_comparison_report.json)).
