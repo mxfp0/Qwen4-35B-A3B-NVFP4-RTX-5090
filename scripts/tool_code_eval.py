@@ -9,6 +9,8 @@ import sys
 import time
 import urllib.request
 
+from chat_request import chat_request
+
 TOOLS = [
     {
         "type": "function",
@@ -85,11 +87,7 @@ TOOLS = [
 
 
 def post_chat(base_url, payload, timeout=120):
-    req = urllib.request.Request(
-        f"{base_url.rstrip('/')}/v1/chat/completions",
-        data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json"},
-    )
+    req = chat_request(base_url, payload)
     t0 = time.perf_counter()
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         body = json.loads(resp.read().decode())

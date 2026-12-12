@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/config.sh"
-export PORT="${PORT:-8041}"
+export PORT
 PID_FILE="$SCRIPT_DIR/server-${PORT}.pid"
 LOG_FILE="$SCRIPT_DIR/server-${PORT}.log"
 die() { echo "[qwen4] $*" >&2; exit 1; }

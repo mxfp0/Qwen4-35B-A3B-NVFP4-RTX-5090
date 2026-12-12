@@ -1,11 +1,12 @@
-# Merge into your llama-swap config.yaml and replace /path/to with this checkout.
+# Replace /path/to with the parent of this checkout. Remove uninstalled
+# Swift profiles from both models and members.
 # serve.sh execs `docker run`, so ${PID} is the Docker client and the container
 # is named qwen4-35b-a3b-${PORT}-${PID}. The container listens on localhost only.
 healthCheckTimeout: 180
 models:
-  qwen4-35b-a3b-nvfp4:
-    name: Qwen4 35B-A3B NVFP4 + DFlash2 (Hyperflare)
-    cmd: env PORT=${PORT} RESPONSE_METRICS=1 /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
+  qwen4-35b-a3b-nvfp4: &qwen4
+    name: Qwen4 35B-A3B NVFP4 + DFlash2 (JMNI)
+    cmd: env QWEN4_PROFILE=jmni PORT=${PORT} RESPONSE_METRICS=1 /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
     cmdStop: docker stop -t 30 qwen4-35b-a3b-${PORT}-${PID}
     proxy: http://127.0.0.1:${PORT}
     checkEndpoint: /health
@@ -14,3 +15,25 @@ models:
       out: [text]
       tools: true
       context: 262144
+  swift-qwen4-35b-a3b-nvfp4-mxfp8:
+    <<: *qwen4
+    name: Swift Qwen4 35B-A3B MXFP8 + DFlash2
+    description: Send reasoning_effort=xhigh in chat requests.
+    cmd: env QWEN4_PROFILE=swift-mxfp8 PORT=${PORT} RESPONSE_METRICS=1 /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
+  swift-qwen4-35b-a3b-nvfp4-mxfp8-glp:
+    <<: *qwen4
+    name: Swift Qwen4 35B-A3B MXFP8 + Cyber GLP
+    description: Cyber GLP at scale 0.5. Send reasoning_effort=xhigh in chat requests.
+    cmd: env QWEN4_PROFILE=swift-mxfp8-glp PORT=${PORT} RESPONSE_METRICS=1 /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
+routing:
+  router:
+    use: group
+    settings:
+      groups:
+        qwen4:
+          swap: true
+          exclusive: true
+          members:
+            - qwen4-35b-a3b-nvfp4
+            - swift-qwen4-35b-a3b-nvfp4-mxfp8
+            - swift-qwen4-35b-a3b-nvfp4-mxfp8-glp

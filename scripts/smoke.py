@@ -7,13 +7,14 @@ import sys
 import time
 import urllib.request
 
+from chat_request import chat_request
+
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8041"
 MODEL = sys.argv[2] if len(sys.argv) > 2 else "qwen4-35b-a3b-nvfp4"
 
 
 def post(payload, timeout=600):
-    request = urllib.request.Request(BASE + "/v1/chat/completions", data=json.dumps(
-        {"model": MODEL, **payload}).encode(), headers={"Content-Type": "application/json"})
+    request = chat_request(BASE, {"model": MODEL, **payload})
     started = time.perf_counter()
     with urllib.request.urlopen(request, timeout=timeout) as response:
         body = json.load(response)
@@ -47,10 +48,9 @@ def thinking_off():
 
 
 def stream():
-    request = urllib.request.Request(BASE + "/v1/chat/completions", data=json.dumps({
+    request = chat_request(BASE, {
         "model": MODEL, "stream": True, "max_tokens": 2048, "stream_options": {"include_usage": True},
-        "messages": [{"role": "user", "content": "Write a haiku about GPUs."}]}).encode(),
-        headers={"Content-Type": "application/json"})
+        "messages": [{"role": "user", "content": "Write a haiku about GPUs."}]})
     chunks, content, thought, usage = 0, "", "", None
     with urllib.request.urlopen(request, timeout=600) as response:
         for line in response:

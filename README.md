@@ -11,12 +11,16 @@ tokens at `C=16`), packaged in Docker on
 [Hyperflare](https://github.com/NVIDIA/hyperflare-inference) (native Rust
 `flare` runtime + compiled Blackwell CUDA graphs, zero Python at serve time).
 
+**JMNI is the default.** Choose [Swift MXFP8](#try-swift-qwen4) for shorter
+coding turns or keep JMNI for faster prefill on long, uncached prompts.
+You can also [switch by model ID with llama-swap](#llama-swap).
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero.dark.svg">
   <img alt="Headline numbers: 997,568 NVFP4 KV tokens with vision and C=8, 33.4K peak prefill (254K in 8.89 s), 1,453 tok/s aggregate decode at C=8 (2,320 at C=16), 463 tok/s coding-agent decode (5.40 ms T=0 step)" src="assets/hero.light.svg">
 </picture>
 
-The recipe combines the `JMNI-Labs` hybrid checkpoint (NVFP4 routed experts,
+The default recipe combines the `JMNI-Labs` hybrid checkpoint (NVFP4 routed experts,
 calibrated MXFP8 Gated DeltaNet and QSA attention weights, lossless FP8 PLE,
 and BF16 shared experts, vision, and `lm_head`) with Hyperflare `main` (FP8
 PLE, parallel startup, SM120 H2D deadlock fix, cold-admission retry, `b12x`
@@ -60,10 +64,14 @@ head. See [CHANGELOG.md](CHANGELOG.md) for earlier builds,
 - Docker with the NVIDIA Container Toolkit (`docker run --gpus` must work).
   `export.sh` and `serve.sh` pass `--security-opt seccomp=unconfined --ulimit memlock=-1:-1`
   so Hyperflare's `io_uring` loader and pinned host tables work inside Docker.
-- About **110 GB of free disk** (43 GB source weights + 45 GB exported native
-  core + Docker image and compiler caches).
+- About **110 GB of free disk** for JMNI (43 GB source weights + 45 GB exported
+  core + Docker image and compiler caches). Adding Swift takes another 46.9 GB
+  for shared Swift weights plus about 45 GB and a kernel cache per Swift profile.
 
 ## Quick start
+
+With `QWEN4_PROFILE` unset, these commands install and serve JMNI on port
+8041. For Swift alone, skip to [Try Swift Qwen4](#try-swift-qwen4).
 
 ```bash
 ./install.sh          # build image, download & verify weights, export native GPU core (one-time)
@@ -98,6 +106,72 @@ curl http://127.0.0.1:8041/v1/chat/completions -H 'Content-Type: application/jso
   `~/models/RadixArk/Qwen4-35B-A3B-Dflash2` unless `MODEL_ROOT` is set; set
   `HF_TOKEN` if needed. Xet transfers are disabled (`HF_HUB_DISABLE_XET=1`)
   because Xet stalled on our network.
+
+### Try Swift Qwen4
+
+Choose **`swift-mxfp8`** for the recommended Swift mode. The shorter
+`swift` selector keeps BF16 attention. Neither requires installing JMNI.
+Free the GPU before installing or switching profiles. If you started JMNI
+with the quick start above, run `./stop.sh` first.
+
+```bash
+QWEN4_PROFILE=swift-mxfp8 ./install.sh
+QWEN4_PROFILE=swift-mxfp8 ./start.sh
+curl -fsS http://127.0.0.1:8047/v1/chat/completions -H 'Content-Type: application/json' -d '{
+  "model": "swift-qwen4-35b-a3b-nvfp4-mxfp8",
+  "reasoning_effort": "xhigh",
+  "messages": [{"role": "user", "content": "Explain B-trees in two sentences."}],
+  "max_tokens": 8192
+}'
+QWEN4_PROFILE=swift-mxfp8 ./stop.sh
+```
+
+Use the same profile for install, export, start and stop. These assignments
+apply to one command each. After stopping Swift, plain `./start.sh` serves
+JMNI again if you installed it. For [llama-swap](#llama-swap), run only the
+install step and let the gateway manage startup and shutdown.
+
+The Swift profiles use [AdrienBrault's NVFP4A16 Four-Over-Six checkpoint](https://huggingface.co/AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6)
+of [UkisAI's fine-tune](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B).
+They share the Swift download and the RadixArk DFlash2 draft. Each profile
+has its own compiled core, kernel cache, port and server log. Run one at a time.
+
+In the [five-seed comparison](validation/2026-12-12/README.md), Swift MXFP8
+used **43.9% fewer thinking tokens** than JMNI and finished 75 simulated
+coding turns in **411.5 s vs 554.0 s** with explicit `xhigh`. These timings
+measure individual responses. We did not execute generated code or tools.
+At 131K input tokens, cold prefill reached 31,247 tokens/s on JMNI and
+25,735 tokens/s on Swift MXFP8.
+
+| `QWEN4_PROFILE` | Main GDN and QSA projections | Port | API model ID | Cache under `~/.cache/` |
+| --- | --- | ---: | --- | --- |
+| `jmni` (default) | Checkpoint MXFP8 | 8041 | `qwen4-35b-a3b-nvfp4` | `flare-qwen4` |
+| `swift` | BF16 | 8046 | `swift-qwen4-35b-a3b-nvfp4` | `flare-swift-qwen4` |
+| `swift-mxfp8` | MXFP8 at export | 8047 | `swift-qwen4-35b-a3b-nvfp4-mxfp8` | `flare-swift-qwen4-mxfp8` |
+| `swift-mxfp8-glp` | MXFP8 at export + GLP | 8048 | `swift-qwen4-35b-a3b-nvfp4-mxfp8-glp` | `flare-swift-qwen4-mxfp8-glp` |
+
+Use `QWEN4_PROFILE=swift-mxfp8-glp` for the optional [Cyber GLP](https://huggingface.co/msuiche/qwen4-cyber)
+profile. It includes MXFP8 attention and defaults to steering scale `0.5`.
+The [GLP comparison](validation/2026-12-12/README.md#swift-mxfp8-with-cyber-glp)
+covers general quality and speed. Use `swift-mxfp8` for the unsteered baseline.
+Repeat installs reuse the newest core in the profile cache. Give custom steering
+settings a separate `FLARE_CACHE_DIR`. If you already exported custom settings
+there, unset those overrides and run `QWEN4_PROFILE=swift-mxfp8-glp FORCE_EXPORT=1 ./install.sh`
+to restore the default GLP core.
+
+All Swift profiles use W4A16 routed experts. Keep `SPEC=dflash2` and
+`FORCE_MOE_A16=0` so Hyperflare detects the activation format. If you override
+`FLARE_CACHE_DIR`, give each profile a different path. The launcher selects
+the newest core in that directory. The [MXFP8 patch](patches/swift_mxfp8.patch)
+converts 130 projections during export and leaves the source files untouched.
+
+Send `"reasoning_effort": "xhigh"` in chat requests for Swift.
+[UkisAI recommends this setting](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B#efficiency-across-reasoning-efforts).
+The shared chat template defaults to `high`. The benchmark scripts send
+`xhigh` for the Swift model IDs above. Set `REASONING_EFFORT=xhigh` for
+both models when comparing with the default profile. This environment variable
+affects benchmark clients only. Explicit request settings and thinking-off
+checks take precedence.
 
 ## API notes
 
@@ -303,8 +377,9 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
   `STEERING_DEFAULT=1.0` for full refusal removal or `STEERING_DEFAULT=0.0` for
   strictly per-request opt-in).
 - **Per-request override (no restart):** Any `/v1/chat/completions` request can
-  override the scale live in `[0.0, 1.0]` (`0.0` is a bit-exact no-op matching
-  stock weights, and Flare's GPU + DRAM prefix cache isolates entries per scale):
+  override the scale live in `[0.0, 1.0]`. Flare isolates prefix cache entries by scale.
+  Setting `0.0` disables the projection. A separately compiled core can still give
+  different token probabilities, as observed with Swift MXFP8.
   ```bash
   curl http://127.0.0.1:8041/v1/chat/completions -H 'Content-Type: application/json' -d '{
     "model": "qwen4-35b-a3b-nvfp4",
@@ -351,10 +426,11 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `PORT` | `8041` | Host port |
+| `QWEN4_PROFILE` | `jmni` | Select a [profile](#try-swift-qwen4) for install, export, start and stop |
+| `PORT` | Profile default | Host port from the [profile table](#try-swift-qwen4) |
 | `BIND_ADDRESS` | `127.0.0.1` | Host address to bind; `0.0.0.0` exposes to LAN |
 | `GPU_UUID` / `GPU` | `0` | Single GPU, by UUID or index |
-| `SERVED_MODEL_ID` | `qwen4-35b-a3b-nvfp4` | Model ID advertised by `/v1/models` |
+| `SERVED_MODEL_ID` | Profile default | Model ID advertised by `/v1/models` |
 | `PLE_STORAGE` | `ram` | Host PLE embedding table placement (`ram` or `disk`) |
 | `PREFIX_CACHE_MEM` | `32G` | Host DRAM prefix cache budget (lower on 64 GiB hosts, `0` to disable) |
 | `KV_COMPRESSION` | `cpu` | Lossless KV checkpoint compression (`cpu`, `gpu`, or `off`) |
@@ -366,16 +442,41 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
 
 ## llama-swap
 
-[examples/llama-swap.yaml](examples/llama-swap.yaml) runs `serve.sh` in the
-foreground. `serve.sh` execs `docker run` and `exec flare` inside the container,
-so `${PID}` is the Docker client and the container is named
-`qwen4-35b-a3b-${PORT}-${PID}`. `cmdStop` stops that container cleanly. Startup
-takes ~24–30 s, and `/health` returns HTTP 200 when ready. Setting
+The [example config](examples/llama-swap.yaml) starts with JMNI and adds
+two optional Swift profiles. Install the profiles you want with the GPU idle.
+
+```bash
+./install.sh
+QWEN4_PROFILE=swift-mxfp8 ./install.sh
+QWEN4_PROFILE=swift-mxfp8-glp ./install.sh  # optional Cyber GLP
+```
+
+Replace `/path/to` with the parent directory of this checkout. Remove any
+unused Swift entries from both `models` and `members`. For Swift alone,
+copy the shared fields from the JMNI block into the Swift entry in place
+of `<<: *qwen4` before removing JMNI. If you already have a single-GPU
+group, add the model IDs to that group instead of creating another router.
+
+Send requests to the gateway using the [model ID](#try-swift-qwen4) you
+want. Keep `"reasoning_effort": "xhigh"` for Swift. The gateway assigns
+backend ports and unloads the previous model before starting the next one.
+
+The example runs `serve.sh` in the foreground. The script replaces itself
+with the Docker client, so `cmdStop` can stop the container by name
+(`qwen4-35b-a3b-${PORT}-${PID}`). Startup takes about 30 seconds.
+`/health` returns HTTP 200 when ready. Setting
 `RESPONSE_METRICS=1` enables [patches/flare_response_metrics.py](patches/flare_response_metrics.py)
 so `flare` emits per-request timing metrics for llama-swap's Prefill and Decode
 Activity columns.
 
 ## Validation
+
+To check Swift MXFP8 while it is running, use the standalone port below
+or substitute your llama-swap URL.
+
+```bash
+python3 scripts/smoke.py http://127.0.0.1:8047 swift-qwen4-35b-a3b-nvfp4-mxfp8
+```
 
 - [scripts/smoke.py](scripts/smoke.py): reasoning, thinking off, streaming, tool
   call and tool-result roundtrip, vision image check, and four concurrent
@@ -385,11 +486,15 @@ Activity columns.
   C++/Python/Rust/VRAM code-reasoning checks (no model code executed).
 - [scripts/needle.py](scripts/needle.py): exact retrieval from one long prompt.
 - [scripts/bench.py](scripts/bench.py): `decode`, `prefill`, `depth_decode`,
-  `needle`, `stress`, `concurrency`, and `gsm8k` suites.
+  `needle`, `stress`, `concurrency`, and `gsm8k` suites. Use
+  `decode --temperature 0` for greedy decoding. Run it without other clients.
+  `step_ms` divides the time between the first and last streamed tokens by
+  the change in the server's verification round counter.
 - [scripts/agentbench.py](scripts/agentbench.py): coding-agent decode over long
   tool-result histories from any Python source tree.
 
-Raw JSONs and run logs live under [validation/](validation/2026-12-10/README.md).
+See the [Swift comparison and reproduction steps](validation/2026-12-12/README.md)
+and [earlier JMNI validation](validation/2026-12-10/README.md).
 Version history is in [CHANGELOG.md](CHANGELOG.md), and the full log of
 profiling, microbenchmarks, and rejected options is in
 [EXPERIMENTS.md](EXPERIMENTS.md).
