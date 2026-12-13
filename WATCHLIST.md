@@ -5,13 +5,34 @@ Tracked upstream PRs and checkpoint improvements relevant to serving Qwen4
 [Dockerfile](Dockerfile) instead of maintaining long-lived downstream forks;
 revisit and rebuild once these merge upstream.
 
-Last checked: **2026-12-12**
+Last checked on **2026-12-13** for Qwen4 on SM120.
 
 ## New PRs to adopt once merged
 
 | Repo / PR | Status | Why it matters (RTX 5090 / SM120) | Verify on adoption |
 | --- | --- | --- | --- |
-| Upstream QSA NVFP4 KV ([flashinfer#339](https://github.com/local-inference-lab/flashinfer/pull/339), [recipes#278](https://github.com/local-inference-lab/hyperflare-recipes/pull/278)) | FlashInfer merged (`dd16f32e`); Qwen4 recipe opt-in still open | FlashInfer now has native block-16 `nvfp4_4o6kv` QSA read/write support with separate K/V scale planes. The recipe PR wires it into `qwen4_35b`. This is not a drop-in replacement for our inline 144-byte cache and does not by itself unblock the `b3c4a205` pin. The earlier generic [flashinfer#143](https://github.com/local-inference-lab/flashinfer/pull/143) rewrite still conflicts with the local writer patch. | Once the recipe merges, test compatible pins and a fresh export with vision and DFlash2. At `C=16`, require `>= 850K` KV tokens, a same-stack precision audit, and 500K/750K needle retrieval before retiring [the local patch](patches/nvfp4_kv_cache.py). |
+| Upstream QSA NVFP4 KV ([flashinfer#339](https://github.com/local-inference-lab/flashinfer/pull/339), [recipes#278](https://github.com/local-inference-lab/hyperflare-recipes/pull/278)) | FlashInfer merged (`dd16f32e`); Qwen4 recipe opt-in still open | FlashInfer now has native block-16 `nvfp4_4o6kv` QSA read/write support with separate K/V scale planes. The recipe PR wires it into `qwen4_35b` but rejects JMNI’s calibrated KV scales. This is not a drop-in replacement for our inline 144-byte cache and does not by itself unblock the `b3c4a205` pin. The earlier generic [flashinfer#143](https://github.com/local-inference-lab/flashinfer/pull/143) rewrite still conflicts with the local writer patch. | Once the recipe merges, test compatible pins and a fresh export with vision and DFlash2. At `C=16`, require `>= 850K` KV tokens, a same-stack precision audit, and 500K/750K needle retrieval before retiring [the local patch](patches/nvfp4_kv_cache.py). |
+
+## Next experiments
+
+| Candidate | What changed | Decision |
+| --- | --- | --- |
+| Target vocabulary projection | [Recipes #240](https://github.com/local-inference-lab/hyperflare-recipes/pull/240) loads native MXFP8 heads. [#40](https://github.com/local-inference-lab/hyperflare-recipes/pull/40) adds conversion for BF16 heads. | Both checkpoints store BF16 heads. The pinned Qwen recipe scopes online conversion to the draft by default. Test the [head-only backport](https://github.com/mxfp0/Qwen4-35B-A3B-NVFP4-RTX-5090/pull/10) on each profile with a KL/JSD/PPL and hard-task audit. Selecting scope `all` would also change other weights. |
+| Packed verification | [Recipes #216](https://github.com/local-inference-lab/hyperflare-recipes/pull/216) changes graph coverage and compacts verification logits. | Separate the effect of the 64-graph budget from compact logits. Check memory, single-stream speed, and 8-stream throughput after a fresh export. |
+| MXFP8 prefill | [FlashInfer #342](https://github.com/local-inference-lab/flashinfer/pull/342) adds 128×256 SM120 GEMM candidates. | Check the selected tile for the actual GDN and QSA shapes before attributing any prefill gain to this merge. Revisit with the KV writer upgrade. |
+
+## Other recipes
+
+- [JMNI’s Flare package](https://huggingface.co/JMNI-Labs/Qwen4-35B-A3B-FLARE)
+  combines QAD weights, NVFP4 PLE and a shared MXFP8 head. Changing all three
+  would make it hard to isolate a speed or quality gain.
+- [Swift mixed FP8 experts](https://huggingface.co/AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6-FP8-15-24)
+  trade memory for lower reported divergence. The pinned loader lacks the
+  mixed format. Check long-context capacity before considering that trade.
+- [NInfer’s 5090 results](https://github.com/Neroued/ninfer/blob/master/docs/performance/qwen4-35b-a3b.md)
+  make long-context prefill worth investigating. Its retrieval workload and
+  server timing differ from our cold chat TTFT. [Basalt](https://github.com/aktor-lab/Qwen4-Basalt-NVFP4)
+  also recommends RAM-backed PLE, already enabled here.
 
 ## Pinned PRs already in `Dockerfile` (cleanup once merged)
 
@@ -120,15 +141,8 @@ The build now starts from upstream `main` of all three repos, which carries:
   (cold-admission retry) and [#759](https://github.com/NVIDIA/hyperflare-inference/pull/759)
   (`b12x` device-constant allocator).
 
-## Future upstream / checkpoint items (no open PR yet)
+## Other kernel opportunities
 
-- **MXFP8 target `lm_head` and/or `shared_expert`:** Target `lm_head`
-  (`[248320, 2048]`, `~1.0 GB` in BF16) and `shared_expert` account for most of
-  the `14.0%` (`~0.95 ms/step`) BF16 `TensorCoreGemv` slice at `B=1`. Block-32
-  MXFP8 could reclaim `~0.3–0.5 ms/step` (`+5–8%` single-stream) and
-  `~500–900 MiB` VRAM (`+40–70K` KV tokens), pending recipe support, a
-  quantized checkpoint, and a full precision audit (KL/JSD/PPL + 260-task hard
-  suite).
 - **Upstream `b12x` MoE `M > 24` crossover and `SOURCE_NATIVE` prefill (`E401`):**
   Raising `NVFP4_DECODE_TC_MAX_ROUTED_ROWS` from `256` to `512` gives `+5–7%`
   MoE speedup at `M = 32..64` (`~3–5%` at `C=8..16`), and a faster
