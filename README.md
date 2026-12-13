@@ -60,7 +60,8 @@ head. See [CHANGELOG.md](CHANGELOG.md) for earlier builds,
 - At least **64 GiB of host RAM** (125 GiB recommended): the FP8 PLE n-gram
   table uses ~19.1 GiB in host RAM (`PLE_STORAGE=ram`), and the warm host prefix
   cache defaults to `PREFIX_CACHE_MEM=32G` (lower `PREFIX_CACHE_MEM` on 64 GiB
-  hosts, e.g. `16G` or `8G`).
+  hosts, e.g. `16G` or `8G`). [Disk-backed PLE](#ple-storage) saves about
+  15.1 GiB of host RAM.
 - Docker with the NVIDIA Container Toolkit (`docker run --gpus` must work).
   `export.sh` and `serve.sh` pass `--security-opt seccomp=unconfined --ulimit memlock=-1:-1`
   so Hyperflare's `io_uring` loader and pinned host tables work inside Docker.
@@ -324,7 +325,7 @@ and dynamic allocator fragmentation:
   GDN and QSA attention projections, BF16 shared experts, hyperconnections,
   indexer, `embed_tokens`, `lm_head`, vision tower, and the DFlash2 draft
   (`--online-mxfp8` + `--draft-head-quantization mxfp8`). The 19.1 GiB FP8 PLE
-  n-gram table lives in host RAM (`--embedding-table-storage ram`).
+  n-gram table lives in host RAM by default (`--embedding-table-storage ram`).
 - **Kernels, 57 CUDA graphs & static buffers (`1.63 GiB`):** All prefill,
   packed speculative decode (up to `C=8`, or `C=16` with `MAX_CONCURRENCY=16`),
   snapshot, and vision graphs are pre-allocated once (`498 MiB` graph capture
@@ -440,7 +441,7 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
 | `BIND_ADDRESS` | `127.0.0.1` | Host address to bind; `0.0.0.0` exposes to LAN |
 | `GPU_UUID` / `GPU` | `0` | Single GPU, by UUID or index |
 | `SERVED_MODEL_ID` | Profile default | Model ID advertised by `/v1/models` |
-| `PLE_STORAGE` | `ram` | Host PLE embedding table placement (`ram` or `disk`) |
+| `PLE_STORAGE` | `ram` | PLE embedding table placement (`ram` or `disk`). [Memory and speed comparison](#ple-storage) |
 | `PREFIX_CACHE_MEM` | `32G` | Host DRAM prefix cache budget (lower on 64 GiB hosts, `0` to disable) |
 | `KV_COMPRESSION` | `cpu` | Lossless KV checkpoint compression (`cpu`, `gpu`, or `off`) |
 | `SCHEDULER_POLICY` | `balanced` | `balanced` or `throughput` |
@@ -448,6 +449,27 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
 | `RESPONSE_METRICS` | `0` | `1` adds vLLM-style `metrics` (`time_to_first_token_ms`, `mean_itl_ms`) for llama-swap's Prefill and Decode columns |
 | `MIN_FREE_MIB` | `31000` | Free VRAM required before starting |
 | `EXTRA_ARGS` | empty | Extra `flare run` flags (e.g. `--no-mtp-adaptive-verification`) |
+
+### PLE storage
+
+Keep `PLE_STORAGE=ram` for speed if the 19.1 GiB FP8 n-gram table fits in
+host RAM. Set `PLE_STORAGE=disk` to save about **15.1 GiB**. Hyperflare
+prefetches rows from disk and keeps a 4 GiB row cache in host RAM.
+
+On December 13, 2026, we tested the default JMNI profile with one stream
+on an RTX 5090 and a Samsung 970 EVO NVMe SSD.
+
+| Metric | RAM | Disk | Change with disk |
+| --- | ---: | ---: | ---: |
+| Prose generation | 372 tok/s | 351 tok/s | −5.8% |
+| Time per decode step | 5.29 ms | 5.63 ms | +6.4% |
+| Time to first token, 26K to 29K Python tokens | 832 ms | 1,069 ms | +28.5% |
+| Time to first token, 32K synthetic tokens | 981 ms | 1,004 ms | +2.3% |
+
+Generation rates pool four distinct 1,024-token responses at temperature 0.
+First-token times are medians across four Python source prompts and three
+synthetic prompts. The penalty depends on the drive, prompt content and
+row cache hit rate.
 
 ## llama-swap
 
