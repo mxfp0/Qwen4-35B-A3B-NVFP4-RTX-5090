@@ -302,3 +302,175 @@ graph LR
   E303 --> S3A16["S3-A16: v0.6.2+ + #170 + #218 (30.6K prefill, 432 agent)"]
   E303 --> S3TC["S3-TC DEFAULT (v3): nvfp4_decode_tc + #170 + #218, 479K KV, 491 agent (6.53ms), 197/200 GSM8K, 10/10 tools"]
 ```
+
+## 2026-12-13 | JMNI and Swift MXFP8 tuning
+
+Start from clean `89da64b`, installed December 9 image and independent production
+cores, one RTX 5090 (driver 595.112.07), 28G CPU-compressed prefix cache,
+DFlash2 depth 7, explicit xhigh. Run one isolated server at a time.
+Compare with fresh per-profile controls. For promotion require repeatable
+≥5% speedup on the targeted workload, no >3% loss elsewhere after recheck,
+no smoke or retrieval failures and no material scored regression.
+Keep precision, eight streams and long context. Use unseen prompts for confirmation.
+Record inconclusive results and leave defaults alone if evidence is weak.
+
+1. H401/H402 measure JMNI/Swift baselines using scripts/bench.py, cold 32K and
+   131K, three 1024-token runs per kind at T0 and T1, concurrency and tool checks.
+2. H403/H404 test a higher adaptive verification exponent on JMNI/Swift.
+   Shortening low-confidence speculative prefixes should cut step time.
+   Reject if lost acceptance cancels the speed gain.
+3. H405/H406 evaluate prefill improvements from new kernels or larger chunks.
+   Reject a change that sacrifices long context or quality for throughput.
+4. H407/H408 backport Hyperflare #982 alone. Require a reproducible gain in
+   strict tool calls (correct name and typed arguments, no server errors)
+   on both profiles, plus ordinary tool, smoke, retrieval and speed checks.
+   This correctness fix does not require a throughput gain.
+5. H409/H410 test scheduler #964 if separable from other engine changes.
+   Target fewer wasted prefill/verification launches.
+
+See [measurements and reproduction](validation/2026-12-13/README.md).
+
+```mermaid
+flowchart LR
+  H401[H401 JMNI baseline] --> H403[H403 alpha rejected]
+  H401 --> H405[H405 chunk deferred]
+  H401 --> H407[H407 strict calls fixed]
+  H407 --> H409[H409 scheduler rejected]
+  H401 --> H413[H413 control repeat]
+  H407 --> H412[H412 release repeat]
+  H402[H402 Swift baseline] --> H404[H404 alpha inconclusive]
+  H402 --> H406[H406 chunk deferred]
+  H402 --> H408[H408 strict calls fixed]
+  H408 --> H410[H410 scheduler rejected]
+  H404 --> H411[H411 combination rejected]
+  H408 --> H411
+  H402 --> H415[H415 control repeat]
+  H408 --> H414[H414 release repeat]
+```
+
+### H401 | JMNI control
+
+- `QWEN4_PROFILE=jmni PORT=18041 PREFIX_CACHE_MEM=28G RESPONSE_METRICS=1`.
+  Server reported 990,272 KV tokens and 8 streams. Warm each profile with
+  one 512-token T0 run per prompt type. Measure prefill, T0, T1, then C1/4/8.
+- 33,869 / 31,516 tok/s cold. T0 prose/code/reasoning 398/511/981 tok/s.
+  Smoke 7/7, tools/code 10/10 and midpoint retrieval 2/2 (32K and 131K).
+- Strict tools probe 2/6 both off and xhigh. Only non-strict and no-call
+  controls passed. Strict auto did not emit a call, required typed and
+  parallel returned HTTP 500, streaming reported an error. Reproduced.
+- H403/H404 use `--mtp-adaptive-verification-alpha 1.5` on the original image.
+  H407/H408 use #982 alone and H409/H410 add just #964's graph policy
+  and utility functions, holding checkpoint retention and frontend fixed.
+  Compare short cold prompts and concurrent decode directly between the
+  latter two builds. Keep validation outputs outside Git.
+
+### H402 | Swift MXFP8 control
+
+- Same conditions as H401 with `QWEN4_PROFILE=swift-mxfp8`. Same loaded
+  memory, KV capacity and concurrency. Cold prefill 27,415 / 25,434 tok/s.
+  T0 prose/code/reasoning 348/450/782 tok/s. Smoke 7/7, tools/code 10/10
+  and midpoint retrieval 2/2. Strict tools 2/6 off and 2/6 xhigh, with the
+  same four failures as H401. Both tokenizers use special delimiter IDs
+  248058 and 248059. This makes #982 the first correctness candidate.
+
+### H404 | Swift adaptive verification
+
+- H402 plus alpha 1.5. T0 code 450 → 564 tok/s with a wide 463 to 649 range
+  for the candidate. At T1, 443 → 469. T0 prose 348 → 360. T0 reasoning
+  stayed at 782. C1/4/8 changed from 329/865/1416 to 315/883/1390.
+  Tools/code 10/10. Inconclusive given acceptance variation and the C1 drop.
+- H411 will combine H404 and H408 and test against H408 on ten new coding
+  turns (8K and 32K, temperature 0, seed 137, 1,024 tokens). Require ≥5%
+  pooled gain and repeat the concurrency comparison. These turns measure
+  speed only. Keep the existing alpha if it fails to generalize.
+
+### H403 | JMNI adaptive verification
+
+- H401 plus alpha 1.5. T0 code step time improved from 5.80 to 5.44 ms
+  while accepted tokens per round fell from 2.98 to 2.49. Code throughput
+  fell from 511 to 457 tok/s at T0 and from 564 to 504 at T1.
+  The VRAM arithmetic case returned empty content (9/10 overall).
+  Rejected for JMNI. Revisit with a different set of captured graph sizes.
+
+### H405/H406 | Larger prefill chunks
+
+- Deferred on both profiles. An independent export at `PREFILL_CHUNK=8192`
+  needs room for a ~43 GiB core plus new kernels. The filesystem had 42 GiB
+  free after the Rust builds. A RAM-backed core in the 63 GiB shared-memory
+  filesystem would compete with pinned PLE, host cache and compilation.
+  We kept both existing exports. Revisit with separate storage and
+  compare KV capacity, long retrieval and TTFT before adopting.
+
+### H407 | JMNI with Hyperflare #982
+
+- The same two sets of six requests went from 2/6 to 6/6 each. Three fresh
+  functions with string and integer arguments across auto/required and
+  off/xhigh passed 12/12. Smoke 7/7 and midpoint retrieval 2/2.
+- Cold 32K/131K throughput shifted by less than 0.5%. T0 step medians changed
+  by less than 2%, while raw T0 code throughput dropped to 492 tok/s.
+  Ordinary tools/code fell to 8/10 (wrong symbol, empty VRAM answer).
+- Provisional correctness win. H412/H413 will repeat with the fixed and
+  original builds in reverse order, three tool suites and five streams per
+  prompt and temperature on each. Check for recurring losses before promotion.
+
+### H408 | Swift MXFP8 with Hyperflare #982
+
+- Both six-case sets improved from 2/6 to 6/6. Fresh requests 12/12,
+  smoke 7/7 and retrieval 2/2. Cold 32K/131K 27,444/25,834 tok/s.
+  Ordinary tools/code 9/10 with empty content on the VRAM question.
+- T0 348/462/785, T1 347/391/858 tok/s. H415/H414 repeat control then
+  candidate using the H412/H413 method. For all four rechecks, also record
+  whether increasing only the output budget to 4,096 on the VRAM prompt
+  resolves empty answers. Keep the 1,024-token scores unchanged.
+
+### H411 | Swift #982 plus alpha 1.5
+
+- Against H408, T0 code 462 → 534 and T1 code 391 → 479 tok/s on the
+  single synthetic prompt. The coding-history holdout slipped 485.52 → 458.11
+  tok/s pooled (−5.6%). At 8K it fell 574.63 → 513.29, at 32K it rose
+  414.99 → 422.62. Each arm hit the output limit on 5/10 turns.
+  Ordinary tools/code scored 8/10. Reject the combination for general use.
+
+### H410 | Swift with the graph selection changes from #964
+
+- Compare with H408. The sum of median cold TTFTs at six sizes from
+  240 to 7,936 requested tokens fell from 634 to 627 ms. At 32K/131K,
+  throughput changed by less than 0.3%. C8 1,424 → 1,423 tok/s.
+  Pooled coding decode 486 → 442 tok/s. No convincing gain. Reject this
+  subset and revisit when testing a complete new engine with newer exports.
+
+### H409 | JMNI with the graph selection changes from #964
+
+- Against H407, the six short prompt medians summed to 511 vs 514 ms.
+  32K/131K throughput shifted by about 0.1%, C8 1,495 → 1,449 tok/s.
+  Pooled coding decode 510 → 481 tok/s. Ordinary tools/code 10/10.
+  Reject the partial backport. The full merge also changes checkpoint
+  handling, which this test deliberately excluded.
+
+### H412/H413 | JMNI release image and control repeat
+
+- The full Docker build produced the same Rust binary as H407. Both
+  strict-tool sets again passed 6/6. With the three repeats included,
+  tools/code was 37/40 vs 38/40 on the original engine. Individual runs on
+  both builds varied. The initial paired T0 code difference persisted on
+  repeat (488 vs 518 tok/s), while T1 reversed (530 vs 437). Verification
+  time on repeat was 6.22 vs 6.21 ms for T0 code. There is no established
+  general speedup. Keep the fix for the reproduced strict-call failures.
+- A separate six-request VRAM arithmetic check per build scored 1/3 at
+  1,024 and 3/3 at 4,096 on each build. All four misses ended at the token
+  limit. A single question cannot establish a general quality effect.
+
+### H415/H414 | Swift control and release repeat
+
+- Strict tools repeated 6/6 off and 6/6 xhigh on the release build.
+  Ordinary tools/code scored 35/40 on the control and 38/40 on the release
+  across four passes. Repeat T0 code throughput was 429 vs 490 tok/s,
+  but T0 code step time rose from 6.45 to 6.78 ms. Acceptance and prompt
+  variance limit interpretation. Swift’s VRAM prompt was 0/3 vs 3/3 at
+  1,024 tokens and 3/3 on both at 4,096.
+- Retain only #982. The server fixes a repeatable strict-tool error, with
+  uncertainty in ordinary decode rates and no claim of general accuracy
+  gains. Stop here because the tested speed candidates missed the workload
+  threshold and the remaining kernel and precision tests require new exports.
+  The original image remains available. See the [watchlist](WATCHLIST.md)
+  for the head-only and packed verification candidates.

@@ -5,6 +5,16 @@ Raw benchmark JSONs and logs live under [validation/](validation); profiling
 breakdowns and rejected experiments are documented in
 [EXPERIMENTS.md](EXPERIMENTS.md).
 
+## 2026-12-13 · Strict function calls for JMNI and Swift MXFP8
+
+The image `qwen4-hyperflare-rtx5090:main-20261213-strict-tools` includes
+[Hyperflare #982](https://github.com/NVIDIA/hyperflare-inference/pull/982).
+Both profiles improved from 2/6 to 6/6 on the [tool probe](validation/2026-12-13/README.md)
+with thinking off and at `xhigh`. Run `./build.sh` and restart to upgrade
+an existing December 9 installation. The same exported cores work with
+both images. To roll back, set `IMAGE=qwen4-hyperflare-rtx5090:main-20261209-nvfp4-kv`
+when starting the server. Model, KV format and speculation defaults are unchanged.
+
 ## 2026-12-12 · Optional Swift Qwen4 profiles
 
 JMNI remains the default on port 8041. Set [`QWEN4_PROFILE=swift-mxfp8`](README.md#try-swift-qwen4)

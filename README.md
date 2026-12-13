@@ -183,8 +183,12 @@ checks take precedence.
   (including base64 data URLs and multiple images per prompt). Image tokens are
   reported in `usage.prompt_tokens_details.multimodal_tokens` and cached across
   turns.
-- **Tools.** Standard OpenAI `tools`; returns structured `tool_calls` with JSON
-  `arguments` and `finish_reason: "tool_calls"`.
+- **Tools.** OpenAI function calls return structured `tool_calls` with JSON
+  `arguments` and `finish_reason: "tool_calls"`. For strict schemas, put
+  `"strict": true` inside the function definition. The December 13 image
+  [fixes strict calls on JMNI and Swift MXFP8](validation/2026-12-13/README.md).
+  With a December 9 export, run `./build.sh` once and restart the server.
+  Both profiles reuse their existing cores.
 - **Sampling.** Leave unset to inherit the core defaults (temperature `1.0`,
   top_p `0.95`, top_k `20`). `temperature: 0.0` runs greedy decoding.
 - **Prefix cache & usage.** `usage.prompt_tokens_details.cached_tokens` reports
@@ -349,6 +353,9 @@ commit SHA and applies small files from [patches/](patches):
   resolves PR `#736`'s overlaps with Hyperflare `main`: keeps both sides' tests
   in `phase_tests.rs` and `cache_memory.rs`, and keeps the KV page zeroing call
   after `reserve_and_pack` in `runtime.rs` next to `main`'s feedback assert.
+- [Hyperflare #982](https://github.com/NVIDIA/hyperflare-inference/pull/982)
+  lets the strict grammar recognize Qwen4’s special tool delimiters. The
+  Dockerfile applies the pinned commit only when building the Rust server.
 - [patches/flare_response_metrics.py](patches/flare_response_metrics.py):
   opt-in (`RESPONSE_METRICS=1`) vLLM-style per-request `metrics` for llama-swap.
 - [patches/radixark_ple_scale.py](patches/radixark_ple_scale.py): mounted at
@@ -476,11 +483,15 @@ or substitute your llama-swap URL.
 
 ```bash
 python3 scripts/smoke.py http://127.0.0.1:8047 swift-qwen4-35b-a3b-nvfp4-mxfp8
+python3 scripts/strict_tools.py http://127.0.0.1:8047 swift-qwen4-35b-a3b-nvfp4-mxfp8
 ```
 
 - [scripts/smoke.py](scripts/smoke.py): reasoning, thinking off, streaming, tool
   call and tool-result roundtrip, vision image check, and four concurrent
   requests. Tool calls are never executed.
+- [scripts/strict_tools.py](scripts/strict_tools.py) checks strict auto,
+  required, typed, streamed and parallel tool calls, plus a non-strict control.
+  Run again with `--effort off` to check the thinking-disabled path.
 - [scripts/tool_code_eval.py](scripts/tool_code_eval.py): 10 deterministic
   (`T=0`) tool-calling, multi-turn roundtrip, strict JSON schema, and static
   C++/Python/Rust/VRAM code-reasoning checks (no model code executed).
@@ -493,8 +504,9 @@ python3 scripts/smoke.py http://127.0.0.1:8047 swift-qwen4-35b-a3b-nvfp4-mxfp8
 - [scripts/agentbench.py](scripts/agentbench.py): coding-agent decode over long
   tool-result histories from any Python source tree.
 
-See the [Swift comparison and reproduction steps](validation/2026-12-12/README.md)
-and [earlier JMNI validation](validation/2026-12-10/README.md).
+See the [strict function call results](validation/2026-12-13/README.md),
+[Swift comparison and reproduction steps](validation/2026-12-12/README.md),
+and [JMNI validation](validation/2026-12-10/README.md).
 Version history is in [CHANGELOG.md](CHANGELOG.md), and the full log of
 profiling, microbenchmarks, and rejected options is in
 [EXPERIMENTS.md](EXPERIMENTS.md).
