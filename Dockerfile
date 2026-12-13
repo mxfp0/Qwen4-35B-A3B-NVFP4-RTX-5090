@@ -72,6 +72,12 @@ RUN --mount=type=cache,id=hyperflare-cargo-home,target=/cargo-cache,sharing=lock
 
 FROM hyperflare-src AS flare-builder
 
+# Backport Hyperflare #982 for Qwen4 strict tool-call delimiters.
+ARG HYPERFLARE_PR982_REV=ecf60177bfc7f8095ccb26391f146506d8ace12e
+RUN cd /opt/hyperflare-inference \
+    && git fetch origin "${HYPERFLARE_PR982_REV}" \
+    && git show --format= "${HYPERFLARE_PR982_REV}" | git apply
+
 COPY patches/flare_response_metrics.py /opt/patches/flare_response_metrics.py
 
 # Build native Rust `flare` binary (Helios runtime, zero Python dependency at serve time)
