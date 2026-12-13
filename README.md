@@ -201,13 +201,13 @@ checks take precedence.
 
 ## Benchmarks
 
-Measured on December 10, 2026 with [scripts/bench.py](scripts/bench.py),
-[scripts/agentbench.py](scripts/agentbench.py), and
-[scripts/tool_code_eval.py](scripts/tool_code_eval.py) directly against the
-promoted `C=8` NVFP4-KV core. Raw results are in
-[validation/2026-12-10/bench/hyperflare-v8](validation/2026-12-10/bench/hyperflare-v8);
-all charts are generated from the committed JSON by [scripts/charts.py](scripts/charts.py).
-Earlier builds are documented in [CHANGELOG.md](CHANGELOG.md).
+The results below are for JMNI with `C=8` and NVFP4 KV unless otherwise noted.
+For Swift, see the [side-by-side comparison](validation/2026-12-12/README.md).
+
+We ran [bench.py](scripts/bench.py), [agentbench.py](scripts/agentbench.py),
+and [tool_code_eval.py](scripts/tool_code_eval.py) on December 10, 2026.
+[charts.py](scripts/charts.py) generates the charts from the
+[raw results](validation/2026-12-10/bench/hyperflare-v8).
 
 ### Prefill
 
@@ -341,8 +341,8 @@ and dynamic allocator fragmentation:
 
 ## Patches
 
-The `Dockerfile` fetches every upstream repository by immutable 40-character
-commit SHA and applies small files from [patches/](patches):
+The [Dockerfile](Dockerfile) pins upstream commits and applies the build
+patches. [export.sh](export.sh) applies the remaining patches during export.
 
 - [patches/nvfp4_kv_cache.py](patches/nvfp4_kv_cache.py): adds an inline
   144-byte NVFP4 QSA KV cache (`KV_FORMAT=nvfp4` default, matching Qwen4's
@@ -350,7 +350,8 @@ commit SHA and applies small files from [patches/](patches):
   (`paged_kv_write`, `_SelectedPositionPagedForwardKernel`, `qsa`) and the
   `qwen38` recipe (`+67.7%` GPU KV capacity).
 - [patches/inference_pr736_merge.patch](patches/inference_pr736_merge.patch):
-  resolves PR `#736`'s overlaps with Hyperflare `main`: keeps both sides' tests
+  resolves conflicts between [Hyperflare #736](https://github.com/NVIDIA/hyperflare-inference/pull/736)
+  and `main`. It keeps both sides' tests
   in `phase_tests.rs` and `cache_memory.rs`, and keeps the KV page zeroing call
   after `reserve_and_pack` in `runtime.rs` next to `main`'s feedback assert.
 - [Hyperflare #982](https://github.com/NVIDIA/hyperflare-inference/pull/982)
@@ -358,10 +359,11 @@ commit SHA and applies small files from [patches/](patches):
   Dockerfile applies the pinned commit only when building the Rust server.
 - [patches/flare_response_metrics.py](patches/flare_response_metrics.py):
   opt-in (`RESPONSE_METRICS=1`) vLLM-style per-request `metrics` for llama-swap.
-- [patches/radixark_ple_scale.py](patches/radixark_ple_scale.py): mounted at
-  export time so both `JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid` and
-  `RadixArk/Qwen4-35B-A3B-NVFP4` export offline on 32 GB VRAM (F32 PLE scale
-  compatibility, local `/models/draft` path, and 6 GiB export headroom guard).
+- [patches/radixark_ple_scale.py](patches/radixark_ple_scale.py) accepts F32
+  PLE scales, uses the local draft when available, and sets the export
+  headroom check to 6 GiB.
+- [patches/swift_mxfp8.patch](patches/swift_mxfp8.patch) converts 130 GDN and
+  QSA projections to MXFP8 during export for `swift-mxfp8` and `swift-mxfp8-glp`.
 - [patches/glp_residual_steering.py](patches/glp_residual_steering.py): mounted
   at export time only when `CYBER_GLP=1` (or `STEERING_GGUF` /
   `STEERING_SIDECAR`) is set; adds 8,192-d `residual_stream_post_layer` rank-1
@@ -417,11 +419,11 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
 | --- | --- | --- |
 | `GPU_UUID` / `GPU` | `0` | Single GPU for export, by UUID or index |
 | `KV_FORMAT` | `nvfp4` | QSA KV cache format (`nvfp4` inline 144-byte default, `997,568` tok at `C=8`; `fp8` calibrated FP8 fallback, `507,904` tok at `C=16`) |
-| `SPEC` | `dflash2` | `dflash2` (default) or `mtp` (built-in MTP head) |
+| `SPEC` | `dflash2` | Swift requires `dflash2`. JMNI also supports `mtp` (built-in MTP head). |
 | `MAX_CONCURRENCY` | `8` | Maximum simultaneous requests baked into CUDA graphs (set `16` for `2,320 tok/s` aggregate at `895,616` KV tokens) |
 | `DRAFT_HEAD_QUANT` | `mxfp8` | Draft `lm_head` precision (`mxfp8` default; `nvfp4` saves ~238 MiB VRAM at lower accept length) |
-| `FORCE_MOE_A16` | `0` | `0` uses SM120 `nvfp4_decode_tc` TC MoE (default); `1` forces W4A16 decode + A4 prefill (`+2.8%` 32K prefill at slower decode) |
-| `CYBER_GLP` | `0` | Opt-in (`1`) downloads, verifies, and compiles [msuiche/qwen4-cyber](https://huggingface.co/msuiche/qwen4-cyber) post-layer GLP steering into the core |
+| `FORCE_MOE_A16` | `0` | JMNI uses `nvfp4_decode_tc` by default. Set `1` for W4A16 decode + A4 prefill on JMNI. Swift already uses W4A16 and requires `0`. |
+| `CYBER_GLP` | `0` | Set `1` to include [Cyber GLP](https://huggingface.co/msuiche/qwen4-cyber) steering in the core. The `swift-mxfp8-glp` profile sets this automatically. |
 | `STEERING_DEFAULT` | `0.5` | Default `core_parameters.steering_scale` in `[0.0, 1.0]` when `CYBER_GLP=1` / `STEERING_GGUF` / `STEERING_SIDECAR` is enabled |
 | `STEERING_GGUF` / `STEERING_SIDECAR` | empty | Optional path to a custom Qwen4 GLP v1 `.gguf` or converted `.safetensors` steering sidecar |
 | `PREFILL_CHUNK` | `4096` | Prefill chunk size (multiple of 64) |
@@ -513,44 +515,44 @@ profiling, microbenchmarks, and rejected options is in
 
 ## Credits
 
-- [NVIDIA/hyperflare-inference](https://github.com/NVIDIA/hyperflare-inference)
-  (`main` `ef77afa6` plus PR [#736](https://github.com/NVIDIA/hyperflare-inference/pull/736)),
-  [local-inference-lab/hyperflare-recipes](https://github.com/local-inference-lab/hyperflare-recipes)
-  (`main` `204cf3d8`),
-  and [local-inference-lab/flashinfer](https://github.com/local-inference-lab/flashinfer)
-  (`main` `b3c4a205`)
-  for the Hyperflare runtime, Qwen4 Blackwell recipe, SM120 decode/prefill
-  kernels, and FlashInfer backend.
-- [JMNI-Labs](https://huggingface.co/JMNI-Labs) for the `Qwen4-35B-A3B-NVFP4-Hybrid`
-  checkpoint (combining RadixArk's ModelOpt NVFP4 routed MoE with calibrated
-  MXFP8 attention and FP8 KV scales) and [RadixArk](https://huggingface.co/RadixArk)
-  for the NVFP4 routed experts and DFlash2 draft.
-- [Matt Suiche (@msuiche)](https://x.com/msuiche) for
-  [msuiche/qwen4-cyber](https://huggingface.co/msuiche/qwen4-cyber)
-  (`qwen4-perlayer-glp.gguf`), the 8,192-d per-layer post-layer GLP steering
-  vector integrated as an opt-in extra (`CYBER_GLP=1`).
+- The Qwen team for the Qwen4 35B-A3B base model.
+- JMNI-Labs for the default [NVFP4 Hybrid checkpoint](https://huggingface.co/JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid)
+  with calibrated MXFP8 attention and FP8 KV scales.
+- UkisAI for the [Swift Qwen4 fine-tune](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B)
+  and AdrienBrault for the [NVFP4A16 Four-Over-Six checkpoint](https://huggingface.co/AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6)
+  used by all Swift profiles.
+- RadixArk for the NVFP4 routed experts in JMNI and the
+  [DFlash2 draft](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) shared by JMNI and Swift.
+- [Matt Suiche](https://x.com/msuiche) for the optional
+  [Cyber GLP steering vectors](https://huggingface.co/msuiche/qwen4-cyber).
+- NVIDIA for the [Hyperflare runtime](https://github.com/NVIDIA/hyperflare-inference)
+  and Local Inference Lab for the [Qwen4 Blackwell recipe](https://github.com/local-inference-lab/hyperflare-recipes)
+  and [FlashInfer SM120 kernels](https://github.com/local-inference-lab/flashinfer).
+
+See [config.sh](config.sh) and the [Dockerfile](Dockerfile) for pinned revisions.
 
 ## Files
 
 | Path | Purpose |
 | --- | --- |
-| `Dockerfile` | Builds Rust `flare` binary and pinned Hyperflare preparation stack |
-| `config.sh` | Pinned model, draft, Hyperflare, recipe, and FlashInfer commit SHAs |
-| `build.sh` | Builds the local Docker image |
-| `export.sh` | One-time GPU core export via `ignition export` |
-| `install.sh` | End-to-end setup: build image, fetch weights, export core |
-| `serve.sh` | Foreground `flare run` container (execs `docker run`) |
-| `start.sh`, `stop.sh` | Background server with `server-${PORT}.pid` and `.log` |
-| `patches/` | Reproducible PR merge patches, response metrics hook, and export guard |
-| `scripts/` | Download, smoke, tool/code eval, needle, benchmark, and chart scripts |
-| `assets/` | Banner and light/dark SVG charts |
-| `validation/` | Raw benchmark JSONs and run logs |
-| `CHANGELOG.md` | Release history and comparisons with earlier builds |
-| `EXPERIMENTS.md` | Profiling breakdown, A/B wins, and pruned dead ends on SM120 |
-| `examples/llama-swap.yaml` | Gateway entry |
+| [`Dockerfile`](Dockerfile) | Builds Rust `flare` binary and pinned Hyperflare preparation stack |
+| [`config.sh`](config.sh) | Profile defaults, ports, cache paths, and pinned revisions |
+| [`build.sh`](build.sh) | Builds the local Docker image |
+| [`export.sh`](export.sh) | One-time GPU core export via `ignition export` |
+| [`install.sh`](install.sh) | Builds the image, fetches weights, and exports the core |
+| [`serve.sh`](serve.sh) | Foreground `flare run` container (execs `docker run`) |
+| [`start.sh`](start.sh), [`stop.sh`](stop.sh) | Background server with `server-${PORT}.pid` and `.log` |
+| [`patches/`](patches) | [Build and export patches](#patches) for the runtime, KV cache, Swift MXFP8, and GLP |
+| [`scripts/`](scripts) | Weight downloads, GLP conversion, validation, benchmarks, and charts |
+| [`assets/`](assets) | Banner and light/dark SVG charts |
+| [`validation/`](validation) | Reproduction steps, results, raw benchmark JSON, and run logs |
+| [`CHANGELOG.md`](CHANGELOG.md) | Release history and comparisons with earlier builds |
+| [`EXPERIMENTS.md`](EXPERIMENTS.md) | Profiling breakdown, A/B wins, and pruned dead ends on SM120 |
+| [`WATCHLIST.md`](WATCHLIST.md) | Upstream changes and experiments under consideration |
+| [`examples/llama-swap.yaml`](examples/llama-swap.yaml) | Single-GPU routing for JMNI and both Swift MXFP8 profiles |
 
 ## License
 
-MIT for this repository. Check the upstream model cards
-(`JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid` and `RadixArk/Qwen4-35B-A3B-Dflash2`)
-and Hyperflare's license before redistributing weights or exported cores.
+This repository's code is licensed under the [MIT License](LICENSE).
+Before using or redistributing weights or exported cores, check the license
+for each set of weights and each third-party component involved.
