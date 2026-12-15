@@ -182,6 +182,9 @@ checks take precedence.
 
 The `nvidia` profile uses [NVIDIA's pinned NVFP4 checkpoint](https://huggingface.co/nvidia/Qwen4-35B-NVFP4/tree/8e5a3e908c39c939720386f56dccabdcc4da79d1)
 with BF16 attention projections, the shared DFlash2 draft and NVFP4 KV cache.
+In the [RTX 5090 comparison](validation/2026-12-15/README.md), NVIDIA
+reached 494 tokens/s on the coding prompt and allocated 815,552 KV tokens.
+JMNI reached 537 tokens/s and allocated 997,568 KV tokens.
 
 Stop any running profile before installing or starting NVIDIA.
 
