@@ -111,7 +111,10 @@ curl http://127.0.0.1:8041/v1/chat/completions -H 'Content-Type: application/jso
 
 ### Try Swift Qwen4
 
-Choose **`swift-mxfp8`** for the recommended Swift mode. The shorter
+For [llama-swap](#llama-swap), run `QWEN4_PROFILE=swift-mxfp8-glp ./install.sh`
+once for both Swift IDs and let the gateway manage startup and shutdown.
+
+For standalone use, choose **`swift-mxfp8`**. The shorter
 `swift` selector keeps BF16 attention. Neither requires installing JMNI.
 Free the GPU before installing or switching profiles. If you started JMNI
 with the quick start above, run `./stop.sh` first.
@@ -130,8 +133,7 @@ QWEN4_PROFILE=swift-mxfp8 ./stop.sh
 
 Use the same profile for install, export, start and stop. These assignments
 apply to one command each. After stopping Swift, plain `./start.sh` serves
-JMNI again if you installed it. For [llama-swap](#llama-swap), run only the
-install step and let the gateway manage startup and shutdown.
+JMNI again if you installed it.
 
 The Swift profiles use [AdrienBrault's NVFP4A16 Four-Over-Six checkpoint](https://huggingface.co/AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6)
 of [UkisAI's fine-tune](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B).
@@ -489,20 +491,27 @@ row cache hit rate.
 
 ## llama-swap
 
-The [example config](examples/llama-swap.yaml) starts with JMNI and adds
-two optional Swift profiles. Install the profiles you want with the GPU idle.
+The [example config](examples/llama-swap.yaml) uses llama-swap v263. Install
+the profiles you want with the GPU idle.
 
 ```bash
 ./install.sh
-QWEN4_PROFILE=swift-mxfp8 ./install.sh
-QWEN4_PROFILE=swift-mxfp8-glp ./install.sh  # optional Cyber GLP
+QWEN4_PROFILE=nvidia ./install.sh           # optional
+QWEN4_PROFILE=swift-mxfp8-glp ./install.sh  # both Swift IDs
 ```
 
 Replace `/path/to` with the parent directory of this checkout. Remove any
-unused Swift entries from both `models` and `members`. For Swift alone,
-copy the shared fields from the JMNI block into the Swift entry in place
-of `<<: *qwen4` before removing JMNI. If you already have a single-GPU
-group, add the model IDs to that group instead of creating another router.
+unused profiles from both `models` and `members`. Before removing JMNI,
+replace `<<: *qwen4` in the remaining entries with the shared fields from
+JMNI. If you already have a single-GPU group, add the backend IDs to that
+group. The `-glp` alias shares the Swift backend and needs no group entry.
+
+The gateway keeps one Swift core loaded when switching IDs. The plain
+`swift-qwen4-35b-a3b-nvfp4-mxfp8` ID defaults to steering scale `0.0`.
+Appending `-glp` selects `0.5`. Explicit `core_parameters.steering_scale`
+values override either default. The standalone GLP core still defaults to
+`0.5`. Use the separate `swift-mxfp8` export only when you need the
+[original unsteered baseline](validation/2026-12-12/README.md#swift-mxfp8-with-cyber-glp).
 
 Send requests to the gateway using the [model ID](#try-swift-qwen4) you
 want. Keep `"reasoning_effort": "xhigh"` for Swift. The gateway assigns
@@ -587,7 +596,7 @@ See [config.sh](config.sh) and the [Dockerfile](Dockerfile) for pinned revisions
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history and comparisons with earlier builds |
 | [`EXPERIMENTS.md`](EXPERIMENTS.md) | Profiling breakdown, A/B wins, and pruned dead ends on SM120 |
 | [`WATCHLIST.md`](WATCHLIST.md) | Upstream changes and experiments under consideration |
-| [`examples/llama-swap.yaml`](examples/llama-swap.yaml) | Single-GPU routing for JMNI and both Swift MXFP8 profiles |
+| [`examples/llama-swap.yaml`](examples/llama-swap.yaml) | Single-GPU routing for JMNI, NVIDIA and both Swift MXFP8 IDs |
 
 ## License
 
