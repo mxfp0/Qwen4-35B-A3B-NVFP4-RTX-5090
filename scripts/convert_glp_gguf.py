@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download and/or convert a GLP v1 control-vector GGUF into a Hyperflare safetensors sidecar.
 
-Designed for msuiche/qwen4-cyber (qwen4-perlayer-glp.gguf) and any compatible
+Designed for msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39 (qwen4-perlayer-glp.gguf) and any compatible
 GLP spec v1 rank-1 projective control vector targeting Qwen4's 8192-d
 residual_stream_post_layer hook.
 """

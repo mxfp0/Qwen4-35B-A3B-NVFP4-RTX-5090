@@ -151,7 +151,7 @@ At 131K input tokens, cold prefill reached 31,247 tokens/s on JMNI and
 | `swift-mxfp8` | MXFP8 at export | 8047 | `swift-qwen4-35b-a3b-nvfp4-mxfp8` | `flare-swift-qwen4-mxfp8` |
 | `swift-mxfp8-glp` | MXFP8 at export + GLP | 8048 | `swift-qwen4-35b-a3b-nvfp4-mxfp8-glp` | `flare-swift-qwen4-mxfp8-glp` |
 
-Use `QWEN4_PROFILE=swift-mxfp8-glp` for the optional [Cyber GLP](https://huggingface.co/msuiche/qwen4-cyber)
+Use `QWEN4_PROFILE=swift-mxfp8-glp` for the optional [Cyber GLP](https://huggingface.co/msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39)
 profile. It includes MXFP8 attention and defaults to steering scale `0.5`.
 The [GLP comparison](validation/2026-12-12/README.md#swift-mxfp8-with-cyber-glp)
 covers general quality and speed. Use `swift-mxfp8` for the unsteered baseline.
@@ -373,7 +373,7 @@ patches. [export.sh](export.sh) applies the remaining patches during export.
 ## Extras: Cyber GLP Steering (`CYBER_GLP=1`)
 
 The default recipe is untouched unless you opt in. To add runtime GLP steering
-from [msuiche/qwen4-cyber](https://huggingface.co/msuiche/qwen4-cyber)
+from [msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39](https://huggingface.co/msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39)
 (`qwen4-perlayer-glp.gguf`, 39 × 8,192-d post-layer residual projection vectors
 for layers 1–39):
 
@@ -383,7 +383,7 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
 ```
 
 - **Default scale `0.5`:** Opt-in exports default `core_parameters.steering_scale`
-  to `0.5` (recommended by `msuiche/qwen4-cyber` for security/cyber tasks; set
+  to `0.5` (recommended by `msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39` for security/cyber tasks; set
   `STEERING_DEFAULT=1.0` for full refusal removal or `STEERING_DEFAULT=0.0` for
   strictly per-request opt-in).
 - **Per-request override (no restart):** Any `/v1/chat/completions` request can
@@ -424,7 +424,7 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
 | `MAX_CONCURRENCY` | `8` | Maximum simultaneous requests baked into CUDA graphs (set `16` for `2,320 tok/s` aggregate at `895,616` KV tokens) |
 | `DRAFT_HEAD_QUANT` | `mxfp8` | Draft `lm_head` precision (`mxfp8` default; `nvfp4` saves ~238 MiB VRAM at lower accept length) |
 | `FORCE_MOE_A16` | `0` | JMNI uses `nvfp4_decode_tc` by default. Set `1` for W4A16 decode + A4 prefill on JMNI. Swift already uses W4A16 and requires `0`. |
-| `CYBER_GLP` | `0` | Set `1` to include [Cyber GLP](https://huggingface.co/msuiche/qwen4-cyber) steering in the core. The `swift-mxfp8-glp` profile sets this automatically. |
+| `CYBER_GLP` | `0` | Set `1` to include [Cyber GLP](https://huggingface.co/msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39) steering in the core. The `swift-mxfp8-glp` profile sets this automatically. |
 | `STEERING_DEFAULT` | `0.5` | Default `core_parameters.steering_scale` in `[0.0, 1.0]` when `CYBER_GLP=1` / `STEERING_GGUF` / `STEERING_SIDECAR` is enabled |
 | `STEERING_GGUF` / `STEERING_SIDECAR` | empty | Optional path to a custom Qwen4 GLP v1 `.gguf` or converted `.safetensors` steering sidecar |
 | `PREFILL_CHUNK` | `4096` | Prefill chunk size (multiple of 64) |
@@ -546,7 +546,7 @@ profiling, microbenchmarks, and rejected options is in
 - RadixArk for the NVFP4 routed experts in JMNI and the
   [DFlash2 draft](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) shared by JMNI and Swift.
 - [Matt Suiche](https://x.com/msuiche) for the optional
-  [Cyber GLP steering vectors](https://huggingface.co/msuiche/qwen4-cyber).
+  [Cyber GLP steering vectors](https://huggingface.co/msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39).
 - NVIDIA for the [Hyperflare runtime](https://github.com/NVIDIA/hyperflare-inference)
   and Local Inference Lab for the [Qwen4 Blackwell recipe](https://github.com/local-inference-lab/hyperflare-recipes)
   and [FlashInfer SM120 kernels](https://github.com/local-inference-lab/flashinfer).
