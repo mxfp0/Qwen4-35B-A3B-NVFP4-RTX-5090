@@ -72,7 +72,8 @@ head. See [CHANGELOG.md](CHANGELOG.md) for earlier builds,
 ## Quick start
 
 With `QWEN4_PROFILE` unset, these commands install and serve JMNI on port
-8041. For Swift alone, skip to [Try Swift Qwen4](#try-swift-qwen4).
+8041. To select a different checkpoint, see [Swift](#try-swift-qwen4) or
+[NVIDIA](#try-nvidia-qwen4).
 
 ```bash
 ./install.sh          # build image, download & verify weights, export native GPU core (one-time)
@@ -150,6 +151,7 @@ At 131K input tokens, cold prefill reached 31,247 tokens/s on JMNI and
 | `swift` | BF16 | 8046 | `swift-qwen4-35b-a3b-nvfp4` | `flare-swift-qwen4` |
 | `swift-mxfp8` | MXFP8 at export | 8047 | `swift-qwen4-35b-a3b-nvfp4-mxfp8` | `flare-swift-qwen4-mxfp8` |
 | `swift-mxfp8-glp` | MXFP8 at export + GLP | 8048 | `swift-qwen4-35b-a3b-nvfp4-mxfp8-glp` | `flare-swift-qwen4-mxfp8-glp` |
+| `nvidia` | BF16 | 8049 | `nvidia-qwen4-35b-nvfp4` | `flare-nvidia-qwen4` |
 
 Use `QWEN4_PROFILE=swift-mxfp8-glp` for the optional [Cyber GLP](https://huggingface.co/msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39)
 profile. It includes MXFP8 attention and defaults to steering scale `0.5`.
@@ -173,6 +175,20 @@ The shared chat template defaults to `high`. The benchmark scripts send
 both models when comparing with the default profile. This environment variable
 affects benchmark clients only. Explicit request settings and thinking-off
 checks take precedence.
+
+### Try NVIDIA Qwen4
+
+The `nvidia` profile uses [NVIDIA's pinned NVFP4 checkpoint](https://huggingface.co/nvidia/Qwen4-35B-NVFP4/tree/8e5a3e908c39c939720386f56dccabdcc4da79d1)
+with BF16 attention projections, the shared DFlash2 draft and NVFP4 KV cache.
+
+Stop any running profile before installing or starting NVIDIA.
+
+```bash
+QWEN4_PROFILE=nvidia ./install.sh
+QWEN4_PROFILE=nvidia ./start.sh
+curl -fsS http://127.0.0.1:8049/v1/models
+QWEN4_PROFILE=nvidia ./stop.sh
+```
 
 ## API notes
 

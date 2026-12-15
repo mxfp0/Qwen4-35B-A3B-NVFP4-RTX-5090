@@ -7,6 +7,13 @@ case "${QWEN4_PROFILE:-jmni}" in
     FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-qwen4}"
     PORT="${PORT:-8041}"
     ;;
+  nvidia)
+    MODEL_REPO="nvidia/Qwen4-35B-NVFP4"
+    MODEL_REVISION="8e5a3e908c39c939720386f56dccabdcc4da79d1"
+    MODEL_ID="nvidia-qwen4-35b-nvfp4"
+    FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-nvidia-qwen4}"
+    PORT="${PORT:-8049}"
+    ;;
   swift|swift-mxfp8|swift-mxfp8-glp)
     MODEL_REPO="AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6"
     MODEL_REVISION="d2c6c8247b3f24f76fe19ed5aec0163b42a4b06b"
