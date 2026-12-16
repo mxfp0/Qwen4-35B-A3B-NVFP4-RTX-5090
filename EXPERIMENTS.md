@@ -978,3 +978,84 @@ saved 26.31% of output tokens in this comparison. The capped run
 gained 38 and lost 37 strict passes, so the one-pass difference
 cannot establish a quality gain. The 81,920 total limit stayed fixed.
 [Paired results and limitations](validation/2026-12-16/recalibration.md#why-request-12288-reasoning-tokens)
+
+## Wider Swift calibration, December 16
+
+At `177f254` the 8,192-token trace missed 233 of 10,240 expert
+routes. On 1,241 common top-20 targets the earlier hybrid (C) and
+the corrected pilot (P) had estimated perplexity 0.64% and 1.94%
+above Swift with BF16 attention and quantized experts.
+
+```mermaid
+graph LR
+    C[Earlier hybrid] --> P[8K pilot]
+    P --> W[Wider calibration]
+    W --> V[Independent precision and task checks]
+    C --> V
+```
+
+- W. Train on 131,072 tokens, collect 32,768 attention rows and use
+  independent selection and check documents. Predict fewer unseen
+  routes and lower held-out projection error than P on the same inputs.
+  Keep the original scaling rule and rounding method.
+- V. Check whether W beats P on shared targets from the original audit.
+  Compare W with C on new code, math and prose passages using serial
+  requests and at most 24 uncached tokens per step. Aim for at most
+  1.5% excess shared-target perplexity vs Swift and at least 90% top
+  agreement. Require no material regression on the 260 cases, coding
+  turns or throughput before considering any change to serving.
+  These screens cannot certify the six NVIDIA targets. Use the same
+  RTX 5090, image, DFlash2, NVFP4 KV and server settings throughout.
+
+### W. Eight-domain calibration
+
+Supported for coverage and projection error. On 131,072 training
+tokens we recorded 41,943,040 expert assignments. Unseen pairs fell
+from 233 to 4, and pairs with fewer than 32 observations from 2,433
+to 42. We kept 130 attention corrections and changed 776 scales.
+On the same independent 4,096 positions, summed squared projection
+error measured 688,109 with ordinary packing, 570,829 with P and
+335,072 with W. On the full check split, 13, 10 and 1 pairs exceeded
+their ranges respectively. Do not use the remaining miss for fitting.
+We verified 124,138 overlay tensors before export. Proceed to V.
+
+### V. Paired precision checks
+
+The old +1.94% vs +0.64% figures compare with Swift separately.
+On the original nine passages, P vs C was +1.294% in estimated
+perplexity. A 10,000-draw passage bootstrap ranged from -1.52%
+to +4.26% at the central 95%. This is too little evidence to infer
+a broad regression. On a new 60-passage corpus C vs Swift was +1.09%
+on 7,165 targets before intersecting with the candidates. Rebuild P
+from the saved corrections to compare W with P on the new corpus
+as well. Compare all four models on identical positions and give the
+paired W vs P uncertainty. Prespecify the same filter for ambiguous
+byte fragments across all new runs.
+
+Use the pilot's guided settings on GPQA Diamond, seeds 1 then 0,
+with the same choice order, 12,288 requested reasoning tokens,
+100,000 total tokens and eight workers. Compare with 337/396 on P
+and the 344-correct target. These questions have already informed
+serving choices. Treat these runs as regression checks.
+
+The wider fit cleared the mean token limit on GPQA but missed the
+accuracy target by eight answers. It scored 165 and 171 on the two
+seeds, gaining 21 and losing 22 answers vs P. The mean fell from
+3,481.4 to 3,394.1. Stop before repeating IFBench for this candidate.
+Local quality was 249/260 vs P at 248 and C at 247. The 15 coding
+turns took 84.82 seconds vs 84.86 for P and 47.22 for C. The wider
+fit has no demonstrated task advantage. Keep the existing profiles.
+
+The planned three-model precision check gave +1.58% vs Swift on
+7,091 common targets, above the 1.5% screen. With P included and
+all models restricted to the same 7,048 targets, C measured +1.18%,
+P +0.42% and W +1.65%. W vs P was +1.22% (95% passage bootstrap
++0.13% to +2.36%). The sign held but the interval crossed zero
+when using just Swift, P and W or excluding five MATH rows from an
+earlier public check. V failed the promotion criteria. Keep the
+calibration tooling and reproducible inputs for research. The next
+useful test would score every target directly from the full logits and
+vary the two corrections separately before spending more GPU time
+on end-to-end trials.
+
+[Measurements, checksums and commands](validation/2026-12-16/wider-calibration.md)
