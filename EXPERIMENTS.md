@@ -734,3 +734,101 @@ the larger KV pool and shorter coding turns. Extra requests and different
 reasoning budgets change the comparison. The holdout and run-to-run
 variation do not justify promoting either hybrid to default. New activation
 calibration data would justify another controlled weight comparison.
+
+## MXFP8 recalibration and error correction, December 16
+
+Test whether the Swift MXFP8 hybrid at `12055a4` can match NVIDIA's
+250/260 with one response per case. Keep NVFP4 experts, MXFP8 attention,
+the same RTX 5090, TP1, DFlash2, NVFP4 KV and the seven-eighths reasoning
+limit from [the comparison](validation/2026-12-16/README.md).
+The hybrid averaged 248/260. Recheck the control before testing changes.
+Require two passes averaging at least 250, no strict holdout regression
+against the hybrid and no repeatable C1 or cold prefill loss above 5%
+before considering a new profile. Confirm any apparent win on fresh
+cases. Treat differences within run variation as inconclusive.
+
+```mermaid
+graph LR
+    C[Calibrated MXFP8 control] --> R[Swift activation scales]
+    C --> Q[MXFP8 rounding correction]
+    Q --> RQ[Combined candidate]
+    R --> RQ
+```
+
+First measure expert input distributions on independent text (R).
+Next minimize projection output error relative to Swift's original
+attention tensors (Q). Only combine changes if their isolated checks
+support them. Reject proxy wins that fail the serving comparison.
+
+### C recheck and revised acceptance criteria
+
+A fresh run of the MXFP8 hybrid at the same limits scored 247/260
+(30 tools, 93 tracing, 98 MATH, 26 AIME), with no capped responses.
+One tracing response had a malformed delimiter. Keep the strict grading.
+
+The requested targets are now the six scores on the
+[NVIDIA model card](https://huggingface.co/nvidia/Qwen4-35B-A3B-NVFP4#evaluation)
+and at least 90% of [Swift's token savings](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B#benchmarks)
+per workload. The 260-case suite is only a local check. Use the two
+overlapping single-turn tasks first. Count the entire generated response
+per [Swift's scorer](https://github.com/UkisAI/Benchmark_configs/blob/b17d9b9f18c26b6c149471283021c42380dbbf1c/benchmarks/common.py#L132-L144).
+The maximum mean is the base minus 90% of the difference between the
+published base and Swift counts. Multiply the published median reduction
+by 0.9. Do not equate median and mean or pool workloads. Missing median
+baselines stay unverified.
+
+| Benchmark | NVIDIA target (%) | Maximum mean tokens | Minimum median reduction |
+| --- | ---: | ---: | ---: |
+| GPQA Diamond | 86.70 | 5,902 | 28.17% |
+| IFBench | 52.58 | 6,185 | 26.28% |
+| Terminal-Bench 2.1 | 85.67 | 36,816 | 48.78% |
+| AA-LCR | 82.44 | | |
+| SciCode | 46.27 | | |
+| MMMU-Pro | 73.36 | | |
+| DeepSWE v1.1 | | 47,802.4 | 25.47% |
+| MMLU-Pro | | 787.9 | 18.99% |
+| C-Eval | | 601.4 | 19.26% |
+| AIME 2026 | | 14,186.5 | 19.35% |
+| LiveCodeBench | | 7,155.2 | 31.59% |
+
+Agent rows count thinking tokens across the whole trial. The two
+publishers used different serving configurations, contexts and limits.
+The public Swift protocol omits its private dataset and scorer pins.
+Start with seed 0, temperature 1, top-p 0.95, top-k 20 and explicit
+`xhigh`. Keep errors and truncations in the denominator. A pilot cannot
+establish five-seed parity. Screen out candidates that miss either bound
+before expanding to the remaining workloads.
+
+### R and Q on the Swift reference
+
+Trace 8,192 tokens in four 2,048-token sequences through the merged
+checkpoint with W4A16 experts and BF16 attention for calibration. The
+deployed candidate keeps W4A4 and MXFP8. All 40 layers produced 65,536
+expert assignments each. 233 of 10,240 expert/layer pairs had no routes.
+
+- R. Searching 16 global scale multipliers on 24 rows per expert reduced
+  held-out gate/up squared error by only 0.008%. Keep those scales.
+  Layer 22 had an intermediate peak of 9,792 outside the inherited
+  range. A broad reduction of down scales helped summed squared error
+  but worsened average relative error on separate text by 1.50%.
+  Restrict shrinking to ranges of at least 4,096 with at least 32
+  observations, keep eight times the observed peak before rounding the
+  factor up to a power of two, limit shrinkage to 32x and always cover
+  the observed peak. This changed 604 down scales. On the same 4,096
+  development tokens, summed squared error fell from 107,496,866 to
+  11,200,611, mostly due to one outlier. Mean per-expert relative
+  error change was -0.57%, counting zero-error pairs as zero.
+- Q. Fit damped second-order rounding on 4,096 tokens. On the next
+  2,048 tokens keep only projections with lower output error after
+  MXFP8 packing. 129/130 qualified. On the last 2,048 tokens, summed
+  squared output error from weight rounding fell 41.85%. This measures
+  individual projections on fixed inputs. It excludes activation
+  quantization and propagation across layers.
+- RQ. Both checks justified a combined export. No benchmark answers
+  entered the calibration data. The joint test cannot attribute
+  end-to-end effects to either intervention alone.
+
+[Rebuild and grading instructions](validation/2026-12-16/recalibration.md)
+include the dataset checks, prompts, output limits and GPU settings.
+The corrected model passed 7/7 smoke checks. The pinned container passed
+35 tests, including the scale rounding and stale trace regression tests.
