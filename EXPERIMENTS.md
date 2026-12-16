@@ -604,8 +604,8 @@ original failures in the 260-case totals.
 
 ### V | Test a general verification prompt on the gateway
 
-Swift BF16 failed the final forced tool request in G. The server returned
-HTTP 500 three times. Count that as a failure and stop that trial. Exclude
+Swift BF16 failed the final forced tool request in G. The last of three
+failed attempts returned HTTP 500. Stop that trial and count the miss. Exclude
 forced calls from guidance on the gateway. Keep the tool instruction for
 automatic tool selection and ask the model to double-check ordinary answers.
 Run identical prompts on Swift MXFP8 with steering off, C and N. Keep B's
@@ -639,6 +639,9 @@ checks and reproduction commands.
   Keep the reserve optional. There is no evidence it improves every task.
 - **G.** Both runs for N and both for C also failed on the forced call.
   Reject blanket tool guidance.
+- **V.** Through llama-swap the hybrid scored 246, Swift MXFP8 scored
+  247 and NVIDIA scored 247. The hybrid passed all five abstention cases but
+  missed five AIME answers. Leave the extra prompt off by default.
 - **P.** Voting gave N 255, C 252 and S 248. C took 549 seconds for this
   result against 149 for a single reserved pass. Keep this as an analysis
   of the errors. Repeating every text request costs too much for the

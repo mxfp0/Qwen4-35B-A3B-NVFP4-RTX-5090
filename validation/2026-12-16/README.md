@@ -103,8 +103,8 @@ the request included tools.
 
 The final case required a specific weather call. With the instruction,
 all five runs failed there, once on Swift BF16 and twice each on NVIDIA
-and the hybrid. In every run the server returned HTTP 500 on all three
-attempts because the model did not complete the required call. Each
+and the hybrid. All three attempts failed in each run. The final response
+was HTTP 500 because the model did not complete the required call. Each
 interruption counts as a failed case. The runner did not save partial
 grades. We stopped the Swift trial after the first interruption.
 
@@ -118,6 +118,22 @@ The gateway test uses the same prompts, seven-eighths reasoning budget and
 original output limits. The Swift MXFP8 gateway ID uses the shared GLP core
 with steering explicitly set to zero. This differs from the standalone
 December 12 export. We warm each profile before timing.
+
+| Gateway profile | Tools /30 | CRUX /100 | MATH /100 | AIME /30 | Total /260 | Caps | Thinking tokens | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| NVIDIA | 30 | 92 | 97 | 28 | 247 | 1 | 300,586 | 194.3 |
+| Swift MXFP8 | 30 | 93 | 97 | 27 | 247 | 0 | 233,367 | 144.3 |
+| Calibrated MXFP8 | 30 | 92 | 99 | 25 | 246 | 0 | 278,233 | 163.9 |
+
+With these prompts the hybrid passed all five abstention cases, including
+the two it previously missed. It missed five AIME problems. This one pass
+gives no reason to enable the verification message by default.
+
+We also tested the [example request](../../README.md#combine-nvidia-and-swift)
+against llama-swap on port 8000. It switched from Swift MXFP8 to the
+calibrated profile and returned 391 for 23 × 17. The hybrid passed 7/7
+smoke checks and 6/6 tool checks each with thinking off and at `xhigh`.
+These checks used the normal client prompts.
 
 ## Voting across saved answers
 
@@ -140,6 +156,15 @@ The hybrid gained four points over its reserved mean at about 3.7 times
 the cost. Seconds sum the included suite timings, excluding vote counting.
 These results use 953 requests per model. Keep them separate from a
 single pass with 263 requests.
+
+A cheaper retrospective variant repeated only text requests capped at 2,048 tokens without
+tools or schemas. In this suite that selects all 100 Python traces. We
+used the gateway response first, then both reserved responses without
+the added prompt. Everything else used one gateway response. Across
+463 requests the hybrid scored 96 on Python and 250 overall in 199.4
+seconds of included suite time. NVIDIA scored 94 on Python and 249
+overall in 233.7 seconds. These runs mix gateway and backend responses.
+We did not validate this strategy on fresh tasks.
 
 ## What the merge changes
 
