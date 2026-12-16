@@ -968,3 +968,13 @@ perplexity rose 1.94%, vs 0.64% for the earlier hybrid. The improved
 projection error did not translate into a consistent end-to-end gain.
 Keep the installed profiles unchanged.
 [Full settings, ranges and limits](validation/2026-12-16/recalibration.md#throughput-of-the-corrected-build)
+
+### Check the reasoning limit with the same guidance
+
+On all 300 IFBench prompts at seed 1, removing the 12,288 reasoning
+limit gave 168 strict passes and 5,969 mean output tokens. With the
+limit we measured 169 and 4,398. Both cleared the targets. The limit
+saved 26.31% of output tokens in this comparison. The capped run
+gained 38 and lost 37 strict passes, so the one-pass difference
+cannot establish a quality gain. The 81,920 total limit stayed fixed.
+[Paired results and limitations](validation/2026-12-16/recalibration.md#why-request-12288-reasoning-tokens)

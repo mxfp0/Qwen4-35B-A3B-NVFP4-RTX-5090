@@ -222,10 +222,27 @@ a limit worth testing. We chose the exact number experimentally.
 At seed 1 the limited run scored 41.00% strict. Adding the fixed
 system message at the same seed and budget gave 56.33% and lowered
 mean output from 4,964 to 4,398 tokens. Scheduling differed.
-No matched comparison isolated the cost of the budget alone.
 The [full instruction](#run-the-two-screening-benchmarks) adds 42
 input tokens. Reasoning and visible answer tokens both count toward
 the mean. The model still has the original total output allowance.
+
+We repeated the guided IFBench run on the rebuilt export without a
+separate reasoning limit. The request settings otherwise matched,
+including seed 1, all 300 prompts and the 81,920 total limit. Both
+runs used eight workers. The control is separate from the charts above.
+
+| Guided IFBench | Strict | Loose | Mean output | Median output | Max reasoning |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| No separate limit | 168/300 (56.00%) | 183/300 (61.00%) | 5,969.0 | 2,706 | 71,645 |
+| 12,288 requested | 169/300 (56.33%) | 185/300 (61.67%) | 4,398.4 | 2,543.5 | 12,289 |
+
+Both cleared the strict score and mean output targets. The capped run
+used **26.31% fewer output tokens** (1,319,511 vs 1,790,712). It passed
+38 prompts the control missed and missed 37 the control passed. Both
+completed without errors or total-limit truncations. AllenAI's standalone
+scorer agreed on every grade. Scheduling can change sampled responses
+even at a fixed seed. This comparison supports the token saving but
+cannot establish equal quality, an optimal limit or the effect on GPQA.
 
 ## Evaluation conditions
 
@@ -362,6 +379,11 @@ python3 -m venv "$results/venv"
       --seed "$seed" --system-prompt "$guidance" --thinking-token-budget 12288 \
       --output "$results/gpqa-guidance-$seed"
   done
+
+  # Follow-up control with the same guidance and total output allowance.
+  "$results/venv/bin/python" scripts/benchmark_ifbench.py "${common[@]}" --seed 1 \
+    --ifbench-dir "$results/IFBench" --reasoning-effort xhigh --system-prompt "$guidance" \
+    --output "$results/ifbench-guidance-no-reasoning-limit-1"
 )
 ```
 
