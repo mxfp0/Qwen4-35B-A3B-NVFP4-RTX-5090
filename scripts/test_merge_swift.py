@@ -124,8 +124,9 @@ class MergeSwiftTest(unittest.TestCase):
                     size = shape[0] * shape[1]
                     source_shape = donor_shape if donor_shape and source == "weight_packed" else shape
                     base[stem + dest] = (dtype, shape, b"\x12" * size)
-                    donor[stem + source] = (dtype, source_shape, b"\x23" * size)
-                    expected[stem + dest] = b"\x23" * size
+                    payload = hashlib.shake_128((stem + source).encode()).digest(size)
+                    donor[stem + source] = (dtype, source_shape, payload)
+                    expected[stem + dest] = payload
         self.write_model(self.nvidia, sorted(NVIDIA_SHARDS), b"\x00\x01", base)
         self.write_model(self.swift, sorted(SWIFT_SHARDS), b"\x02\x03", donor)
         return expected
