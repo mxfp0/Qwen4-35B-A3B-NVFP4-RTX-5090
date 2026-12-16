@@ -6,8 +6,8 @@ check_profile() (
   unset PORT MODEL_DIR FLARE_CACHE_DIR
   QWEN4_PROFILE="$1"
   source ./config.sh
-  local expected="$2 $3 $4 $5"
-  local actual="$PORT $MODEL_REPO $SWIFT_MERGE_MODE $MODEL_ID"
+  local expected="$2 $3 $4 $5 $HOME/.cache/flare-$1-qwen4"
+  local actual="$PORT $MODEL_REPO $SWIFT_MERGE_MODE $MODEL_ID $FLARE_CACHE_DIR"
   if [[ "$actual" != "$expected" ]]; then
     printf '%s expected %s, got %s\n' "$QWEN4_PROFILE" "$expected" "$actual" >&2
     exit 1
@@ -20,6 +20,7 @@ check_profile nvidia-swift 8050 "$nvidia" attention nvidia-swift-qwen4-35b-nvfp4
 check_profile nvidia-swift-mxfp8 8051 "$nvidia" attention nvidia-swift-qwen4-35b-nvfp4-mxfp8
 check_profile swift-nvidia-mxfp8 8053 "$swift" reverse swift-nvidia-qwen4-35b-a3b-nvfp4-mxfp8
 check_profile nvidia-swift-calibrated-mxfp8 8054 "$nvidia" calibrated nvidia-swift-qwen4-35b-nvfp4-calibrated-mxfp8
+check_profile nvidia-swift-calibrated 8055 "$nvidia" calibrated nvidia-swift-qwen4-35b-nvfp4-calibrated
 
 if output=$(QWEN4_PROFILE=nvidia-swift-calibrated-mxfp8 SPEC=mtp bash ./export.sh 2>&1) ||
    [[ "$output" != *'require SPEC=dflash2'* ]]; then

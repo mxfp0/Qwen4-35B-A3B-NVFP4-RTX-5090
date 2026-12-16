@@ -199,10 +199,17 @@ QWEN4_PROFILE=nvidia ./stop.sh
 
 [The RTX 5090 experiment](validation/2026-12-16/README.md) compares both
 directions of the attention swap and a Swift expert transfer. The default
-stays JMNI. The calibrated profile keeps Swift's attention and expert weights,
-uses NVIDIA's activation scales and converts attention to MXFP8 at export.
-It tied Swift BF16 at 243.5/260 on average and finished the suite 13% sooner.
-It also made unnecessary calls when tool inputs were missing. Validate
+stays JMNI. Both calibrated profiles combine Swift attention and expert
+weights with NVIDIA's activation scales.
+
+- **Accuracy at the original limits.** `nvidia-swift-calibrated` keeps
+  BF16 attention. Its two passes averaged 247/260 in 156 seconds.
+- **Speed.** `nvidia-swift-calibrated-mxfp8` converts attention to MXFP8.
+  It averaged 243.5/260 in 145 seconds and has more KV capacity.
+
+Use `reasoning_effort=xhigh` for tools. With thinking off the BF16 build
+returned `[]` instead of a call twice through the gateway. Both builds
+occasionally called a tool when required information was missing. Validate
 arguments and permissions before executing tools.
 
 ```bash
@@ -220,6 +227,7 @@ unset QWEN4_PROFILE
 | `nvidia-swift-mxfp8` | NVIDIA | Swift MXFP8 | NVIDIA | 8051 |
 | `swift-nvidia-mxfp8` | Swift | NVIDIA MXFP8 | Swift | 8053 |
 | `nvidia-swift-calibrated-mxfp8` | NVIDIA | Swift MXFP8 | Swift with NVIDIA activation scales | 8054 |
+| `nvidia-swift-calibrated` | NVIDIA | Swift BF16 | Swift with NVIDIA activation scales | 8055 |
 
 Free the GPU first. Use Python 3.9+ on the host. Both pinned checkpoints
 occupy about 88 GiB combined. Allow another 44 GiB per export, plus the
@@ -230,7 +238,8 @@ existing `cache/flare/kernels` directory. Keep core caches separate.
 
 With [llama-swap](#llama-swap) running, try this request. The optional
 `thinking_token_budget` reserves space for the answer by cutting off
-reasoning early. [See how that affected accuracy](validation/2026-12-16/README.md#reserving-space-for-an-answer).
+reasoning early. For the [BF16 result](validation/2026-12-16/README.md#isolating-attention-precision),
+use model `nvidia-swift-qwen4-35b-nvfp4-calibrated` and omit that field.
 
 ```bash
 curl -fsS http://127.0.0.1:8000/v1/chat/completions \
@@ -554,6 +563,7 @@ the profiles you want with the GPU idle.
 ```bash
 ./install.sh
 QWEN4_PROFILE=nvidia ./install.sh           # optional
+QWEN4_PROFILE=nvidia-swift-calibrated ./install.sh  # optional BF16 hybrid
 QWEN4_PROFILE=nvidia-swift-calibrated-mxfp8 ./install.sh  # optional hybrid
 QWEN4_PROFILE=swift-mxfp8-glp ./install.sh  # both Swift IDs
 ```
@@ -654,7 +664,7 @@ See [config.sh](config.sh) and the [Dockerfile](Dockerfile) for pinned revisions
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history and comparisons with earlier builds |
 | [`EXPERIMENTS.md`](EXPERIMENTS.md) | Profiling breakdown, A/B wins, and pruned dead ends on SM120 |
 | [`WATCHLIST.md`](WATCHLIST.md) | Upstream changes and experiments under consideration |
-| [`examples/llama-swap.yaml`](examples/llama-swap.yaml) | Single-GPU routing for JMNI, NVIDIA, the calibrated hybrid and both Swift MXFP8 IDs |
+| [`examples/llama-swap.yaml`](examples/llama-swap.yaml) | Single-GPU routing for JMNI, NVIDIA, both calibrated hybrids and both Swift MXFP8 IDs |
 
 ## License
 

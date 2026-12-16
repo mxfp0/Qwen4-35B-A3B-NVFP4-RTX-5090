@@ -12,7 +12,7 @@ case "${QWEN4_PROFILE:-jmni}" in
     FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-qwen4}"
     PORT="${PORT:-8041}"
     ;;
-  nvidia|nvidia-swift|nvidia-swift-mxfp8|nvidia-swift-calibrated-mxfp8)
+  nvidia|nvidia-swift|nvidia-swift-mxfp8|nvidia-swift-calibrated|nvidia-swift-calibrated-mxfp8)
     MODEL_REPO="$NVIDIA_REPO"
     MODEL_REVISION="$NVIDIA_REVISION"
     MODEL_ID="nvidia-qwen4-35b-nvfp4"
@@ -21,6 +21,7 @@ case "${QWEN4_PROFILE:-jmni}" in
       nvidia-swift) DEFAULT_PORT=8050; SWIFT_MERGE_MODE=attention ;;
       nvidia-swift-mxfp8) DEFAULT_PORT=8051; SWIFT_MERGE_MODE=attention ;;
       nvidia-swift-calibrated-mxfp8) DEFAULT_PORT=8054; SWIFT_MERGE_MODE=calibrated ;;
+      nvidia-swift-calibrated) DEFAULT_PORT=8055; SWIFT_MERGE_MODE=calibrated ;;
     esac
     if [[ -n "$SWIFT_MERGE_MODE" ]]; then
       MODEL_ID="nvidia-swift-qwen4-35b-nvfp4${QWEN4_PROFILE#nvidia-swift}"
