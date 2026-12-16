@@ -12,6 +12,12 @@ import benchmark_gpqa as gpqa
 
 
 class GPQATest(unittest.TestCase):
+    def test_budget_is_optional_and_preserves_output_limit(self):
+        limited = gpqa.settings(argparse.Namespace(thinking_token_budget=24576))
+        self.assertEqual(limited["thinking_token_budget"], 24576)
+        self.assertEqual(limited["max_tokens"], 100000)
+        self.assertNotIn("thinking_token_budget", gpqa.settings(argparse.Namespace(thinking_token_budget=None)))
+
     row = {"Question": "Sample question?", **dict(zip(gpqa.OPTIONS, "1234"))}
 
     def test_prompt_and_grading(self):
@@ -46,7 +52,7 @@ class GPQATest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as output, patch.object(gpqa, "urlopen", send), redirect_stdout(io.StringIO()) as log:
             args = argparse.Namespace(
                 model="sample-model", base_url="http://localhost:9000/v1", dataset=gpqa.DATASET,
-                output=Path(output), seed=[4], limit=1, timeout=100, workers=1,
+                output=Path(output), seed=[4], limit=1, timeout=100, workers=1, thinking_token_budget=None,
             )
             self.assertEqual(gpqa.run(args, [self.row], "sha256"), 1)
             self.assertEqual(gpqa.run(args, [self.row], "sha256"), 0)

@@ -832,3 +832,37 @@ expert assignments each. 233 of 10,240 expert/layer pairs had no routes.
 include the dataset checks, prompts, output limits and GPU settings.
 The corrected model passed 7/7 smoke checks. The pinned container passed
 35 tests, including the scale rounding and stale trace regression tests.
+
+### RQ seed 0 and a fixed reasoning limit
+
+GPQA Diamond scored 169/198 (85.35%). All 198 responses reported usage.
+The one capped response counted as incorrect and was the only response
+without a recognized final letter. Mean and median were 5,071.8 and 929
+completion tokens. The mean is 34.15% below the published base and
+clears the 5,902 threshold. A single pass needs 172 correct for 86.70%.
+The published Swift median of 980 and 31.3% reduction imply an
+approximate base median of 1,426. The local median clears the implied
+threshold of about 1,025. The base median is inferred from rounded
+numbers, not directly measured.
+
+Only two of nine attempts with at least 24,576 reasoning tokens were
+correct. Test `--thinking-token-budget 24576` on seed 1 for every GPQA
+question. Keep 100,000 total output tokens. This exploratory change
+uses the same questions as development and a new seed. It cannot
+establish a causal difference from seed 0. Keep both results.
+
+### IFBench reasoning limit
+
+Seed 0 scored 138/300 strict (46.00%) and 164/300 loose (54.67%).
+AllenAI's standalone scorer agreed on every answer in both modes.
+No requests failed or hit the total cap. All 300 reported usage.
+The mean was 6,856.1, above 6,185. The median was 3,183.5.
+The 264th completion pushed total usage over the 1,855,500-token
+allowance. Of 41 answers with at least 12,288 reasoning tokens, 11
+passed strict grading.
+
+For the next screen, set `--thinking-token-budget 12288` for all
+300 prompts on seed 1. Keep the 81,920 total cap unchanged. Test actual
+accuracy and usage with the cutoff. The original seed and the budget
+both change, so this is a search for a candidate, not an isolated estimate
+of the effect of limiting reasoning.

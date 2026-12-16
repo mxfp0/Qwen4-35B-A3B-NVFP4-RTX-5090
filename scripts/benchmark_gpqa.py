@@ -67,10 +67,16 @@ def grade(content, gold, finish_reason):
     return pred, finish_reason != "length" and content.strip() != "" and pred == gold
 
 
+def settings(args):
+    if args.thinking_token_budget is None:
+        return SETTINGS
+    return {**SETTINGS, "thinking_token_budget": args.thinking_token_budget}
+
+
 def ask(args, seed, index, row):
     prompt, gold = question(row, index)
     result = {"seed": seed, "index": index, "gold": gold, "correct": False}
-    body = dict(SETTINGS, model=args.model, seed=seed, messages=[{"role": "user", "content": prompt}])
+    body = dict(settings(args), model=args.model, seed=seed, messages=[{"role": "user", "content": prompt}])
     key = os.environ.get("API_KEY", "none")
     request = Request(
         f"{args.base_url}/chat/completions",
@@ -142,7 +148,7 @@ def run(args, rows, dataset_hash):
         "base_url": args.base_url,
         "dataset_sha256": dataset_hash,
         "dataset_source": DATASET_SOURCE if args.dataset.resolve() == DATASET.resolve() else str(args.dataset.resolve()),
-        "settings": SETTINGS,
+        "settings": settings(args),
         "prompt": PROMPT,
         "answer_pattern": ANSWER.pattern,
         "timeout": args.timeout,
@@ -202,11 +208,15 @@ def main():
     parser.add_argument("--dataset", type=Path, default=DATASET)
     parser.add_argument("--limit", type=int, default=198, help="first N questions per seed")
     parser.add_argument("--timeout", type=int, default=10800)
+    parser.add_argument("--thinking-token-budget", type=int,
+                        help="experimental reasoning limit inside the unchanged 100k output cap")
     args = parser.parse_args()
     args.base_url = args.base_url.rstrip("/")
     if not args.base_url.endswith("/v1"):
         args.base_url += "/v1"
     args.seed = sorted(set(args.seed or range(5)))
+    if args.thinking_token_budget is not None and not 0 < args.thinking_token_budget < SETTINGS["max_tokens"]:
+        parser.error("--thinking-token-budget must be between 1 and 99999")
     if not 1 <= args.limit <= 198 or args.workers < 1 or args.timeout < 1:
         parser.error("--limit must be 1 through 198 and --workers and --timeout must be positive")
     os.umask(0o077)

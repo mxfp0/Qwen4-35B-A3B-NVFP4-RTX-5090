@@ -3,10 +3,20 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import MagicMock, Mock, patch
 
-from benchmark_ifbench import SAMPLING, grade, request_response, summarize
+from benchmark_ifbench import SAMPLING, grade, request_response, settings, summarize
 
 
 class IFBenchTest(unittest.TestCase):
+    def test_limit_is_optional_and_reserves_output(self):
+        opts = SimpleNamespace(max_tokens=81920, reasoning_effort="xhigh", thinking_token_budget=None)
+        self.assertNotIn("thinking_token_budget", settings(opts))
+        opts.thinking_token_budget = 12288
+        self.assertEqual(settings(opts)["thinking_token_budget"], 12288)
+        self.assertEqual(settings(opts)["max_tokens"], 81920)
+        opts.thinking_token_budget = 81920
+        with self.assertRaises(ValueError):
+            settings(opts)
+
     def test_request_uses_default_thinking_and_reports_usage(self):
         args = SimpleNamespace(model="fixture", base_url="http://127.0.0.1:18516/v1", timeout=5)
         response = {

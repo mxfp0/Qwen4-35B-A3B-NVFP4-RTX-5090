@@ -112,14 +112,23 @@ def summarize(rows, seeds):
     return summary
 
 
-def run(args, scorer, rows, dataset):
+def settings(args):
     config = {**SAMPLING, "max_tokens": args.max_tokens}
+    if args.thinking_token_budget is not None:
+        if not 0 < args.thinking_token_budget < args.max_tokens:
+            raise ValueError("the reasoning limit must be positive and below the output limit")
+        config["thinking_token_budget"] = args.thinking_token_budget
     if args.reasoning_effort != "server-default":
         config["chat_template_kwargs"] = {
             "enable_thinking": True,
             "reasoning_effort": args.reasoning_effort,
         }
 
+    return config
+
+
+def run(args, scorer, rows, dataset):
+    config = settings(args)
     revision = subprocess.run(
         ["git", "-C", str(args.ifbench_dir), "rev-parse", "HEAD"],
         capture_output=True,
@@ -205,6 +214,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True, help="directory for checkpoints and scores")
     parser.add_argument("--ifbench-dir", type=Path, default=os.environ.get("IFBENCH_DIR"))
     parser.add_argument("--max-tokens", type=positive_int, default=MAX_TOKENS)
+    parser.add_argument("--thinking-token-budget", type=positive_int,
+                        help="experimental reasoning limit inside the total output cap")
     parser.add_argument("--timeout", type=positive_int, default=10_800)
     parser.add_argument("--reasoning-effort", default="server-default",
                         help="chat template override (published IFBench uses server-default)")
