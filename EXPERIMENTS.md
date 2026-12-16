@@ -924,3 +924,25 @@ instruction added 42 prompt tokens. One response reported 12,289
 reasoning tokens, one above the request. Use the actual usage count.
 Check both tasks with the identical guidance and limit on seed 0,
 then pool the two complete runs per task. Keep any miss in the report.
+
+### Decision on the corrected export
+
+With the same 12,288 reasoning budget and general guidance on both tasks,
+IFBench passed 332/600 strict (55.33%) and 363/600 loose (60.50%).
+Both seeds cleared the score and mean output targets. Mean output
+was 4,420 tokens and median output was 2,673.5. The public base
+median is missing. All 600 grades matched the standalone scorer.
+
+GPQA passed 168 and 169 questions, or 337/396 (85.10%). Matching
+86.70% required seven more correct responses. Mean output was 3,481.
+The pooled median was 1,138, above the estimated 1,025 threshold.
+The separate 24,576 setting cost about 1,040 more tokens per question
+and produced just one additional correct answer over both runs.
+
+Stop this sweep. Neither reasoning budget met the GPQA score across
+two seeds, and the difference between settings is smaller than the
+variation across seeds. More tuning on these questions risks fitting
+the test set. Defer the other workloads and throughput tests. Keep the
+existing serving profiles unchanged. The temporary export was removed.
+
+[Charts, individual scores and reproduction steps](validation/2026-12-16/recalibration.md#score-and-token-targets)
