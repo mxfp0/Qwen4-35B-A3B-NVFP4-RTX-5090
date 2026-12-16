@@ -1,6 +1,7 @@
 """Evaluate fixed CRUXEval-O and MATH-500 holdouts against a running server."""
 import argparse
 import ast
+import hashlib
 import json
 import random
 import re
@@ -17,6 +18,7 @@ WORKERS = 8
 TEMPERATURE = 0.0
 REASONING_EFFORT = "xhigh"
 CAPS = {"crux": 2048, "math": 8192}
+CASES_SHA256 = "6ec1aab062c752a73cd3e182d9a7bdb39f4a9d6873acc2de1982c776cea88c5b"
 MATH_SPACING = re.compile(r"\\(?:left|right)(?![A-Za-z])|\s+")
 
 
@@ -60,9 +62,8 @@ def load_cases(data_dir):
         for row in rows[60:85]:
             cases["math"].append({"id": row["unique_id"], "expected": row["answer"], "level": level,
                                   "prompt": row["problem"] + "\n\nPut your final answer in \\boxed{...}."})
-    ids = [case["id"] for suite in cases.values() for case in suite]
-    if len(ids) != 100 or len(set(ids)) != 100:
-        raise ValueError("Expected exactly 100 unique holdout IDs")
+    if hashlib.sha256(json.dumps(cases, sort_keys=True).encode()).hexdigest() != CASES_SHA256:
+        raise ValueError("Holdout differs from the published prompts, answers or order")
     return cases
 
 
@@ -158,6 +159,7 @@ def main():
         result = suites[suite] = run_suite(client, suite, rows)
         print(f"{suite} {result['correct']}/{result['total']} in {result['wall_s']:.1f} s", flush=True)
     write_json(args.output, {"model": args.model, "base_url": args.base_url, "workers": WORKERS,
+                             "cases_sha256": CASES_SHA256,
                              "temperature": TEMPERATURE, "reasoning_effort": REASONING_EFFORT, "suites": suites})
 
 
