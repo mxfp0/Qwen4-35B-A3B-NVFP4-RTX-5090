@@ -162,8 +162,9 @@ invalid. Selection used predictions alone.
 | NVIDIA | 30 | 97 | 100 | 28 | 255 | 723.7 |
 | Swift BF16 | 27 | 93 | 100 | 28 | 248 | 654.2 |
 | Calibrated MXFP8 | 29 | 96 | 99 | 28 | 252 | 549.3 |
+| Calibrated BF16 | 30 | 95 | 100 | 28 | 253 | 589.5 |
 
-The hybrid gained four points over its reserved mean at about 3.7 times
+The MXFP8 hybrid gained four points over its reserved mean at about 3.7 times
 the cost. Seconds sum the included suite timings, excluding vote counting.
 These results use 953 requests per model. Keep them separate from a
 single pass with 263 requests.
@@ -256,13 +257,40 @@ per question. This result cannot establish a single-response record.
 | REPL | 92 / 96 | 17.3 / 17.3 | 19,284 / 18,831 | 0 / 0 |
 | Indices | 94 / 95 | 24.5 / 27.0 | 24,016 / 27,680 | 0 / 1 |
 
+### Applying the vote to the main suite
+
+We reused both reserved runs as the plain responses for each model.
+For each pass we added one REPL and one indices response per Python
+question, reversing their order on pass two. We left the other 160
+answers unchanged. Each total uses 463 requests. Seconds sum the reserved
+run and the two extra blocks, excluding server startup and offline voting.
+The cap column counts all responses ending in `length`, including those
+outvoted. Each pair shows first pass / repeat.
+
+| Profile | Plain CRUX | REPL | Indices | Voted CRUX | Voted total /260 | Seconds | Caps |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| NVIDIA | 95 / 91 | 93 / 91 | 93 / 93 | 96 / 93 | 253 / 250 | 241.3 / 237.5 | 5 / 5 |
+| Swift BF16 | 93 / 88 | 95 / 91 | 94 / 94 | 95 / 93 | 249 / 246 | 232.9 / 214.5 | 2 / 2 |
+| Calibrated BF16 | 89 / 93 | 90 / 93 | 92 / 96 | 93 / 97 | 247 / 253 | 205.5 / 194.3 | 1 / 2 |
+| Calibrated MXFP8 | 95 / 90 | 92 / 93 | 93 / 93 | 95 / 94 | 249 / 251 | 190.9 / 181.6 | 1 / 1 |
+
+Both hybrids averaged 250/260 with voting, below NVIDIA's 251.5 and
+above Swift BF16's 247.5. The extra generations added about 39 seconds
+per BF16 hybrid pass and 37 per MXFP8 pass. Only the MXFP8 hybrid
+underwent the separate confirmation on rows 600 to 699. We left
+voting out of the server defaults.
+
+### Repeating the vote
+
 Run [the tracing comparison](../../scripts/trace_vote.py) before
 `exit "$status"` in the [public checks](#repeating-the-public-checks).
-The script pins the input rows by digest. It sends the plain prompt
-first on pass one and last on pass two while keeping vote priority fixed.
+The script pins the input rows by digest. Start 0 selects the shuffled
+main sample. Starts 300 and 600 select the development and confirmation
+sets. The script runs all three prompts from scratch and keeps the vote
+priority fixed across both execution orders.
 
 ```bash
-for start in 300 600; do
+for start in 0 300 600; do
   python3 scripts/trace_vote.py "${common[@]}" --data-dir "$out/data" --start "$start" --output "$out/trace-$start.json"
   python3 scripts/trace_vote.py "${common[@]}" --data-dir "$out/data" --start "$start" --reverse --output "$out/trace-$start-reverse.json"
 done
@@ -454,18 +482,21 @@ was warmed per context. The timing ends at a final answer or tool request.
 | Swift BF16 | 117.71 | 28,344 | 398 | 11 | 0 | 98.7% |
 | NVIDIA + Swift BF16 | 126.43 | 44,232 | 484 | 12 | 1 | 94.1% |
 | Calibrated MXFP8 | 47.22 | 13,683 | 518 | 12 | 0 | 89.4% |
+| Calibrated BF16 | 158.64 | 56,592 | 460 | 11 | 0 | 95.4% |
 
-The calibrated merge finished sooner on 14 of 15 turns against NVIDIA
+Calibrated MXFP8 finished sooner on 14 of 15 turns against NVIDIA
 and 10 of 15 against Swift. On the 12 pairs with the same finish reason
 as Swift, total time was 41.0 vs 89.4 seconds. The merge produced less
 reasoning and often stopped to request a tool. This single seed measures
 response latency. It does not measure whether a patch works, how many
 turns the agent needs or time to complete a task.
 
-On the calibrated merge, retrieval found the requested value in all
+On both calibrated builds, retrieval found the requested value in all
 nine cases at target sizes of 32K, 131K and 254K and depths of 10%, 50%
-and 90%. One concurrent prose sweep reached 385, 975 and 1,490 aggregate
-tokens/s at 1, 4 and 8 streams.
+and 90%. One concurrent prose sweep at 1, 4 and 8 streams reached 385,
+975 and 1,490 aggregate tokens/s on MXFP8 and 323, 897 and 1,399 on
+BF16. We measured the BF16 holdout without a reserve, coding turns,
+retrieval and concurrency directly on the backend started by llama-swap.
 
 Insert these commands before `exit "$status"` in the public checks above.
 `VLLM_SRC` points to the `vllm/v1` directory in the installed package.

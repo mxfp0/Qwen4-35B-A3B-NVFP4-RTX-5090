@@ -694,12 +694,13 @@ plain, REPL and index outputs scored 98 and 96. Break ties in that order.
 Use the plain response if all three are invalid. Freeze this policy before
 evaluating rows 600 through 699. Compare against the plain responses
 from the same runs, reversing request order on the second pass. Require
-at least two additional correct answers across 200 completions and no
+at least two additional correct answers across 200 comparisons and no
 loss greater than one on either pass to justify testing full-suite use.
 Keep this separate from the single-response record. Report the cost
 even if accuracy improves.
 
-On fresh rows the vote gained three correct answers on pass one and
+On fresh rows the vote used 600 completions for 200 comparisons.
+It gained three correct answers on pass one and
 five on pass two. The generation cost grew by a factor of 3.2. Test the
 same rule on all 100 Python cases within the 260-task suite. Use each
 saved reserved pass as the plain response and keep the other 160 cases
@@ -717,3 +718,19 @@ either parent, and the two reserved passes averaged only 246 (243 and
 249). Keep F available alongside C, recommend `xhigh` for tool calls,
 and keep the default unchanged. The small mean lead is inconclusive
 given the variation and the separate holdout.
+
+### U results and final choice
+
+The [tracing vote](validation/2026-12-16/README.md#applying-the-vote-to-the-main-suite)
+raised both hybrids to 250/260 on average, compared with N at 251.5 and
+S at 247.5. F matched N's best pass of 253. Keep the public experiment
+separate from serving. On C the extra work cost about 37 seconds per pass
+for two more correct answers. The more expensive four-response vote P
+gave F 253 in 589.5 seconds, below N's 255.
+
+Stop here. F reached the highest observed two-pass average at the
+original settings, but its single-pass high fell short of 249. C retains
+the larger KV pool and shorter coding turns. Extra requests and different
+reasoning budgets change the comparison. The holdout and run-to-run
+variation do not justify promoting either hybrid to default. New activation
+calibration data would justify another controlled weight comparison.
