@@ -9,7 +9,8 @@ def reasoning_effort(model, options=None):
     template = options.get("chat_template_kwargs", {})
     if template.get("enable_thinking") is False:
         return "off"
-    default = "xhigh" if model.startswith("swift-qwen4-") else None
+    swift_prefixes = ("swift-qwen4-", "nvidia-swift-qwen4-", "swift-nvidia-qwen4-")
+    default = "xhigh" if model.startswith(swift_prefixes) else None
     return (options.get("reasoning_effort") or template.get("reasoning_effort")
             or os.environ.get("REASONING_EFFORT", default))
 

@@ -20,6 +20,11 @@ models:
     <<: *qwen4
     name: NVIDIA Qwen4 35B NVFP4 + DFlash2
     cmd: env QWEN4_PROFILE=nvidia PORT=${PORT} RESPONSE_METRICS=1 /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
+  nvidia-swift-qwen4-35b-nvfp4-mxfp8:
+    <<: *qwen4
+    name: NVIDIA/Swift Qwen4 35B-A3B MXFP8 + DFlash2
+    description: Send reasoning_effort=xhigh in chat requests.
+    cmd: env QWEN4_PROFILE=nvidia-swift-mxfp8 PORT=${PORT} RESPONSE_METRICS=1 /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
   swift-qwen4-35b-a3b-nvfp4-mxfp8:
     <<: *qwen4
     name: Swift Qwen4 35B-A3B MXFP8 + DFlash2
@@ -43,4 +48,5 @@ routing:
           members:
             - qwen4-35b-a3b-nvfp4
             - nvidia-qwen4-35b-nvfp4
+            - nvidia-swift-qwen4-35b-nvfp4-mxfp8
             - swift-qwen4-35b-a3b-nvfp4-mxfp8
