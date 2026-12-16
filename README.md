@@ -195,6 +195,60 @@ curl -fsS http://127.0.0.1:8049/v1/models
 QWEN4_PROFILE=nvidia ./stop.sh
 ```
 
+### Combine NVIDIA and Swift
+
+[The RTX 5090 experiment](validation/2026-12-16/README.md) compares both
+directions of the attention swap and a Swift expert transfer. The default
+stays JMNI. The calibrated profile keeps Swift's attention and expert weights,
+uses NVIDIA's activation scales and converts attention to MXFP8 at export.
+It tied Swift BF16 at 243.5/260 on average and finished the suite 13% sooner.
+It also made unnecessary calls when tool inputs were missing. Validate
+arguments and permissions before executing tools.
+
+```bash
+export QWEN4_PROFILE=nvidia-swift-calibrated-mxfp8
+./install.sh
+./start.sh
+curl -fsS http://127.0.0.1:8054/v1/models
+./stop.sh
+unset QWEN4_PROFILE
+```
+
+| Profile | Base | Attention | Routed weights | Port |
+| --- | --- | --- | --- | ---: |
+| `nvidia-swift` | NVIDIA | Swift BF16 | NVIDIA | 8050 |
+| `nvidia-swift-mxfp8` | NVIDIA | Swift MXFP8 | NVIDIA | 8051 |
+| `swift-nvidia-mxfp8` | Swift | NVIDIA MXFP8 | Swift | 8053 |
+| `nvidia-swift-calibrated-mxfp8` | NVIDIA | Swift MXFP8 | Swift with NVIDIA activation scales | 8054 |
+
+Free the GPU first. Use Python 3.9+ on the host. Both pinned checkpoints
+occupy about 88 GiB combined. Allow another 44 GiB per export, plus the
+image, draft and kernel cache. Set `TMPDIR` to a directory with 25 GiB free
+for the temporary copies (8 GiB for the Swift base). Export removes these
+copies on exit. To reuse compiled kernels, set `FLARE_KERNEL_DIR` to an
+existing `cache/flare/kernels` directory. Keep core caches separate.
+
+With [llama-swap](#llama-swap) running, try this request. The optional
+`thinking_token_budget` reserves space for the answer by cutting off
+reasoning early. [See how that affected accuracy](validation/2026-12-16/README.md#reserving-space-for-an-answer).
+
+```bash
+curl -fsS http://127.0.0.1:8000/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "nvidia-swift-qwen4-35b-nvfp4-calibrated-mxfp8",
+    "messages": [{"role": "user", "content": "What is 23 times 17?"}],
+    "reasoning_effort": "xhigh",
+    "max_tokens": 2048,
+    "thinking_token_budget": 1792
+  }'
+```
+
+Each hybrid uses `~/.cache/flare-<profile>-qwen4`. Get the model ID from
+`/v1/models` on its port and send `reasoning_effort=xhigh`. Use the same
+profile for install, start and stop. No combined checkpoint download is
+needed. The [merge code](scripts/merge_swift.py) leaves the source files intact.
+
 ## API notes
 
 - **Reasoning** is on by default and returned in `message.reasoning_content`
@@ -500,6 +554,7 @@ the profiles you want with the GPU idle.
 ```bash
 ./install.sh
 QWEN4_PROFILE=nvidia ./install.sh           # optional
+QWEN4_PROFILE=nvidia-swift-calibrated-mxfp8 ./install.sh  # optional hybrid
 QWEN4_PROFILE=swift-mxfp8-glp ./install.sh  # both Swift IDs
 ```
 
@@ -599,7 +654,7 @@ See [config.sh](config.sh) and the [Dockerfile](Dockerfile) for pinned revisions
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history and comparisons with earlier builds |
 | [`EXPERIMENTS.md`](EXPERIMENTS.md) | Profiling breakdown, A/B wins, and pruned dead ends on SM120 |
 | [`WATCHLIST.md`](WATCHLIST.md) | Upstream changes and experiments under consideration |
-| [`examples/llama-swap.yaml`](examples/llama-swap.yaml) | Single-GPU routing for JMNI, NVIDIA and both Swift MXFP8 IDs |
+| [`examples/llama-swap.yaml`](examples/llama-swap.yaml) | Single-GPU routing for JMNI, NVIDIA, the calibrated hybrid and both Swift MXFP8 IDs |
 
 ## License
 

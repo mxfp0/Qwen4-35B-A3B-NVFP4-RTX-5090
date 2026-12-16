@@ -474,3 +474,178 @@ flowchart LR
   threshold and the remaining kernel and precision tests require new exports.
   The original image remains available. See the [watchlist](WATCHLIST.md)
   for the head-only and packed verification candidates.
+
+## Swift and NVIDIA merge, December 16
+
+Test whether retaining NVIDIA's calibrated routed experts and transferring Swift
+attention improves the December 12 xhigh benchmark. Use the same single 32 GB
+RTX 5090, December 13 image, DFlash2, NVFP4 KV, vision, 8 streams and RAM PLE.
+Compare correct answers out of 260 at fixed caps first, then total thinking tokens
+and end-to-end time. Target a higher repeated mean than both parents and the
+previous 245.5 mean, and check the previous single-pass high of 249 separately.
+Check tools (off and xhigh), vision, long retrieval, cold prefill and decode.
+Reject broken outputs and report regressions even when total score rises.
+Treat overlapping timing ranges as inconclusive. Keep the default unchanged.
+
+```mermaid
+graph LR
+    N[NVIDIA] --> A[Swift attention]
+    S[Swift] --> A
+    A --> M[MXFP8 projections]
+    A --> D[Other dense weights identical, skipped]
+    S --> R[Swift experts and NVIDIA attention]
+    N --> R
+    M --> C[Swift codes and NVIDIA activation scales]
+    S --> C
+    C --> B[Reserve final answer space]
+    B --> G[Tool guidance]
+    G --> V[Verify answers through gateway]
+    B --> P[Vote across saved responses]
+```
+
+Test attention first, then measure whether MXFP8 saves memory and latency,
+then check which additional Swift tensors changed and test preserving those
+together if the attention-only merge falls short. Keep fresh cases for confirmation.
+
+### N | NVIDIA control
+
+On the PR #16 head (`75c7fe8`), use the existing NVIDIA core and the December
+12 fixed-cap evaluation. The first pass scored 242/260 (29 tools, 91 tracing,
+95 MATH and 27 AIME), with 280,349 thinking tokens and seven capped answers.
+All seven smoke checks and both six-case strict tool runs passed. The wider
+suite caught an unnecessary database request when deployment details were
+missing. Source checksum verification ran during part of this quality pass.
+Use a separate run for timing confirmation.
+
+### D | Additional dense transfer rejected
+
+Compared the payloads of 891 shared BF16 text tensors outside the routed experts
+and MTP. Only the 130 attention projections differ (2,558,525,440 bytes).
+The other 761, including the output head, matched exactly. D would duplicate A
+at either precision. Revisit only if the parent revisions change.
+
+### R and C | Restore the Swift expert weights
+
+[Swift's training notes](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B#training-approach)
+attribute token reduction to routed blocks. R tests NVIDIA projections over Swift's
+W4A16 base. C keeps Swift projections and expert codes with NVIDIA activation
+scales. Check each of 30,720 Swift reciprocal global scales against the NVIDIA
+weight multiplier before transplanting codes and block scales. The largest
+relative difference was below 1.35e-7. This does not establish that the input
+scales suit the fine-tuned weights. Reject C if tracing or math regresses or
+shift from the Swift reference worsens materially. Confirm on CRUXEval indices
+200 through 249 and shuffled MATH level 4 and 5 positions 60 through 84 per
+level, disjoint from tuning. Keep generated responses local.
+
+### B | Reserve room for a final answer
+
+Seven NVIDIA responses ran out of space, including three AIME cases. The
+[pinned server](https://github.com/NVIDIA/hyperflare-inference/blob/ef77afa6d5269b81b3f82ff317fa18504bedaaaa/helios/src/server/request.rs#L401-L425)
+can terminate reasoning early. Test `thinking_token_budget = 7 * max_tokens // 8`
+on all thinking requests. Keep prompts, total caps and grading unchanged.
+Apply it to controls as well as the selected merge. Count this as a separate
+serving experiment. Retain only if fewer truncations translate into higher
+scores without losing tool correctness.
+
+### A | NVIDIA experts with Swift BF16 projections
+
+The first pass scored 245/260 (30, 91, 97, 27), 269,732 reasoning tokens,
+five caps and 175.9 seconds. Same 25.31 GiB load and 808,256 shared KV
+tokens as N. All three AIME misses hit the cap on the same IDs as N. One
+run does not resolve a three-point difference. Keep A as the reference
+merge and try M for speed and C for shorter reasoning.
+
+### S | Swift BF16 control
+
+New export at the same settings. First pass 244/260 (29, 92, 97, 26),
+223,712 thinking tokens, seven caps, 161.9 seconds. Both S and N called
+unrequested database tools when deployment details were missing. S added
+prose to two call-only responses in the separate thinking-off checks. It
+passed all six at xhigh. A gained one point over S while using 46,020 more
+thinking tokens, so A alone did not combine both strengths.
+
+### M | MXFP8 conversion of A
+
+First pass 240/260 (30, 85, 99, 26), 249,325 thinking tokens, six caps,
+158.4 seconds. The hybrid gained 182,016 shared KV tokens and reached
+31,220 tokens/s at 131K. At least four tracing predictions contained broken
+answer tags (14, 127, 143, 188). Keep the original grader. Test R and C
+before recommending a merge. M clears the memory target but falls below
+both parent scores on this pass.
+
+### R | NVIDIA projections on Swift W4A16
+
+The reverse merge scored 241/260 (30, 94, 94, 23). All 12 strict cases
+passed. It used 335,865 thinking tokens in 197.9 seconds. Fourteen capped
+responses included five MATH and seven AIME cases. The swap improved the
+tracing score on this pass while losing Swift's shorter responses. Keep
+the Swift projections together with Swift's expert codes in C.
+
+### C | Swift expert codes with NVIDIA activation scales
+
+Preserve NVIDIA's input scales and weight multipliers. Copy Swift's 30,720
+packed matrices and matching FP8 block scales along with the 130 attention
+projections. The first run scored 244/260 (28, 91, 98, 27) in 135.8 seconds
+using 208,426 thinking tokens. It lost two abstention tests (unsupported
+warehouse and missing deployment details). Shared-target perplexity was
+0.714% above Swift on 1,254 common decode targets. Select C for efficiency
+and A for its first-pass score. Repeat both against N and S, including
+the public holdout. Keep M and R as reproducible rejected experiments.
+
+### G | Clarify when to use a tool
+
+The calibrated hybrid made unrelated calls on the missing-information
+case and substituted valid locations for an unsupported warehouse in
+both original passes. Test a general system instruction only when a tools
+array is present. Use the same budget as B on two runs of the 30 cases
+for N, S and C. Check whether abstention improves without dropping needed
+single or parallel calls. Report as a separate intervention and keep the
+original failures in the 260-case totals.
+
+### V | Test a general verification prompt on the gateway
+
+Swift BF16 failed the final forced tool request in G. The server returned
+HTTP 500 three times. Count that as a failure and stop that trial. Exclude
+forced calls from guidance on the gateway. Keep the tool instruction for
+automatic tool selection and ask the model to double-check ordinary answers.
+Run identical prompts on Swift MXFP8 with steering off, C and N. Keep B's
+limits. This changes the prompts, so compare only within this group.
+
+### P | Check the cost of voting
+
+Test a more expensive option offline. Use the first B run for all tool
+turns to avoid duplicating actions. On the other 230 tasks take the most
+frequent extracted answer from the two B runs followed by the two original
+runs. Break ties in that order. Skip missing answers and invalid Python
+literals. Use Python literal representations, extracted math text and
+integer AIME answers. Grade only after choosing. Report the sum of the
+included suite times. A multi-response result cannot set a single-pass
+record.
+
+### Results and deployment choice
+
+The [full results](validation/2026-12-16/README.md) include all six
+exports, per-suite scores, the public holdout, timing ranges, precision
+checks and reproduction commands.
+
+- **Original settings.** C averaged 243.5/260, tied with S and above
+  A (243) and N (241.5). The mean was below December 12's Swift MXFP8
+  result of 245.5. C finished in 145 seconds on average. Its 131K cold
+  prefill median across six trials was 31,161 tokens/s, versus 25,471
+  for N and 21,571 for S.
+- **B.** The reserve helped N most. N scored 252 and 248, C scored
+  249 and 247, S scored 247 and 241. A scored 245 once. C took 23% less
+  time than N and 19% less than S. Its strict holdout stayed at 78/100.
+  Keep the reserve optional. There is no evidence it improves every task.
+- **G.** Both runs for N and both for C also failed on the forced call.
+  Reject blanket tool guidance.
+- **P.** Voting gave N 255, C 252 and S 248. C took 549 seconds for this
+  result against 149 for a single reserved pass. Keep this as an analysis
+  of the errors. Repeating every text request costs too much for the
+  interactive profile.
+
+Offer C for faster responses and more KV space, with explicit validation
+of tool arguments. Prefer N with the reserve for the highest repeated
+score here. C preserves NVIDIA's activation scales without a new calibration
+pass. Check those scales on fresh activations before attributing any
+remaining gap to quantization. Leave JMNI as the default.
