@@ -3,6 +3,7 @@
 
 import argparse
 from dataclasses import dataclass
+import hashlib
 import json
 from pathlib import Path
 import time
@@ -259,7 +260,10 @@ def collect(args):
         raise ValueError("use an empty directory for each activation trace")
     manifest = inspect_qwen38_checkpoint(args.model)
     sequences = read_sequences(args.tokens, manifest.geometry.vocab_size)
+    # Hash token IDs independently of whitespace in the input JSON.
+    encoded = (json.dumps(sequences, separators=(",", ":")) + "\n").encode()
     stats = {"expert_mode": args.expert_mode, "sequences": len(sequences),
+             "tokens_sha256": hashlib.sha256(encoded).hexdigest(),
              "tokens": sum(map(len, sequences)), "routed_rows": args.routed_rows, "layers": []}
     attention = {}
     routed = {}

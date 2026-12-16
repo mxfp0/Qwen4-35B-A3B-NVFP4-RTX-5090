@@ -4,8 +4,11 @@ set -Eeuo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 source ./config.sh
 : "${GPU_UUID:?set GPU_UUID to the test device}"
-: "${1:?usage: collect_swift.sh tokens.json empty-output-directory}"
-: "${2:?usage: collect_swift.sh tokens.json empty-output-directory}"
+usage="usage: collect_swift.sh tokens.json empty-output-directory [attention-rows]"
+: "${1:?${usage}}"
+: "${2:?${usage}}"
+attention_rows=${3:-8192}
+[[ $# -le 3 && "$attention_rows" =~ ^[1-9][0-9]*$ ]] || { echo "$usage" >&2; exit 1; }
 tokens=$(realpath -e "$1")
 mkdir -p "$2"
 samples=$(realpath "$2")
@@ -29,6 +32,6 @@ docker run --rm --gpus "device=$GPU_UUID" --ipc=host --shm-size 16g \
     set -eu
     python3 /opt/patches/radixark_ple_scale.py
     .venv/bin/python -u /collect.py --model /models/target --tokens /tokens.json \
-      --output /out --attention-rows 8192 --routed-rows 0
+      --output /out --attention-rows "$1" --routed-rows 0
     chown "$OWNER" /out/attention.safetensors /out/experts.json
-  '
+  ' collect-swift "$attention_rows"
