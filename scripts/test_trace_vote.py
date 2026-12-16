@@ -2,11 +2,25 @@ import io
 import unittest
 from contextlib import redirect_stdout
 from types import SimpleNamespace
+from unittest.mock import patch
 
-from trace_vote import ARMS, canonical_equal, extract_answer, run, vote
+from trace_vote import ARMS, ROW_HASHES, canonical_equal, extract_answer, load_sample, run, vote
 
 
 class TraceVoteTests(unittest.TestCase):
+    def test_main_sample_is_ordered_and_verified(self):
+        rows = list(range(200))
+        with patch("trace_vote.load_rows", return_value=rows) as fetch:
+            with self.assertRaisesRegex(ValueError, "differ"):
+                load_sample("cache", 0)
+            fetch.assert_called_once_with("cache", "cruxeval-org/cruxeval", 0, 200, 800, "id")
+            index_digest = "634160960204ab5760e999e0cd8cf5a37b4751b9dfd3401e07f4de14a59b6fcc"
+            with patch.dict(ROW_HASHES, {0: index_digest}):
+                sample = load_sample("cache", 0)
+            self.assertEqual(len(set(sample)), 100)
+            self.assertEqual(sample, sorted(sample))
+            self.assertEqual(sample[:5], [0, 1, 2, 5, 9])
+
     def test_extract_and_grade_like_audit(self):
         self.assertEqual(extract_answer(r"[ANSWER]0[/ANSWER] [answer]f() == 'last'[\/answer]"), "'last'")
         self.assertEqual(extract_answer("```python\nTrue\n```\ntrailing text"), "True")

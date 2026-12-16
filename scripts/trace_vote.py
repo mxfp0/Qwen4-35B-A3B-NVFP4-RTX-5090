@@ -3,6 +3,7 @@ import argparse
 import ast
 import hashlib
 import json
+import random
 import re
 import time
 from collections import Counter
@@ -26,9 +27,23 @@ CAP = 2048
 BUDGET = 1792
 WORKERS = 8
 ROW_HASHES = {
+    0: "099c9c17b2af027c4f9c84dfb8ff8a407efe14089188d5ec2392ee8f4e3d689f",
     300: "156568951755a1fecef5a3deeec46e0f39187a4346c016f0358cfaeeb6ac2cfb",
     600: "568526c411966fc6fbbaf76f6b994650286bf3fed5bab7548b4b200b56c778d9",
 }
+
+
+def load_sample(data_dir, start):
+    stop = 200 if start == 0 else start + 100
+    rows = load_rows(data_dir, "cruxeval-org/cruxeval", start, stop, 800, "id")
+    if start == 0:
+        indices = list(range(200))
+        random.Random(1337).shuffle(indices)
+        rows = [rows[i] for i in sorted(indices[:100])]
+    digest = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+    if digest != ROW_HASHES[start]:
+        raise ValueError("CRUXEval-O rows differ from the published evaluation")
+    return rows
 
 
 def user_prompt(row):
@@ -121,19 +136,17 @@ def main():
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--model", required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--start", type=int, choices=tuple(ROW_HASHES), default=600)
+    parser.add_argument("--start", type=int, choices=tuple(ROW_HASHES), default=600,
+                        help="0 for the main shuffled sample, 300 for development, 600 for confirmation")
     parser.add_argument("--reverse", action="store_true", help="Run the second pass in reverse order")
     args = parser.parse_args()
-    rows = load_rows(args.data_dir, "cruxeval-org/cruxeval", args.start, args.start + 100, 800, "id")
-    digest = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
-    if digest != ROW_HASHES[args.start]:
-        parser.error("CRUXEval-O rows differ from the published evaluation")
+    rows = load_sample(args.data_dir, args.start)
     order = ("plain", "indices", "repl") if args.start == 300 else tuple(ARMS)
     if args.reverse:
         order = order[::-1]
     results = run(Client(args.base_url, args.model), rows, order)
     write_json(args.output, {"model": args.model, "base_url": args.base_url, "start": args.start,
-                             "rows_sha256": digest, "order": order,
+                             "rows_sha256": ROW_HASHES[args.start], "order": order,
                              "temperature": 0, "reasoning_effort": "xhigh", "workers": WORKERS,
                              "max_tokens": CAP, "thinking_token_budget": BUDGET, **results})
     print(f"vote {results['vote']['passed']}/{results['vote']['total']}", flush=True)
