@@ -71,6 +71,162 @@ records the numerical checks, failed scale search and targets. These
 checks measure rounding and clipping on sampled activations. Only the
 end-to-end evaluations measure accuracy and token use.
 
+## Throughput of the corrected build
+
+We rebuilt the research export on the same 32 GB RTX 5090. It passed
+7/7 smoke tests, loaded 24.20 GiB and allocated 990,272 shared KV
+tokens. The installed hybrid is a distinct, earlier build. Its
+[original speed measurements](README.md#throughput-on-the-first-pass)
+serve as historical context. These runs were not interleaved.
+
+| C1 decode, tokens/s | Earlier hybrid | Corrected, standard | Corrected, guided |
+| --- | ---: | ---: | ---: |
+| Prose | 349 | 349 (335–353) | 363 (358–373) |
+| Code | 537 | 562 (464–579) | 539 (534–585) |
+| Reasoning | 894 | 928 (819–969) | 894 (833–938) |
+
+Each number is a median of five single-stream requests after one
+warm-up per prompt. Parentheses give the range. All 30 timed requests
+generated tokens, with matching server counts and advancing DFlash2
+verification counters. Standard median client decode time per
+verification round was 5.83, 6.16 and 6.18 ms respectively. Tokens per
+round were 2.02, 3.46 and 5.76. The prompt affects how many draft
+tokens the model accepts. The ranges overlap the earlier results.
+
+- Standard used the same three prompts, requested temperature 0,
+  `xhigh` and 1,024 total output tokens as in the original comparison.
+  The server clamps temperature to the export's 0.7 to 1.0 range.
+  All ten prose and code runs spent the full allowance on reasoning.
+- Guided used the same prompts with the 42-token system message,
+  `xhigh`, temperature 1, top-p 0.95, top-k 20, seed 0, a 12,288
+  reasoning budget and a 16,384 total output cap. **All five guided
+  code runs reached both caps.** These figures measure generation
+  speed. They cannot establish that the generated module works.
+
+| Cold prefill | Earlier hybrid, tokens/s | Corrected tokens/s | Median time to first token |
+| --- | ---: | ---: | ---: |
+| 32K | 33,031 | 33,614 (33,318–33,656) | 0.977 s |
+| 131K | 31,161 | 31,223 (30,935–31,329) | 4.201 s |
+
+Six requests per size used thinking off and one output token.
+All 12 succeeded. Each reused at most 13 prompt tokens. Prefill
+throughput divides actual prompt tokens by time to first token.
+A separate single prose sweep at 1, 4 and 8 streams yielded 374,
+957 and 1,476 aggregate tokens/s, including time to first token.
+
+### Coding turns and precision
+
+The [15-turn coding probe](README.md#coding-turns-and-long-context)
+used its original settings without the extra message or 12,288 limit.
+The corrected model took **84.86 seconds** with 28,562 thinking tokens
+and pooled decode of 561 tokens/s. Eleven turns ended with a tool
+request and four with a final answer. None hit the 32,768 cap. The
+earlier hybrid took 47.22 seconds with 13,683 thinking tokens at
+518 tokens/s. Prompt cache reuse was 95.4% versus 89.4% previously.
+Faster pooled generation did not offset the extra tokens
+in this run. This single-seed probe times responses and never executes
+the generated code or tool calls.
+
+We compared fixed-prefix predictions with the same Swift reference
+used in the [original precision check](README.md#distribution-checks-against-swift-bf16).
+It uses BF16 attention with quantized expert weights and 16-bit
+expert activations. Of 1,350 positions, 1,316 had at most 24 uncached
+tokens on all three builds. One had an empty top-20 list on the earlier
+hybrid. We compared the top prediction at the remaining 1,315, then
+estimated perplexity on the 1,241 whose target token appeared in all
+three top-20 lists.
+
+| Compared with Swift on common positions | Top prediction matches | Perplexity change |
+| --- | ---: | ---: |
+| Earlier MXFP8 hybrid | 92.32% | +0.64% |
+| Corrected MXFP8 hybrid | 93.00% | +1.94% |
+
+The corrected model matched more top predictions but assigned a lower
+geometric mean probability to the observed tokens. This subset estimate
+excludes rare targets outside the top-20 lists. It cannot certify full
+model quality. All 28 free-running responses diverged from the
+reference at some point.
+
+On the [260-case local suite](README.md#reserving-space-for-an-answer)
+the corrected model scored **248/260** in one pass with the original
+seven-eighths reserve and no guidance. It passed 30/30 tools, 91/100
+Python tracing, 100/100 MATH and 27/30 AIME with no truncations.
+The earlier control scored 247/260 (30, 93, 98, 26). Both are single
+runs. The one-point change is too small to establish an improvement.
+
+## What the conversion and the prompt changed
+
+The [export patch](../../patches/swift_mxfp8.patch) packs selected BF16
+attention projections as MXFP8 during loading. The routed experts keep
+NVFP4 weights and activations. The original checkpoints stay read-only.
+The 130 source matrices become 80 groups because the loader concatenates
+the input projections. Across 30 Gated DeltaNet layers and 10 QSA layers
+it packs one input group and one output matrix per layer.
+
+The **rebuild export command took 7 minutes 12 seconds** on one RTX
+5090 with cached kernels and RAM-backed staging. This excludes the
+separate calibration, merging, verification and deployment steps.
+The original log's 181.6 seconds covers just the final native core
+export phase. The same phase took 111.8 seconds on the rebuild.
+
+| One-time operation | Measured duration |
+| --- | ---: |
+| Collect calibration trace, including temporary merge | 73.3 s |
+| Fit attention corrections, including Python startup and I/O | 37.4 s |
+| Merge shards for export | 47.8 s |
+| Apply saved corrections to the overlay | 4.8 s |
+| Rebuild the engine | 431.8 s |
+| ↳ Load target weights within that rebuild | 24.8 s |
+| ↳ Pack attention within weight loading | 0.285 s |
+
+To isolate packing, we synchronized CUDA before and after each
+conversion at the four call sites added by the patch. The 80 calls
+processed 2,558,525,440 BF16 bytes. An earlier instrumented attempt
+took 0.289 seconds for those calls before we restarted it to correct
+a temporary storage mount. Both measurements exclude reading and
+grouping the tensors. The phases can overlap and should not be summed.
+
+### What the checks establish
+
+- The fresh 8,192-token trace and the 129 corrected BF16 projections
+  matched the original SHA-256 digests. Expert counts and activation
+  maxima matched across all 40 layers. We rechecked all 124,138 tensors
+  in the three overlay shards, including 604 changed input scales.
+  This verifies the export inputs. Numerical equivalence after rounding
+  requires separate testing.
+- The [rounding code](../../scripts/correct_mxfp8.py) estimates which
+  input features tend to occur together. After rounding one weight,
+  it adjusts the remaining weights to offset the expected error in the
+  layer's output. A separate window of activations checks the change
+  before it is retained. The 41.85% reduction measures summed squared
+  projection error on another 2,048 tokens. It does not measure accuracy.
+- Eight repository files provided a narrow calibration sample. Although
+  eight experts ran per token in each layer (2,621,440 assignments),
+  2,433 of 10,240 layer/expert pairs had fewer than 32 observations,
+  including 233 with none. The scale rule leaves sparse ranges intact
+  unless a larger observed peak requires expanding the range.
+- A separate 4,096-token check from four other repository files
+  activated 103 of those 233 previously unseen pairs. Down-projection
+  input peaks exceeded the representable range on 13 pairs with the
+  inherited scales and five with the revised scales. This compares
+  each peak with `input_scale × 448 × 6`. The unit is a layer/expert
+  pair. This check informed scale selection.
+  Broader validation needs independent code, math, conversation, tool and long
+  context data, with coverage checked as sample size increases.
+
+### Why request 12,288 reasoning tokens?
+
+In the initial IFBench run, 11 of the 41 responses using at least
+12,288 reasoning tokens passed strict scoring. The long tail made
+a limit worth testing. We chose the exact number experimentally.
+At seed 1 the limited run scored 41.00% strict. Adding the fixed
+system message at the same seed and budget gave 56.33% and lowered
+mean output from 4,964 to 4,398 tokens. Scheduling differed.
+No matched comparison isolated the cost of the budget alone.
+The [full instruction](#run-the-two-screening-benchmarks) adds 42
+input tokens. Reasoning and visible answer tokens both count toward
+the mean. The model still has the original total output allowance.
+
 ## Evaluation conditions
 
 The [NVIDIA card](https://huggingface.co/nvidia/Qwen4-35B-A3B-NVFP4#evaluation)
@@ -213,3 +369,52 @@ Reuse the same output directory only to resume the same model and
 configuration. For a five-seed run of either original command, use
 `--seed 0 --seed 1 --seed 2 --seed 3 --seed 4` in place of `--seed 0`
 and a fresh output directory.
+
+### Repeating the speed checks
+
+Use the isolated export with `RESPONSE_METRICS=1` from the commands
+above. Run serially inside the server block with `guidance` set.
+For the cold prefill measurement we used six fresh random prefixes
+per size, rejecting requests with more than 32 reused tokens.
+The stock command below samples three 32K and two 131K requests per
+invocation. Repeat with fresh outputs for more trials.
+
+```bash
+export REASONING_EFFORT=xhigh
+base="http://127.0.0.1:$PORT"
+speed=(--base-url "$base" --model "$MODEL_ID")
+python3 scripts/bench.py decode "${speed[@]}" --temperature 0 --runs 5 \
+  --max-tokens 1024 --output "$results/decode.json"
+python3 scripts/bench.py prefill "${speed[@]}" --sizes 32768 131072 \
+  --output "$results/prefill.json"
+PYTHONPATH=scripts python3 - "$base" "$MODEL_ID" "$guidance" <<'PY'
+import statistics, sys
+from bench import Client, DECODE_PROMPTS
+base, model, guidance = sys.argv[1:]
+client = Client(base, model)
+for kind, prompt in DECODE_PROMPTS.items():
+    messages = [{"role": "system", "content": guidance},
+                {"role": "user", "content": prompt}]
+    speeds = []
+    for trial in range(6):
+        result = client.chat(messages, 16384, temperature=1.0, top_p=0.95,
+            top_k=20, min_p=0, presence_penalty=0, repetition_penalty=1,
+            seed=0, thinking_token_budget=12288,
+            chat_template_kwargs={"enable_thinking": True, "reasoning_effort": "xhigh"})
+        if trial:
+            speeds.append(result["decode_tok_s"])
+    print(kind, statistics.median(speeds), min(speeds), max(speeds))
+PY
+```
+
+Use the same isolated server and corrected cache for the [coding
+probe](README.md#coding-turns-and-long-context). Set `VLLM_SRC` to
+the installed vLLM 0.29 package's `vllm/v1` directory.
+
+```bash
+python3 scripts/bench.py concurrency "${speed[@]}" --streams 1 4 8 \
+  --max-tokens 1024 --output "$results/concurrency.json"
+python3 scripts/agentbench.py "${speed[@]}" --source-dir "$VLLM_SRC" \
+  --max-tokens 32768 --repeats 1 --output "$results/agent.json" \
+  --extra '{"reasoning_effort":"xhigh","temperature":1.0,"top_p":0.95,"top_k":20,"min_p":0.0,"presence_penalty":0.0,"repetition_penalty":1.0,"seed":0}'
+```

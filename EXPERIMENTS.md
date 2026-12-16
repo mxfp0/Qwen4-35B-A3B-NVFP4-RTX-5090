@@ -946,3 +946,25 @@ the test set. Defer the other workloads and throughput tests. Keep the
 existing serving profiles unchanged. The temporary export was removed.
 
 [Charts, individual scores and reproduction steps](validation/2026-12-16/recalibration.md#score-and-token-targets)
+
+### Rebuild and measure the corrected export
+
+Reconstructed the corrected export for the missing speed checks. The
+calibration input activations and all 129 saved attention corrections
+matched their original hashes. The loader packed 80 groups in 0.285 s.
+The complete export command took 431.8 s. The separate 4,096-token
+trace reached 103 pairs missing from the original calibration.
+Five layer/expert pairs still exceeded their revised ranges.
+
+On the original standard speed prompts, C1 medians were 349 prose,
+562 code and 928 reasoning tokens/s. Cold 32K and 131K prefill reached
+33,614 and 31,223 tokens/s. All five guided coding samples reached the
+16,384 total cap. The separate 15-turn coding probe took 84.86 s with
+28,562 thinking tokens. The earlier hybrid used 13,683 in 47.22 s.
+
+One local pass with the original reasoning reserve scored 248/260.
+Relative to the Swift reference on 1,241 common targets, estimated
+perplexity rose 1.94%, vs 0.64% for the earlier hybrid. The improved
+projection error did not translate into a consistent end-to-end gain.
+Keep the installed profiles unchanged.
+[Full settings, ranges and limits](validation/2026-12-16/recalibration.md#throughput-of-the-corrected-build)

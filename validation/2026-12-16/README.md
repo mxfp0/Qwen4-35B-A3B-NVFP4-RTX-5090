@@ -218,7 +218,7 @@ MXFP8 at 248 in 149.2 seconds.
 ## Python tracing prompts
 
 We tested two system messages with the calibrated MXFP8 hybrid at
-`xhigh`, temperature zero, 2,048 output tokens and a reasoning budget
+`xhigh`, requested temperature zero, 2,048 output tokens and a reasoning budget
 of 1,792. All three conditions used the same user prompts on
 CRUXEval-O rows 300 to 399, disjoint from the main suite and the public
 holdout. Each question got one completion per condition per pass. We reversed the order
@@ -333,8 +333,11 @@ No steering. Each core ran alone. We excluded export, startup and warm-up
 from timings. Throughput used the local backend. All generated calls and
 code were inspected as data.
 
-The [December 12 protocol](../2026-12-12/README.md#methodology) uses
+The [December 12 protocol](../2026-12-12/README.md#methodology) requests
 temperature zero, explicit `xhigh` when thinking, and the same fixed caps.
+The server clamps temperature to the range in the export manifest.
+The [corrected export](recalibration.md#throughput-of-the-corrected-build)
+specifies 0.7 to 1.0, so a zero request does not guarantee greedy decoding.
 
 | Suite | Cases | Output limit | Workers |
 | --- | ---: | ---: | ---: |
@@ -407,7 +410,7 @@ experiment. Neither publisher evaluated this combination.
 ## Throughput on the first pass
 
 Tokens per second, median (minimum to maximum). Each decode prompt used
-one warm-up and five single-stream requests at temperature zero, capped
+one warm-up and five single-stream requests for temperature zero, capped
 at 1,024 tokens. Prefill used thinking off and at most 32 cached tokens.
 The 32K and 131K columns use three and two trials respectively. The
 benchmarks ran in blocks as the cores became available. The small samples
@@ -462,7 +465,7 @@ predictions, without establishing better task performance.
 | Calibrated MXFP8 | 1,322 | 1,254 | 92.28% | 0.06046 | 0.01181 | +0.714% |
 | Calibrated BF16 follow-up | 1,333 | 1,265 | 92.72% | 0.04949 | 0.01046 | +0.841% |
 
-All six comparisons diverged on all 28 free-running greedy prompts.
+All six comparisons diverged on all 28 free-running prompts.
 For calibrated MXFP8 the median shared prefix was 10 tokens with
 thinking off and 22 with thinking on. These measurements do not support
 byte-for-byte output compatibility.
