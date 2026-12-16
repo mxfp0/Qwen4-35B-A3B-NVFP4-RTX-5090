@@ -38,11 +38,15 @@ def write_json(path, value):
     tmp.replace(path)
 
 
-def request_response(args, config, seed, prompt):
+def request_response(args, config, seed, prompt, *, system_prompt=None):
     start = time.monotonic()
+    messages = []
+    if system_prompt is not None:
+        messages.append({"role": "system", "content": system_prompt})
+    messages.append({"role": "user", "content": prompt})
     payload = {
         "model": args.model,
-        "messages": [{"role": "user", "content": prompt}],
+        "messages": messages,
         "seed": seed,
         **config,
     }
@@ -142,6 +146,8 @@ def run(args, scorer, rows, dataset):
         "scorer_revision": revision.stdout.strip() if revision.returncode == 0 else None,
         "request": config,
     }
+    if args.system_prompt is not None:
+        manifest["system_prompt"] = args.system_prompt
     manifest_path = args.output / "manifest.json"
     if manifest_path.exists() and json.loads(manifest_path.read_text()) != manifest:
         raise SystemExit(f"Run settings differ from {manifest_path}. Choose a new --output.")
@@ -166,7 +172,7 @@ def run(args, scorer, rows, dataset):
     def complete(job, path):
         seed, _ = job
         example = jobs[job]
-        record = request_response(args, config, seed, example.prompt)
+        record = request_response(args, config, seed, example.prompt, system_prompt=args.system_prompt)
         record.update(seed=seed, key=example.key, prompt=example.prompt)
         write_json(path, record)
         return record
@@ -219,6 +225,7 @@ def main():
     parser.add_argument("--timeout", type=positive_int, default=10_800)
     parser.add_argument("--reasoning-effort", default="server-default",
                         help="chat template override (published IFBench uses server-default)")
+    parser.add_argument("--system-prompt", help="system message for a separate experiment")
     args = parser.parse_args()
     args.seed = list(dict.fromkeys(args.seed or [0]))
     args.base_url = args.base_url.rstrip("/")

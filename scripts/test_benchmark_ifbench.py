@@ -1,9 +1,13 @@
+from contextlib import redirect_stdout
+from io import StringIO
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import MagicMock, Mock, patch
 
-from benchmark_ifbench import SAMPLING, grade, request_response, settings, summarize
+from benchmark_ifbench import SAMPLING, grade, request_response, run, settings, summarize
 
 
 class IFBenchTest(unittest.TestCase):
@@ -21,7 +25,7 @@ class IFBenchTest(unittest.TestCase):
         args = SimpleNamespace(model="fixture", base_url="http://127.0.0.1:18516/v1", timeout=5)
         response = {
             "choices": [{
-                "message": {"content": "answer", "reasoning_content": "think"},
+                "message": {"content": "  answer\n", "reasoning_content": "think"},
                 "finish_reason": "stop",
             }],
             "usage": {
@@ -33,7 +37,11 @@ class IFBenchTest(unittest.TestCase):
         stream.__enter__.return_value.read.return_value = json.dumps(response).encode()
         with patch("benchmark_ifbench.request.urlopen", return_value=stream) as urlopen:
             row = request_response(args, dict(SAMPLING, max_tokens=81_920), 2, "question")
-        req = urlopen.call_args.args[0]
+            req = urlopen.call_args.args[0]
+            row_with_system = request_response(
+                args, dict(SAMPLING, max_tokens=81_920), 2, "question", system_prompt="Be concise."
+            )
+            req_with_system = urlopen.call_args.args[0]
         self.assertEqual(req.full_url, args.base_url + "/chat/completions")
         self.assertEqual(json.loads(req.data), {
             **SAMPLING,
@@ -44,6 +52,53 @@ class IFBenchTest(unittest.TestCase):
         })
         self.assertEqual(row["completion_tokens"], 40)
         self.assertEqual(row["reasoning_tokens"], 30)
+        self.assertEqual(json.loads(req_with_system.data), {
+            **json.loads(req.data),
+            "messages": [
+                {"role": "system", "content": "Be concise."},
+                {"role": "user", "content": "question"},
+            ],
+        })
+        self.assertEqual(row_with_system["content"], "  answer\n")
+
+    def test_system_prompt_requires_separate_checkpoints(self):
+        response = {"content": "answer", "finish_reason": "stop", "completion_tokens": 40}
+        scorer = Mock()
+        scorer.test_instruction_following_strict.return_value.follow_all_instructions = True
+        scorer.test_instruction_following_loose.return_value.follow_all_instructions = True
+        example = SimpleNamespace(key="0", prompt="question")
+        git = SimpleNamespace(returncode=0, stdout="revision")
+        with (
+            TemporaryDirectory() as directory,
+            redirect_stdout(StringIO()),
+            patch("benchmark_ifbench.subprocess.run", return_value=git),
+            patch("benchmark_ifbench.request_response", side_effect=lambda *a, **kw: response.copy()) as ask,
+        ):
+            path = Path(directory)
+            dataset = path / "dataset.jsonl"
+            dataset.touch()
+            args = SimpleNamespace(
+                model="fixture", base_url="http://localhost/v1", ifbench_dir=path,
+                output=path, seed=[0], workers=1, max_tokens=81_920,
+                reasoning_effort="server-default", thinking_token_budget=None, system_prompt=None,
+            )
+            run(args, scorer, [example], dataset)
+            manifest = path / "manifest.json"
+            self.assertNotIn("system_prompt", json.loads(manifest.read_text()))
+            run(args, scorer, [example], dataset)
+            self.assertEqual(ask.call_count, 1)
+
+            args.system_prompt = "Be concise."
+            with self.assertRaisesRegex(SystemExit, "Run settings differ"):
+                run(args, scorer, [example], dataset)
+            self.assertEqual(ask.call_count, 1)
+
+            args.output = path / "with-system"
+            args.output.mkdir()
+            run(args, scorer, [example], dataset)
+            self.assertEqual(json.loads((args.output / "manifest.json").read_text())["system_prompt"],
+                             args.system_prompt)
+            self.assertEqual(ask.call_args.kwargs["system_prompt"], args.system_prompt)
 
     def test_grade_sees_visible_answer_and_rejects_truncation(self):
         scorer = Mock()

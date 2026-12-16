@@ -866,3 +866,23 @@ For the next screen, set `--thinking-token-budget 12288` for all
 accuracy and usage with the cutoff. The original seed and the budget
 both change, so this is a search for a candidate, not an isolated estimate
 of the effect of limiting reasoning.
+
+### Check whether the shorter runs hold up
+
+With 24,576 reasoning tokens and seed 1, GPQA scored 176/198
+(88.89%). Mean output was 4,314.7 tokens, 43.98% below Swift's
+published base. Both clear the numerical targets on this pass.
+Median output was 1,041, above the approximate ceiling of 1,025.
+Twelve responses used the entire reasoning budget. None hit the
+total output cap. Repeat the limit with seed 0. Run that check and
+the IFBench seed 1 screen together with eight workers each. Scheduling
+and sample variation may change scores even at the same seed.
+
+IFBench seed 0 had a 26-answer gap between strict and loose grading.
+An offline formatting diagnostic found nine answers that would pass
+strict grading if bold markup were removed. All reported evaluations
+keep the original answers unchanged. If strict accuracy still misses,
+test a single system instruction on all 300 prompts with the seed 1
+limit. Keep this variant separate from the public prompt results.
+
+> Follow all explicit constraints, including formatting. Return only the requested content. Use plain text unless the task calls for another format. Before answering, check that the final response satisfies each requirement.
