@@ -27,14 +27,9 @@ if output=$(QWEN4_PROFILE=nvidia-swift-calibrated-mxfp8 SPEC=mtp bash ./export.s
   printf 'Calibrated export should reject MTP before launching Docker. Got %s\n' "$output" >&2
   exit 1
 fi
-if output=$(QWEN4_PROFILE=nvidia SWIFT_CALIBRATION_DIR=/unused bash ./export.sh 2>&1) ||
-   [[ "$output" != *'SWIFT_CALIBRATION_DIR requires'* ]]; then
-  printf 'Only the MXFP8 hybrid may use the calibration trace. Got %s\n' "$output" >&2
-  exit 1
-fi
-if output=$(unset FLARE_CACHE_DIR; QWEN4_PROFILE=nvidia-swift-calibrated-mxfp8 SWIFT_CALIBRATION_DIR=/unused bash ./export.sh 2>&1) ||
-   [[ "$output" != *'fresh FLARE_CACHE_DIR'* ]]; then
-  printf 'Experimental exports need an isolated cache. Got %s\n' "$output" >&2
+if output=$(QWEN4_PROFILE=nvidia-swift-calibrated-mxfp8 SWIFT_CALIBRATION_DIR=/unused bash ./export.sh 2>&1) ||
+   [[ "$output" != *'SWIFT_CALIBRATION_DIR requires the experiment snapshot'* ]]; then
+  printf 'Refuse to silently ignore experimental calibration. Got %s\n' "$output" >&2
   exit 1
 fi
 printf 'Swift hybrid profile checks passed.\n'

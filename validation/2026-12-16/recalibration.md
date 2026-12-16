@@ -194,7 +194,7 @@ grouping the tensors. The phases can overlap and should not be summed.
   in the three overlay shards, including 604 changed input scales.
   This verifies the export inputs. Numerical equivalence after rounding
   requires separate testing.
-- The [rounding code](../../scripts/correct_mxfp8.py) estimates which
+- The [rounding code](https://github.com/mxfp0/Qwen4-35B-A3B-NVFP4-RTX-5090/blob/611296f31945ae4a86512e9a464fc3b042cc5568/scripts/correct_mxfp8.py) estimates which
   input features tend to occur together. After rounding one weight,
   it adjusts the remaining weights to offset the expected error in the
   layer's output. A separate window of activations checks the change
@@ -280,6 +280,11 @@ IFBench run at 12,288. Scheduling can affect the answers at a fixed seed.
   A result with a different prompt, limit or effort needs its own row.
 
 ## Rebuild the candidate
+
+Use the [experiment snapshot](https://github.com/mxfp0/Qwen4-35B-A3B-NVFP4-RTX-5090/tree/611296f31945ae4a86512e9a464fc3b042cc5568)
+for the commands below. The temporary research scripts and calibration
+export path are archived there. The current serving profiles use the
+standard merger.
 
 Use Bash from the repository root with the pinned NVIDIA, Swift and
 draft weights installed. Set `GPU_UUID` to an idle RTX 5090. The Python

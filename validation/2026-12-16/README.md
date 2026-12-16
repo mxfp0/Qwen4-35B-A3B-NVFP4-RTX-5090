@@ -84,7 +84,7 @@ six. Against Swift BF16 the splits were six and four, then eleven and five.
 ## Separate public holdout
 
 These are 50 different Python traces and 50 different MATH questions.
-The [public grader](../../scripts/holdout.py) uses strict matching. For
+The [public grader](https://github.com/mxfp0/Qwen4-35B-A3B-NVFP4-RTX-5090/blob/611296f31945ae4a86512e9a464fc3b042cc5568/scripts/holdout.py) uses strict matching. For
 a sensitivity check we also ran the main suite's math grader on the same
 saved predictions, keeping the strict Python score. The latter accepts
 more equivalent expressions, including some `\dfrac` and `\frac` variants.
@@ -282,7 +282,7 @@ voting out of the server defaults.
 
 ### Repeating the vote
 
-Run [the tracing comparison](../../scripts/trace_vote.py) before
+Run [the tracing comparison](https://github.com/mxfp0/Qwen4-35B-A3B-NVFP4-RTX-5090/blob/611296f31945ae4a86512e9a464fc3b042cc5568/scripts/trace_vote.py) before
 `exit "$status"` in the [public checks](#repeating-the-public-checks).
 The script pins the input rows by digest. Start 0 selects the shuffled
 main sample. Starts 300 and 600 select the development and confirmation
@@ -355,6 +355,11 @@ Truncations stay in the denominator. No manual points. The local grader,
 
 ## Repeating the public checks
 
+Use the [experiment snapshot](https://github.com/mxfp0/Qwen4-35B-A3B-NVFP4-RTX-5090/tree/611296f31945ae4a86512e9a464fc3b042cc5568)
+for the commands below. The temporary research scripts and calibration
+export path are archived there. The current serving profiles use the
+standard merger.
+
 Run the following in Bash from the repository root on an idle GPU, one
 profile at a time. [Install the selected profile](../../README.md#combine-nvidia-and-swift)
 first. The temporary directory stores the datasets and client results.
@@ -383,7 +388,7 @@ first. The temporary directory stores the datasets and client results.
 )
 ```
 
-[The public holdout](../../scripts/holdout.py) uses CRUXEval indices 200 to
+[The public holdout](https://github.com/mxfp0/Qwen4-35B-A3B-NVFP4-RTX-5090/blob/611296f31945ae4a86512e9a464fc3b042cc5568/scripts/holdout.py) uses CRUXEval indices 200 to
 249 and positions 60 to 84 in each shuffled MATH level, all zero-based.
 We checked the IDs for overlap with the 260 tasks. The holdout grades
 Python literals by value and type, including nested elements. For math

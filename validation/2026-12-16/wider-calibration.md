@@ -213,6 +213,11 @@ test the resulting model.
 
 ## Reproduce the wider calibration
 
+Use the [experiment snapshot](https://github.com/mxfp0/Qwen4-35B-A3B-NVFP4-RTX-5090/tree/611296f31945ae4a86512e9a464fc3b042cc5568)
+for the commands below. The temporary research scripts and calibration
+export path are archived there. The current serving profiles use the
+standard merger.
+
 Use Bash with the [same installed checkpoints and pinned image](recalibration.md#rebuild-the-candidate).
 Set `GPU_UUID` to an idle RTX 5090 and `CALIBRATION_PYTHON` to an interpreter
 with CUDA PyTorch, NumPy, safetensors and tokenizers. Allow about 27 GiB
@@ -221,7 +226,7 @@ for export staging. We reused one read-only merge across the three
 collections and used a separate fresh merge for fitting. The commands
 below rebuild the same merge for each collection.
 
-The [builder](../../scripts/swift_corpus.py) records source URLs, checksums
+The [builder](https://github.com/mxfp0/Qwen4-35B-A3B-NVFP4-RTX-5090/blob/611296f31945ae4a86512e9a464fc3b042cc5568/scripts/swift_corpus.py) records source URLs, checksums
 and document IDs in the manifest. The book URLs can change. Preserve
 the source cache and verify the resulting token arrays before comparing
 two runs. Keep source text, weights, activations and raw runs local.
