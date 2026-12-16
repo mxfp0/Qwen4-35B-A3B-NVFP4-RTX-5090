@@ -1,21 +1,32 @@
 # Combining Swift and NVIDIA Qwen4 on one RTX 5090
 
-**Use `nvidia-swift-calibrated-mxfp8` for speed.** On the original 260 tasks
-the hybrid tied Swift BF16 at 243.5 correct on average, two points ahead of
-NVIDIA. It finished in 145 seconds on average, 13% sooner than Swift and
-24% sooner than NVIDIA. It missed two tool abstentions on both passes.
-Keep JMNI as the default.
+**The calibrated BF16 hybrid averaged 247/260 at the original limits**,
+the highest two-pass mean in this series. It scored 246 and 248 in
+156 seconds on average. [December 12 Swift MXFP8](../2026-12-12/README.md#explicit-xhigh-results)
+averaged 245.5 and still holds the single-pass high of 249 at those
+settings. Its result is historical. The 1.5-point gap is smaller than
+the run-to-run variation. Two passes do not establish a reliable lead.
 
-The [December 12 Swift MXFP8 results](../2026-12-12/README.md#explicit-xhigh-results)
-remain higher at 245.5 on average and 249 on the best pass. The comparisons
-below use fresh NVIDIA and Swift BF16 controls. The earlier Swift MXFP8
-result is historical. Two runs on the same questions cannot establish a
-reliable one or two point lead.
+| Same tasks, two passes | Original mean /260 | Seconds | With reasoning reserve /260 | Seconds |
+| --- | ---: | ---: | ---: | ---: |
+| NVIDIA | 241.5 | 191.3 | **250** | 194.4 |
+| Swift BF16 | 243.5 | 167.5 | 244 | 183.6 |
+| Calibrated BF16 | **247** | 156.0 | 246 | 161.0 |
+| Calibrated MXFP8 | 243.5 | **144.9** | 248 | **149.2** |
+
+Use [`nvidia-swift-calibrated`](#isolating-attention-precision) to reproduce
+the BF16 result. Choose `nvidia-swift-calibrated-mxfp8` for faster prefill
+and more KV capacity. NVIDIA led when reserving space for the answer.
+Keep JMNI as the default. Unless otherwise specified, “the hybrid” below
+refers to calibrated MXFP8, the first build with Swift expert weights on
+NVIDIA's activation scales.
 
 ## Original output limits
 
 Each cell gives the first run and its repeat. We screened two variants once
-and repeated the parents and two most promising merges. Caps count responses
+and repeated the parents and two most promising merges. The later
+[BF16 comparison](#isolating-attention-precision) used the same protocol.
+Caps count responses
 ending in `length`, even when the answer was already correct. Each run used
 263 requests for 260 cases, including three extra tool turns.
 
@@ -35,7 +46,7 @@ of both parents. It used 230,204 thinking tokens on average, close to Swift's
 228,997 and 23% below NVIDIA's 298,739. Faster responses reflect both the
 number of tokens generated and the speed of the server.
 
-All six builds passed all seven smoke checks, including vision. All passed
+All six initial builds passed all seven smoke checks, including vision. All passed
 the five strict tool cases and one non-strict control at `xhigh`. With
 thinking off, Swift BF16 added prose on the control and one strict case
 and scored 4/6. The other five builds scored 6/6.
@@ -166,6 +177,97 @@ seconds of included suite time. NVIDIA scored 94 on Python and 249
 overall in 233.7 seconds. These runs mix gateway and backend responses.
 We did not validate this strategy on fresh tasks.
 
+## Isolating attention precision
+
+The BF16 attention swap above kept NVIDIA's expert weights. To change
+only attention precision relative to the calibrated MXFP8 hybrid we
+exported `nvidia-swift-calibrated` with the same Swift experts. The
+three overlaid shards matched the MXFP8 inputs by SHA-256. A second
+check compared all 124,138 tensors to their intended sources. We skipped
+the MXFP8 conversion and kept NVFP4 KV and DFlash2.
+
+The BF16 build loaded 25.31 GiB with 808,256 shared KV tokens, compared
+with 24.20 GiB and 990,272 tokens at MXFP8. It passed all seven smoke
+checks and all six tool probes at each reasoning setting on the direct
+server. Through llama-swap it passed 7/7 smoke checks and 6/6 tool probes
+at `xhigh`. With thinking off it scored 4/6, returning `[]` on both the
+strict and non-strict automatic weather calls. The required calls passed.
+The runs used separate server starts, so we cannot attribute the difference
+to the gateway.
+
+The original BF16 holdout scored 45/50 on Python and 32/50 on math,
+with two caps. Its 77/100 strict and 89/100 main-grader totals fell
+below both parents. The lead on the 260 tasks did not carry over.
+The reserved holdout scored 46/50 on Python and 33/50 on math, with one cap. Its
+strict total of 79/100 was one point above calibrated MXFP8. With the main math grader
+the two calibrated builds tied at 90/100.
+
+| BF16 with Swift experts | Tools /30 | CRUX /100 | MATH /100 | AIME /30 | Total /260 | Caps | Thinking tokens | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original | 29 / 30 | 91 / 93 | 99 / 97 | 27 / 28 | 246 / 248 | 5 / 5 | 234,617 / 227,687 | 160.1 / 151.8 |
+| Reserve | 30 / 30 | 89 / 93 | 97 / 100 | 27 / 26 | 243 / 249 | 0 / 1 | 237,685 / 222,905 | 165.0 / 157.0 |
+
+On the first original run it made an unnecessary database call and hit
+the cap on its three AIME misses. After restart it passed all 30 tool
+cases and capped both missed AIME answers. The original runs averaged
+231,152 thinking tokens, 23% below NVIDIA and 1% above Swift BF16.
+The two reserved runs averaged 246 in 161 seconds, behind calibrated
+MXFP8 at 248 in 149.2 seconds.
+
+## Python tracing prompts
+
+We tested two system messages with the calibrated MXFP8 hybrid at
+`xhigh`, temperature zero, 2,048 output tokens and a reasoning budget
+of 1,792. All three conditions used the same user prompts on
+CRUXEval-O rows 300 to 399, disjoint from the main suite and the public
+holdout. Each question got one completion per condition per pass. We reversed the order
+of the three conditions for the second pass.
+
+**Indices**
+
+> Simulate Python 3 exactly. In your reasoning, keep a table of variable values after each operation. For string transformations, use zero-based character indices, preserve case and whitespace, then check the result length. Return repr(result) in the requested format.
+
+**REPL**
+
+> Act as a Python REPL. Work out the actual return value, including its type. Reply only with the requested delimiters and a valid Python literal, as printed by repr().
+
+| Rows 300 to 399 | Correct /100 | Seconds | Thinking tokens | Caps |
+| --- | ---: | ---: | ---: | ---: |
+| Plain | 97 / 91 | 16.2 / 15.4 | 17,297 / 15,164 | 0 / 1 |
+| Indices | 93 / 95 | 22.1 / 21.8 | 23,050 / 23,314 | 1 / 1 |
+| REPL | 95 / 96 | 14.5 / 14.4 | 16,544 / 17,629 | 0 / 0 |
+
+Neither instruction improved both passes. A vote across the three
+responses scored 98 and 96 in 52.7 and 51.5 seconds of generation.
+For each question parse the extracted answers as Python literals,
+count their `repr` strings and select the most common. Prefer the
+first valid response among ties in plain, REPL, indices order.
+Fall back to plain if all are invalid. The vote uses no answer key.
+
+We then froze the rule and used 100 untouched rows. The vote scored
+97 and 98 versus 94 and 93 for plain, eight additional correct answers
+across 200 attempts. The three blocks took 60.2 and 64.9 seconds combined
+per pass, about 3.2 times the plain cost. Inference uses three responses
+per question. This result cannot establish a single-response record.
+
+| Rows 600 to 699 | Correct /100 | Seconds | Thinking tokens | Caps |
+| --- | ---: | ---: | ---: | ---: |
+| Plain | 94 / 93 | 18.5 / 20.6 | 17,153 / 20,917 | 0 / 1 |
+| REPL | 92 / 96 | 17.3 / 17.3 | 19,284 / 18,831 | 0 / 0 |
+| Indices | 94 / 95 | 24.5 / 27.0 | 24,016 / 27,680 | 0 / 1 |
+
+Run [the tracing comparison](../../scripts/trace_vote.py) before
+`exit "$status"` in the [public checks](#repeating-the-public-checks).
+The script pins the input rows by digest. It sends the plain prompt
+first on pass one and last on pass two while keeping vote priority fixed.
+
+```bash
+for start in 300 600; do
+  python3 scripts/trace_vote.py "${common[@]}" --data-dir "$out/data" --start "$start" --output "$out/trace-$start.json"
+  python3 scripts/trace_vote.py "${common[@]}" --data-dir "$out/data" --start "$start" --reverse --output "$out/trace-$start-reverse.json"
+done
+```
+
 ## What the merge changes
 
 Both sources have 40 language layers and the same tokenizer. We compared the
@@ -291,6 +393,7 @@ and overlapping ranges limit speed claims, particularly for code.
 | NVIDIA + Swift MXFP8 | 363 (353 to 387) | 543 (408 to 798) | 906 (854 to 979) | 33,421 (33,364 to 33,599) | 31,220 (31,153 to 31,287) |
 | Reverse MXFP8 | 335 (321 to 354) | 433 (398 to 486) | 785 (742 to 785) | 27,122 (27,068 to 27,314) | 25,660 (25,616 to 25,704) |
 | Calibrated MXFP8 | 349 (339 to 357) | 537 (450 to 643) | 894 (865 to 903) | 33,326 (33,077 to 33,468) | 31,193 (31,093 to 31,293) |
+| Calibrated BF16 follow-up | 313 (298 to 328) | 433 (399 to 635) | 808 (759 to 835) | 26,255 (26,249 to 26,600) | 25,564 (25,451 to 25,677) |
 
 We repeated cold prefill after restarting the three finalists. Combined
 with the first pass, six trials per size gave these medians and ranges.
@@ -329,9 +432,10 @@ predictions, without establishing better task performance.
 | NVIDIA + Swift MXFP8 | 1,320 | 1,252 | 92.05% | 0.06950 | 0.01460 | +1.240% |
 | Reverse MXFP8 | 1,325 | 1,259 | 94.64% | 0.03209 | 0.00724 | +1.351% |
 | Calibrated MXFP8 | 1,322 | 1,254 | 92.28% | 0.06046 | 0.01181 | +0.714% |
+| Calibrated BF16 follow-up | 1,333 | 1,265 | 92.72% | 0.04949 | 0.01046 | +0.841% |
 
-All five comparisons diverged on all 28 free-running greedy prompts.
-For the calibrated merge the median shared prefix was 10 tokens with
+All six comparisons diverged on all 28 free-running greedy prompts.
+For calibrated MXFP8 the median shared prefix was 10 tokens with
 thinking off and 22 with thinking on. These measurements do not support
 byte-for-byte output compatibility.
 

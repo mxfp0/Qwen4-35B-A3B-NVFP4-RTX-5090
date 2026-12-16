@@ -501,6 +501,11 @@ graph LR
     B --> G[Tool guidance]
     G --> V[Verify answers through gateway]
     B --> P[Vote across saved responses]
+    C --> F[Keep Swift attention in BF16]
+    V --> T[Apply tracing guidance to code only]
+    B --> T
+    P --> U[Vote across tracing prompts]
+    T --> U
 ```
 
 Test attention first, then measure whether MXFP8 saves memory and latency,
@@ -652,3 +657,63 @@ of tool arguments. Prefer N with the reserve for the highest repeated
 score here. C preserves NVIDIA's activation scales without a new calibration
 pass. Check those scales on fresh activations before attributing any
 remaining gap to quantization. Leave JMNI as the default.
+
+### F | Isolate the attention precision
+
+The original BF16 hybrid A retained NVIDIA expert weights. Compare C against
+the same Swift expert codes and NVIDIA input scales with BF16 projections
+instead. Require matching overlay hashes, use the same NVFP4 KV and DFlash2,
+and keep all request settings. Check the 260 cases with and without the
+reserve, strict calls, vision, 100 reserved holdout cases and speed. Repeat
+the reserve after restart. A higher mean than C's 248 warrants checking
+the precision cost. To lead NVIDIA, exceed 250 on average and 252 in one
+pass. Check variation and the holdout before recommending a switch.
+
+### T | Separate tracing instructions from math
+
+Python tracing accounted for 15 of C's 24 misses across both reserved
+passes. V recovered tool abstentions but the general verification message
+coincided with five AIME misses. Keep B's original text prompts for math
+and V's tool guidance only for automatic selection. Screen two general
+instructions for tracing Python against the unmodified B prompt on fresh
+CRUXEval-O rows 300 through 399. Compare correct counts, output caps and
+time over two runs per instruction, reversing order on the second run.
+Use one response per question. If either instruction beats the control
+on both runs, check the stronger one on rows 600 through 699 and on the
+full suite with both parents. Keep the original grader and disclose the
+prompt change separately. Do not select by individual test answers.
+
+Neither message beat the control on both runs. Plain scored 97 and 91,
+the index instruction scored 93 and 95, and the REPL instruction scored
+95 and 96. Reject both as default prompts. Their mistakes differed.
+
+### U | Vote across tracing prompts
+
+On the development rows the most frequent valid Python literal across
+plain, REPL and index outputs scored 98 and 96. Break ties in that order.
+Use the plain response if all three are invalid. Freeze this policy before
+evaluating rows 600 through 699. Compare against the plain responses
+from the same runs, reversing request order on the second pass. Require
+at least two additional correct answers across 200 completions and no
+loss greater than one on either pass to justify testing full-suite use.
+Keep this separate from the single-response record. Report the cost
+even if accuracy improves.
+
+On fresh rows the vote gained three correct answers on pass one and
+five on pass two. The generation cost grew by a factor of 3.2. Test the
+same rule on all 100 Python cases within the 260-task suite. Use each
+saved reserved pass as the plain response and keep the other 160 cases
+unchanged. Add two tracing runs per pass, in REPL then index order on
+pass one, reversed on pass two. Compare F, N, C and S on equal terms.
+This tests voting on a known suite, separately from the fresh result.
+
+### F results
+
+F averaged 247/260 (246 and 248) in 156 seconds on the original protocol,
+the best two-pass mean in the series. The previous Swift MXFP8 average
+was 245.5, with a higher best pass of 249. F took about 7% less time than
+S and 18% less than N on average. Its unreserved holdout was lower than
+either parent, and the two reserved passes averaged only 246 (243 and
+249). Keep F available alongside C, recommend `xhigh` for tool calls,
+and keep the default unchanged. The small mean lead is inconclusive
+given the variation and the separate holdout.
