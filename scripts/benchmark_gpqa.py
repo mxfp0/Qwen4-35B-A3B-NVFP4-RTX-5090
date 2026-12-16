@@ -76,7 +76,11 @@ def settings(args):
 def ask(args, seed, index, row):
     prompt, gold = question(row, index)
     result = {"seed": seed, "index": index, "gold": gold, "correct": False}
-    body = dict(settings(args), model=args.model, seed=seed, messages=[{"role": "user", "content": prompt}])
+    messages = []
+    if args.system_prompt is not None:
+        messages.append({"role": "system", "content": args.system_prompt})
+    messages.append({"role": "user", "content": prompt})
+    body = dict(settings(args), model=args.model, seed=seed, messages=messages)
     key = os.environ.get("API_KEY", "none")
     request = Request(
         f"{args.base_url}/chat/completions",
@@ -153,6 +157,8 @@ def run(args, rows, dataset_hash):
         "answer_pattern": ANSWER.pattern,
         "timeout": args.timeout,
     }
+    if args.system_prompt is not None:
+        manifest["system_prompt"] = args.system_prompt
     manifest_path = directory / "manifest.json"
     if manifest_path.exists() and json.loads(manifest_path.read_text()) != manifest:
         raise ValueError("Output manifest differs. Choose a new output directory.")
@@ -210,6 +216,7 @@ def main():
     parser.add_argument("--timeout", type=int, default=10800)
     parser.add_argument("--thinking-token-budget", type=int,
                         help="experimental reasoning limit inside the unchanged 100k output cap")
+    parser.add_argument("--system-prompt", help="system message for a separate experiment")
     args = parser.parse_args()
     args.base_url = args.base_url.rstrip("/")
     if not args.base_url.endswith("/v1"):

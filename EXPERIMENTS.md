@@ -886,3 +886,41 @@ test a single system instruction on all 300 prompts with the seed 1
 limit. Keep this variant separate from the public prompt results.
 
 > Follow all explicit constraints, including formatting. Return only the requested content. Use plain text unless the task calls for another format. Before answering, check that the final response satisfies each requirement.
+
+### Results with shorter reasoning
+
+- GPQA seed 0 with the limit scored 162/198 (81.82%). Seven answers
+  switched from incorrect to correct and 14 switched the other way
+  compared with the first seed 0 run. Of nine answers using the full
+  reasoning budget, one was correct. The client resumed after saving
+  105 answers. Token counts exclude work interrupted before the
+  checkpoint. All 198 questions had a scored completion.
+- Across the two limited GPQA seeds, 338/396 (85.35%) fell six answers
+  short of the 344 required. Mean output was 4,521.6 and the pooled
+  median was 1,114. The single higher score did not repeat. Do not
+  choose the best seed or claim that the limit improved accuracy.
+- IFBench seed 1 with the limit scored 123/300 strict and 151/300
+  loose. AllenAI's standalone scorer agreed with every grade. Of 300
+  responses, 43 reached the reasoning limit and none hit the total
+  output cap. Mean output fell to 4,964.0 and median output to 3,051.5.
+  Both scores missed 52.58%. These runs cannot separate sampling
+  variation from the effect of the limit.
+
+### Check a single setting on both tasks
+
+The guidance variant passed 150 of its first 263 completed IFBench
+prompts under strict grading. The same prompts yielded 114 passes
+without guidance. Test whether one setting transfers across tasks.
+Use that exact instruction and 12,288 reasoning tokens on every GPQA
+question with seed 1. Retain the full output caps for both. The
+setting changes both guidance and budget relative to the 24,576 GPQA
+run. It is an exploratory serving configuration.
+
+IFBench seed 1 with guidance passed 169/300 strict and 185/300 loose.
+The official scorer matched every grade. Strict grading gained 66
+answers and lost 20 against the same seed and limit without guidance.
+Mean output was 4,398.4 and median output was 2,543.5. The system
+instruction added 42 prompt tokens. One response reported 12,289
+reasoning tokens, one above the request. Use the actual usage count.
+Check both tasks with the identical guidance and limit on seed 0,
+then pool the two complete runs per task. Keep any miss in the report.

@@ -53,6 +53,7 @@ class GPQATest(unittest.TestCase):
             args = argparse.Namespace(
                 model="sample-model", base_url="http://localhost:9000/v1", dataset=gpqa.DATASET,
                 output=Path(output), seed=[4], limit=1, timeout=100, workers=1, thinking_token_budget=None,
+                system_prompt=None,
             )
             self.assertEqual(gpqa.run(args, [self.row], "sha256"), 1)
             self.assertEqual(gpqa.run(args, [self.row], "sha256"), 0)
@@ -66,6 +67,27 @@ class GPQATest(unittest.TestCase):
             self.assertNotIn("Answer: B", (args.output / "raw/s4_000.json").read_text())
             with self.assertRaises(ValueError):
                 gpqa.run(args, [self.row], "other-dataset")
+
+            user_message = {"role": "user", "content": gpqa.question(self.row, 0)[0]}
+            self.assertEqual(requests_sent[0]["messages"], [user_message])
+            self.assertNotIn("system_prompt", json.loads((args.output / "manifest.json").read_text()))
+            args.system_prompt = "Be concise."
+            with self.assertRaises(ValueError):
+                gpqa.run(args, [self.row], "sha256")
+
+            args.output = args.output / "prompted"
+            args.output.mkdir()
+            self.assertEqual(gpqa.run(args, [self.row], "sha256"), 0)
+            self.assertEqual(gpqa.run(args, [self.row], "sha256"), 0)
+            self.assertEqual(len(requests_sent), 3)
+            self.assertEqual(requests_sent[-1]["messages"], [
+                {"role": "system", "content": "Be concise."}, user_message,
+            ])
+            self.assertEqual(json.loads((args.output / "manifest.json").read_text())["system_prompt"],
+                             "Be concise.")
+            args.system_prompt = "Think briefly."
+            with self.assertRaises(ValueError):
+                gpqa.run(args, [self.row], "sha256")
 
 
 if __name__ == "__main__":
