@@ -124,12 +124,13 @@ def write_json(path, data):
             temporary.unlink(missing_ok=True)
 
 
-def run_suite(client, suite, cases):
+def run_suite(client, suite, cases, reserve_answer=False):
     cap = CAPS[suite]
+    options = {"thinking_token_budget": cap * 7 // 8} if reserve_answer else {}
 
     def solve(case):
         out = client.chat([{"role": "user", "content": case["prompt"]}], cap,
-                          temperature=TEMPERATURE, reasoning_effort=REASONING_EFFORT)
+                          temperature=TEMPERATURE, reasoning_effort=REASONING_EFFORT, **options)
         prediction, correct = grade(suite, case["expected"], out["content"])
         return {key: value for key, value in case.items() if key != "prompt"} | {
             "prediction": prediction, "correct": correct, "seconds": out["seconds"],
@@ -140,7 +141,7 @@ def run_suite(client, suite, cases):
     started = time.perf_counter()
     with ThreadPoolExecutor(WORKERS) as pool:
         results = list(pool.map(solve, cases))
-    return {"total": len(results), "correct": sum(result["correct"] for result in results),
+    return {**options, "total": len(results), "correct": sum(result["correct"] for result in results),
             "hit_cap": sum(result["hit_cap"] for result in results), "max_tokens": cap,
             "wall_s": time.perf_counter() - started, "results": results}
 
@@ -150,13 +151,15 @@ def main():
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--model", required=True)
+    parser.add_argument("--reserve-answer", action="store_true",
+                        help="Limit thinking to seven eighths of each output cap")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     cases = load_cases(args.data_dir)
     client = Client(args.base_url, args.model)
     suites = {}
     for suite, rows in cases.items():
-        result = suites[suite] = run_suite(client, suite, rows)
+        result = suites[suite] = run_suite(client, suite, rows, args.reserve_answer)
         print(f"{suite} {result['correct']}/{result['total']} in {result['wall_s']:.1f} s", flush=True)
     write_json(args.output, {"model": args.model, "base_url": args.base_url, "workers": WORKERS,
                              "cases_sha256": CASES_SHA256,
