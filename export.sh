@@ -20,6 +20,12 @@ DEFAULT_WORKERS="$(nproc 2>/dev/null || echo 8)"
 COMPILE_WORKERS="${COMPILE_WORKERS:-$DEFAULT_WORKERS}"
 
 die() { echo "[qwen4] $*" >&2; exit 1; }
+if [[ -n ${SWIFT_CALIBRATION_DIR:-} ]]; then
+  [[ ${QWEN4_PROFILE:-} == nvidia-swift-calibrated-mxfp8 ]] ||
+    die "SWIFT_CALIBRATION_DIR requires nvidia-swift-calibrated-mxfp8"
+  [[ $FLARE_CACHE_DIR != "$HOME/.cache/flare-$QWEN4_PROFILE-qwen4" && ! -e "$FLARE_CACHE_DIR/cache/flare/cores" ]] ||
+    die "Use a fresh FLARE_CACHE_DIR for experimental calibration"
+fi
 [[ "$GPU" != *,* ]] || die "Export on exactly one GPU"
 if [[ ${QWEN4_PROFILE:-} == swift* && ( $SPEC != dflash2 || $FORCE_MOE_A16 != 0 ) ]]; then
   die "Swift already uses W4A16 experts. Use SPEC=dflash2 and FORCE_MOE_A16=0."
@@ -121,8 +127,14 @@ if [[ -n "$SWIFT_MERGE_MODE" ]]; then
   DOCKER_RUN=(docker run)
   SWIFT_OVERLAY="$(mktemp -d "${TMPDIR:-/tmp}/qwen4-swift.XXXXXXXX")"
   trap 'rm -rf -- "$SWIFT_OVERLAY"' EXIT
-  python3 "$SCRIPT_DIR/scripts/merge_swift.py" --nvidia "$NVIDIA_INPUT" --swift "$SWIFT_INPUT" \
-    --output "$SWIFT_OVERLAY" --mode "$SWIFT_MERGE_MODE"
+  if [[ -n ${SWIFT_CALIBRATION_DIR:-} ]]; then
+    CUDA_VISIBLE_DEVICES="$GPU" "${CALIBRATION_PYTHON:-python3}" "$SCRIPT_DIR/scripts/recalibrate_swift.py" \
+      --nvidia "$NVIDIA_INPUT" --swift "$SWIFT_INPUT" --output "$SWIFT_OVERLAY" \
+      --samples "$SWIFT_CALIBRATION_DIR"
+  else
+    python3 "$SCRIPT_DIR/scripts/merge_swift.py" --nvidia "$NVIDIA_INPUT" --swift "$SWIFT_INPUT" \
+      --output "$SWIFT_OVERLAY" --mode "$SWIFT_MERGE_MODE"
+  fi
   for shard in "$SWIFT_OVERLAY"/*.safetensors; do
     name="${shard##*/}"
     [[ -f "$shard" && -f "$MODEL_DIR/$name" ]] || die "Invalid Swift overlay shard: $name"
