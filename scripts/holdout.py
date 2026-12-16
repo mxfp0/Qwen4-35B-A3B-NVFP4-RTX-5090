@@ -106,7 +106,7 @@ def grade(suite, expected, content):
     prediction = prediction.strip()
     try:
         correct = typed_literal(ast.literal_eval(prediction)) == typed_literal(ast.literal_eval(expected))
-    except (ValueError, SyntaxError, RecursionError):
+    except (TypeError, ValueError, SyntaxError, RecursionError):
         correct = False
     return prediction, correct
 

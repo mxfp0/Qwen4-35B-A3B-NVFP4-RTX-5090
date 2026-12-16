@@ -22,6 +22,7 @@ class GradingTest(unittest.TestCase):
         self.assertFalse(grade("crux", "[1]", "[ANSWER][True][/ANSWER]")[1])
         self.assertFalse(grade("crux", "1", "[ANSWER]int('1')[/ANSWER]")[1])
         self.assertFalse(grade("crux", "1", "[ANSWER]1")[1])
+        self.assertFalse(grade("crux", "1", "[ANSWER]{[]}[/ANSWER]")[1])
 
     def test_last_complete_box(self):
         answer = r"\boxed{1} then \boxed{\left( \frac{1}{2}, 3 \right)}"
