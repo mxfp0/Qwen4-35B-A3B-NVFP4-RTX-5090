@@ -12,7 +12,7 @@ REQUIRES_XHIGH=0
 case "$QWEN4_PROFILE" in
   mxfp0)
     MODEL_REPO="mxfp0/Swift-Qwen4-35B-A3B-NVFP4-MXFP8"
-    MODEL_REVISION="0bbcf63c91de2fc4ba72f074e1805c993d02ce79"
+    MODEL_REVISION="0dc4663208d21cb093675a7019bc1fd4be238f04"
     MODEL_ID="swift-qwen4-35b-a3b-nvfp4-hybrid"
     FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-mxfp0-qwen4}"
     PORT="${PORT:-8041}"
