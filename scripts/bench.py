@@ -268,7 +268,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("suite", choices=[n[6:] for n in globals() if n.startswith("suite_")])
     parser.add_argument("--base-url", default="http://127.0.0.1:8041")
-    parser.add_argument("--model", default="qwen4-35b-a3b-nvfp4")
+    parser.add_argument("--model", default="swift-qwen4-35b-a3b-nvfp4-hybrid")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--temperature", type=float, help="Override decode sampling temperature")

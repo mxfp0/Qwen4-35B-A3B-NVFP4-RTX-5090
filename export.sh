@@ -22,8 +22,8 @@ COMPILE_WORKERS="${COMPILE_WORKERS:-$DEFAULT_WORKERS}"
 die() { echo "[qwen4] $*" >&2; exit 1; }
 [[ -z ${SWIFT_CALIBRATION_DIR:-} ]] || die "SWIFT_CALIBRATION_DIR requires the experiment snapshot at 611296f."
 [[ "$GPU" != *,* ]] || die "Export on exactly one GPU"
-if [[ ${QWEN4_PROFILE:-} == swift* && ( $SPEC != dflash2 || $FORCE_MOE_A16 != 0 ) ]]; then
-  die "Swift already uses W4A16 experts. Use SPEC=dflash2 and FORCE_MOE_A16=0."
+if [[ "${W4A16_EXPERTS:-0}" == 1 && ( $SPEC != dflash2 || $FORCE_MOE_A16 != 0 ) ]]; then
+  die "Swift W4A16 profiles require SPEC=dflash2 and FORCE_MOE_A16=0."
 fi
 if [[ -n "$SWIFT_MERGE_MODE" && "$SPEC" != dflash2 ]]; then
   die "The NVIDIA/Swift profiles require SPEC=dflash2."
@@ -77,7 +77,7 @@ elif [[ "$CYBER_GLP" == 1 ]]; then
   mkdir -p "$GLP_DIR"
   RESOLVED_SIDECAR="$GLP_DIR/qwen4-perlayer-glp.safetensors"
   if [[ ! -f "$RESOLVED_SIDECAR" ]]; then
-    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e HF_HUB_DISABLE_XET=1 ${HF_TOKEN:+-e HF_TOKEN} \
+    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e "HF_HUB_DISABLE_XET=${HF_HUB_DISABLE_XET:-0}" ${HF_TOKEN:+-e HF_TOKEN} \
       -v "$GLP_DIR:/glp" \
       -v "$SCRIPT_DIR/scripts/convert_glp_gguf.py:/opt/convert_glp_gguf.py:ro" \
       --entrypoint /opt/hyperflare-recipes/.venv/bin/python "$IMAGE" /opt/convert_glp_gguf.py \
@@ -149,13 +149,14 @@ fi
   "${DOCKER_CACHE_ARGS[@]}" \
   -v "$SCRIPT_DIR/patches/radixark_ple_scale.py:/opt/patches/radixark_ple_scale.py:ro" \
   -v "$SCRIPT_DIR/patches/swift_mxfp8.patch:/opt/patches/swift_mxfp8.patch:ro" \
-  -e QWEN4_PROFILE="${QWEN4_PROFILE:-jmni}" \
+  -e QWEN4_PROFILE="$QWEN4_PROFILE" \
+  -e APPLY_SWIFT_MXFP8_PATCH="${APPLY_SWIFT_MXFP8_PATCH:-0}" \
   "${DOCKER_STEERING_ARGS[@]}" \
-  -e HF_HUB_OFFLINE=1 -e HF_HUB_DISABLE_XET=1 -e PYTHONFAULTHANDLER=1 -e QWEN4_KV_FORMAT="$KV_FORMAT" \
+  -e HF_HUB_OFFLINE=1 -e "HF_HUB_DISABLE_XET=${HF_HUB_DISABLE_XET:-0}" -e PYTHONFAULTHANDLER=1 -e QWEN4_KV_FORMAT="$KV_FORMAT" \
   "$IMAGE" bash -lc '
     set -Eeuo pipefail
     python3 /opt/patches/radixark_ple_scale.py
-    if [[ "$QWEN4_PROFILE" == *-mxfp8 || "$QWEN4_PROFILE" == swift-mxfp8-glp ]]; then
+    if [[ "${APPLY_SWIFT_MXFP8_PATCH:-0}" == 1 ]]; then
       patch --fuzz=0 -p1 < /opt/patches/swift_mxfp8.patch
     fi
     if [[ "${ENABLE_GLP_STEERING:-0}" == 1 ]]; then

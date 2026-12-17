@@ -10,7 +10,7 @@ import urllib.request
 from chat_request import chat_request
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8041"
-MODEL = sys.argv[2] if len(sys.argv) > 2 else "qwen4-35b-a3b-nvfp4"
+MODEL = sys.argv[2] if len(sys.argv) > 2 else "swift-qwen4-35b-a3b-nvfp4-hybrid"
 
 
 def post(payload, timeout=600):

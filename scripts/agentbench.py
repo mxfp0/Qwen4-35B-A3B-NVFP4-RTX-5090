@@ -123,7 +123,7 @@ def pooled(rows):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-url", default="http://127.0.0.1:8041")
-    parser.add_argument("--model", default="qwen4-35b-a3b-nvfp4")
+    parser.add_argument("--model", default="swift-qwen4-35b-a3b-nvfp4-hybrid")
     parser.add_argument("--source-dir", type=Path, required=True, help="Python tree to draw tool results from")
     parser.add_argument("--contexts", type=int, nargs="+", default=[8000, 32000, 100000], help="approx. tokens")
     parser.add_argument("--tasks", nargs="+", default=list(TASKS))

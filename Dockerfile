@@ -6,8 +6,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     CUDA_HOME=/usr/local/cuda \
     PATH="/usr/local/cuda/bin:${PATH}" \
     UV_PYTHON_PREFERENCE=only-system \
-    UV_LINK_MODE=copy \
-    HF_HUB_DISABLE_XET=1
+    UV_LINK_MODE=copy
 
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
