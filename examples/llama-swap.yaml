@@ -27,16 +27,6 @@ models:
     name: NVIDIA Qwen4 35B NVFP4 + DFlash2
     description: ""
     cmd: env QWEN4_PROFILE=nvidia PORT=${PORT} RESPONSE_METRICS=1 /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
-  nvidia-swift-qwen4-35b-nvfp4-calibrated:
-    <<: *qwen4
-    name: NVIDIA/Swift Qwen4 35B-A3B calibrated BF16 + DFlash2
-    description: Send reasoning_effort=xhigh in chat requests.
-    cmd: env QWEN4_PROFILE=nvidia-swift-calibrated PORT=${PORT} RESPONSE_METRICS=1 /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
-  nvidia-swift-qwen4-35b-nvfp4-calibrated-mxfp8:
-    <<: *qwen4
-    name: NVIDIA/Swift Qwen4 35B-A3B calibrated MXFP8 + DFlash2
-    description: Send reasoning_effort=xhigh in chat requests.
-    cmd: env QWEN4_PROFILE=nvidia-swift-calibrated-mxfp8 PORT=${PORT} RESPONSE_METRICS=1 /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
   swift-qwen4-35b-a3b-nvfp4-mxfp8:
     <<: *qwen4
     name: Swift Qwen4 35B-A3B MXFP8 + DFlash2
@@ -61,6 +51,4 @@ routing:
             - swift-qwen4-35b-a3b-nvfp4-hybrid
             - qwen4-35b-a3b-nvfp4
             - nvidia-qwen4-35b-nvfp4
-            - nvidia-swift-qwen4-35b-nvfp4-calibrated
-            - nvidia-swift-qwen4-35b-nvfp4-calibrated-mxfp8
             - swift-qwen4-35b-a3b-nvfp4-mxfp8
