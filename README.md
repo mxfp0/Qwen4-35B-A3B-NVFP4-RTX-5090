@@ -197,20 +197,43 @@ QWEN4_PROFILE=nvidia ./stop.sh
 
 ### Combine NVIDIA and Swift
 
-[The RTX 5090 experiment](validation/2026-12-16/README.md) compares both
-directions of the attention swap and a Swift expert transfer. The default
-stays JMNI. Both calibrated profiles combine Swift attention and expert
-weights with NVIDIA's activation scales.
+[The December 17 validation](validation/2026-12-17/README.md) combines untouched
+NVIDIA ModelOpt W4A4 routed experts (`nvidia-swift-mxfp8`) with GPTQ-MXFP8
+Swift attention refined on layers 36 to 39 via
+[`scripts/exact_left_null_mxfp8.py`](scripts/exact_left_null_mxfp8.py) and
+`SWIFT_ATTENTION_WEIGHTS`. On a single RTX 5090 at native `xhigh` with
+unmodified prompts, this build (`AMX_WIDE_ELN20`) reached **86.74%** pooled
+four-seed GPQA Diamond (`687/792`; `87.63%` on seeds 0/1) at **5,178** mean
+completion tokens, **53.17%** loose / **44.33%** strict two-seed IFBench
+(`6,827` mean tokens), **33.0K / 31.3K tok/s** cold 32K / 131K prefill, and
+**357 / 598 / 893 tok/s** standard C1 prose / code / reasoning decode. The
+default stays JMNI.
 
-- **Accuracy at the original limits.** `nvidia-swift-calibrated` keeps
+Earlier [December 16 comparisons](validation/2026-12-16/README.md) evaluate
+both directions of the plain attention swap and Swift expert transfers with
+NVIDIA's activation scales:
+
+- **Accuracy at the original 260-case limits.** `nvidia-swift-calibrated` keeps
   BF16 attention. Its two passes averaged 247/260 in 156 seconds.
-- **Speed.** `nvidia-swift-calibrated-mxfp8` converts attention to MXFP8.
-  It averaged 243.5/260 in 145 seconds and has more KV capacity.
+- **Speed without an attention overlay.** `nvidia-swift-calibrated-mxfp8`
+  converts attention to MXFP8 directly. It averaged 243.5/260 in 145 seconds
+  and has more KV capacity.
 
 Use `reasoning_effort=xhigh` for tools. With thinking off the BF16 build
 returned `[]` instead of a call twice through the gateway. Both builds
 occasionally called a tool when required information was missing. Validate
 arguments and permissions before executing tools.
+
+```bash
+# Export nvidia-swift-mxfp8 with a precomputed MXFP8-aligned attention overlay
+SWIFT_ATTENTION_WEIGHTS=/path/to/wide_eln20.safetensors \
+  QWEN4_PROFILE=nvidia-swift-mxfp8 ./export.sh
+QWEN4_PROFILE=nvidia-swift-mxfp8 ./start.sh
+curl -fsS http://127.0.0.1:8051/v1/models
+QWEN4_PROFILE=nvidia-swift-mxfp8 ./stop.sh
+```
+
+To export a standalone hybrid without an attention overlay:
 
 ```bash
 export QWEN4_PROFILE=nvidia-swift-calibrated-mxfp8
@@ -511,6 +534,7 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
 | `CYBER_GLP` | `0` | Set `1` to include [Cyber GLP](https://huggingface.co/msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39) steering in the core. The `swift-mxfp8-glp` profile sets this automatically. |
 | `STEERING_DEFAULT` | `0.5` | Default `core_parameters.steering_scale` in `[0.0, 1.0]` when `CYBER_GLP=1` / `STEERING_GGUF` / `STEERING_SIDECAR` is enabled |
 | `STEERING_GGUF` / `STEERING_SIDECAR` | empty | Optional path to a custom Qwen4 GLP v1 `.gguf` or converted `.safetensors` steering sidecar |
+| `SWIFT_ATTENTION_WEIGHTS` | empty | Optional `.safetensors` override for the 130 BF16 attention projections on `nvidia-swift` / `nvidia-swift-mxfp8` (for example GPTQ-MXFP8 + `scripts/exact_left_null_mxfp8.py`) |
 | `PREFILL_CHUNK` | `4096` | Prefill chunk size (multiple of 64) |
 | `AUTOTUNE_EFFORT` | `default` | `off`, `default`, or `audit` |
 | `COMPILE_WORKERS` | `min(nproc, 12)` | Parallel TorchInductor worker budget during export |
@@ -621,7 +645,8 @@ python3 scripts/strict_tools.py http://127.0.0.1:8047 swift-qwen4-35b-a3b-nvfp4-
 - [scripts/agentbench.py](scripts/agentbench.py): coding-agent decode over long
   tool-result histories from any Python source tree.
 
-See the [strict function call results](validation/2026-12-13/README.md),
+See the [December 17 NVIDIA/Swift closure report](validation/2026-12-17/README.md),
+[strict function call results](validation/2026-12-13/README.md),
 [Swift comparison and reproduction steps](validation/2026-12-12/README.md),
 and [JMNI validation](validation/2026-12-10/README.md).
 Version history is in [CHANGELOG.md](CHANGELOG.md), and the full log of

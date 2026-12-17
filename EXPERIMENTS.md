@@ -1059,3 +1059,29 @@ vary the two corrections separately before spending more GPU time
 on end-to-end trials.
 
 [Measurements, checksums and commands](validation/2026-12-16/wider-calibration.md)
+
+## Untouched NVIDIA experts with GPTQ-MXFP8 and ExactLeftNull attention, December 17
+
+Test whether keeping untouched NVIDIA ModelOpt W4A4 routed experts while correcting MXFP8 attention error recovers both NVIDIA quality and native `xhigh` Swift token reduction above 30,000 tok/s cold prefill (32K and 131K) and above stock NVIDIA C1 decode on one local RTX 5090. Use unmodified evaluation prompts, native `xhigh`, 100K GPQA and 81,920 IFBench caps, no custom instructions, no reasoning budgets, and no response selection.
+
+```mermaid
+graph LR
+    E1[E001 Local NX vs MX speed] --> E2[E002 MX_A16 rejected]
+    E1 --> E3[E003 AMX RTN MXFP8]
+    E3 --> E4[E004 AMX_7BF16_C8K rejected]
+    E3 --> E5[E005 AMX_WIDE GPTQ-MXFP8]
+    E5 --> E6[E006 AMX_WIDE_ELN20 winner]
+```
+
+- E001 (matched local speed, `NX` vs `MX` on one RTX 5090): `MX` reached 33,852 / 31,311 tok/s cold 32K / 131K prefill vs `NX` 27,013 / 25,370, and 366 / 596 / 892 tok/s standard C1 vs `NX` 320 / 491 / 784, refuting the earlier cross-host code decode regression.
+- E002 (`MX_A16`, `MX` + `FORCE_MOE_A16=1`): GPQA fell to 337/396 (85.10%) at 6,022.1 mean tokens and slower C1 code/reasoning decode (465 / 761 tok/s). Rejected; falsified W4A4 decode activation mismatch as the sole source of bloat.
+- E003 (`AMX`, `nvidia-swift-mxfp8` with RTN MXFP8 attention): cleared GPQA accuracy (344/396) and speed (33,698 / 31,202 prefill; 351 / 527 / 887 C1), but mean GPQA tokens jumped to 6,149.6 (+954 vs BF16 attention `AX`), isolating all-40-layer RTN MXFP8 attention error.
+- E004 (`AMX_7BF16_C8K`, 7 low-rank steering layers in BF16 + 33 RTN MXFP8 layers, `PREFILL_CHUNK=8192`): median tokens improved (1,268.5 to 1,185.5), but 131K prefill dropped to 29,274 (<30K) and GPQA stayed at 341/396 and 6,052.9 mean tokens. Rejected.
+- E005 (`AMX_WIDE`, 130-matrix GPTQ-MXFP8 `wide.safetensors` on untouched NVIDIA W4A4 experts): cleared GPQA accuracy (344/396), cut GPQA mean to 5,444.1 and median to 1,004.5 (below local `SX` 1,082.5), and held 33,753 / 31,250 prefill. Two-seed IFBench scored 41.83% strict / 50.67% loose at 6,469.8 mean tokens, with residual late-layer steering error (`eL_dW` up to 2.33 on layers 36 to 39).
+- E006 (`AMX_WIDE_ELN20`, `wide.safetensors` + `scripts/exact_left_null_mxfp8.py` on layers 36 to 39, `gamma=20`, `rank=16`, `narrow_rank=4`, `0.0e+00` MXFP8 round-trip error):
+  - GPQA Diamond (`xhigh`): 347/396 (87.63%) on dev seeds 0/1 at 5,199.7 mean / 1,059.5 median tokens; 340/396 (85.86%) on fresh confirmation seeds 2/3 at 5,157.0 mean; pooled 4-seed (`n=792`) 687/792 (86.74%, clearing NVIDIA 86.70%) at 5,178.4 mean / 1,075.5 median.
+  - IFBench (`xhigh`, `n=600`, official AllenAI `regrade.py`): 44.33% strict (266/600, +1.00 pp vs local `NX`, +2.17 pp vs local `SX`) and 53.17% loose (319/600, clearing NVIDIA ModelOpt 52.58% `prompt_loose_accuracy`) at 6,827.2 mean / 3,257.5 median tokens (157 shorter than local `SX`).
+  - Full matched `recipe.sh` speed vs local `NX`: 32,996.0 / 31,271.3 tok/s cold 32K / 131K prefill (+22.1% / +23.3%); 356.7 / 597.8 / 893.0 tok/s standard C1 (+11.6% / +21.8% / +13.9%); 371.8 / 547.5 / 885.2 tok/s matched C1 (5/5 natural stops on every group).
+  - Precision and sanity checks: 60-passage exact-target full-vocab PPL 3.0257 overall (vs `NX` 3.0339), 2.0465 code (vs `NX` 2.0653), 1.8538 math (vs `NX` 1.8640 and `SX` 1.8583); 990,272 NVFP4 KV tokens; 7/7 smoke; 6/6 strict tools (`xhigh`); 3/3 exact needle retrieval (32K, 131K, 254K); 20/29 valid MMMU-Pro Standard-10 and 16/22 valid MMMU-Pro Vision.
+
+[Full scorecard, per-matrix diagnostics, chart, and reproduction steps](validation/2026-12-17/README.md)
