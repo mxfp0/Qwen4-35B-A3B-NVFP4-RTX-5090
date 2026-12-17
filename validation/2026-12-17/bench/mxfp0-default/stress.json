@@ -1,0 +1,73 @@
+{
+ "suite": "stress",
+ "label": "",
+ "started_unix": 1797513757.6783645,
+ "reasoning_effort": "mixed",
+ "duration_s": 45.26023817062378,
+ "steps": [
+  {
+   "step": "distinct_250000",
+   "reasoning_effort": "xhigh",
+   "prompt_tokens": 250102,
+   "cached_tokens": 14,
+   "completion_tokens": 65,
+   "seconds": 8.893110042001354,
+   "pass": true
+  },
+  {
+   "step": "distinct_252000",
+   "reasoning_effort": "xhigh",
+   "prompt_tokens": 252126,
+   "cached_tokens": 14,
+   "completion_tokens": 41,
+   "seconds": 8.95199306399445,
+   "pass": true
+  },
+  {
+   "step": "distinct_254000",
+   "reasoning_effort": "xhigh",
+   "prompt_tokens": 254035,
+   "cached_tokens": 14,
+   "completion_tokens": 55,
+   "seconds": 9.08174507500371,
+   "pass": true
+  },
+  {
+   "step": "multiturn_0",
+   "reasoning_effort": "xhigh",
+   "prompt_tokens": 248058,
+   "cached_tokens": 14,
+   "completion_tokens": 36,
+   "seconds": 8.756486100988695,
+   "pass": true
+  },
+  {
+   "step": "multiturn_1",
+   "reasoning_effort": "xhigh",
+   "prompt_tokens": 248089,
+   "cached_tokens": 248058,
+   "completion_tokens": 145,
+   "seconds": 0.3826455700036604,
+   "pass": true
+  },
+  {
+   "step": "multiturn_2",
+   "reasoning_effort": "xhigh",
+   "prompt_tokens": 248128,
+   "cached_tokens": 248089,
+   "completion_tokens": 36,
+   "seconds": 0.16004390001762658,
+   "pass": true
+  },
+  {
+   "step": "long_output_238k",
+   "reasoning_effort": "off",
+   "prompt_tokens": 238060,
+   "cached_tokens": 0,
+   "completion_tokens": 149,
+   "seconds": 8.617619038006524,
+   "pass": null
+  }
+ ],
+ "peak_vram_mib": 32002
+}

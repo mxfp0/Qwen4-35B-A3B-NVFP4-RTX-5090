@@ -5,10 +5,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BENCH_HF = ROOT / "validation/2026-12-10/bench"
+BENCH_HF = ROOT / "validation/2026-12-17/bench"
 CONFIGS_ROOT = ROOT / "validation/2026-12-08/bench"
 OUT = ROOT / "assets"
-DEFAULT = "hyperflare-v8"
+DEFAULT = "mxfp0-default"
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
 THEMES = {
     "light": {"surface": "#ffffff", "text": "#1f2328", "muted": "#59636e", "grid": "#d1d9e0",
@@ -89,13 +89,13 @@ def hero(theme):
     t = THEMES[theme]
     c8 = next(r for r in conc if r["streams"] == 8)
     tiles = [
-        ("NVFP4 KV (C=8, vision)", "997,568", "tokens + 28 GiB host cache"),
+        ("NVFP4 KV (C=8, vision)", "990,272", "tokens + 28 GiB host cache"),
         ("Prefill, 32K / 254K", f"{prefill_rows[3]['prefill_tok_s'] / 1000:.1f}K",
          f"peak; 254K in {prefill_rows[-1]['ttft_s']:.2f} s ({prefill_rows[-1]['prefill_tok_s'] / 1000:.1f}K tok/s)"),
         ("Aggregate decode, C=8", f"{c8['aggregate_tok_s']:,.0f}",
-         f"tok/s ({c8['per_stream_tok_s']:.0f}/stream; 2,320 at C=16)"),
+         f"tok/s ({c8['per_stream_tok_s']:.0f}/stream, 0.11 s TTFT)"),
         ("Agent decode, 8K-100K", f"{agent['decode_tok_s_pooled']:.0f}",
-         "tok/s pooled (5.40 ms T=0 step)"),
+         "tok/s pooled (5.86 ms T=0 step)"),
     ]
     svg = Svg(880, 150, theme, "Qwen4 35B-A3B on one RTX 5090 with Hyperflare: headline numbers")
     tile_w = (880 - 48 - 3 * 16) / 4
@@ -114,7 +114,7 @@ def vram(theme):
     t = THEMES[theme]
     fills = {"weights": t["series"][0], "runtime": t["neutral"], "kv": t["series"][2], "free": t["free"]}
     svg = Svg(880, 214, theme, "VRAM budget of the Hyperflare default configuration")
-    svg.header("Where the 32 GB go", "Hyperflare static allocation: Hybrid NVFP4/MXFP8 target, vision, DFlash2, 997,568 NVFP4 KV tokens, C=8")
+    svg.header("Where the 32 GB go", "Hyperflare static allocation: Swift/NVIDIA NVFP4-MXFP8, vision, DFlash2, 990,272 NVFP4 KV tokens, C=8")
     total = sum(s["gib"] for s in data)
     x0, width, y = 24, 832, 84
     x = x0
@@ -122,7 +122,7 @@ def vram(theme):
         w = segment["gib"] / total * width
         svg.rect(x, y, max(w - 2, 1), 30, fills[segment["id"]], rx=4)
         x += w
-    svg.text(x0 + width, y + 50, f"{total:.2f} GiB total (flat at 31.26 GiB across 254K stress and 900K needle)", 12, "muted", "end")
+    svg.text(x0 + width, y + 50, f"{total:.2f} GiB total (flat at 31.25 GiB across 254K stress and 900K needle)", 12, "muted", "end")
     for index, segment in enumerate(data):
         column, row = index % 2, index // 2
         lx, ly = 24 + column * 436, 162 + row * 28

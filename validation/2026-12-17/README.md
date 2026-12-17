@@ -123,6 +123,7 @@ Identical GPU (`GPU-3231044c-72ff-5269-c80c-3cc9a8a31e8d`), Docker image (`sha25
 
 ## Provenance and reproduction
 
+- Published pre-packed checkpoint (default `mxfp0` profile): [mxfp0/Swift-Qwen4-35B-A3B-NVFP4-MXFP8](https://huggingface.co/mxfp0/Swift-Qwen4-35B-A3B-NVFP4-MXFP8) (`0bbcf63c91de2fc4ba72f074e1805c993d02ce79`), verified 42/42 bit-identical compiled weight files on stock Hyperflare export
 - Base weights: `nvidia/Qwen4-35B-NVFP4` (`8e5a3e908c39c939720386f56dccabdcc4da79d1`)
 - Attention donor: `AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6` (`d2c6c8247b3f24f76fe19ed5aec0163b42a4b06b`)
 - Draft model: `RadixArk/Qwen4-35B-A3B-Dflash2` (`cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7`)

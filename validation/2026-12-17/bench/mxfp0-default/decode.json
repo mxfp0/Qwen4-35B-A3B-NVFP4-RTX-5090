@@ -1,0 +1,114 @@
+{
+ "suite": "decode",
+ "label": "",
+ "started_unix": 1797512388.21564,
+ "reasoning_effort": "xhigh",
+ "duration_s": 17.953094482421875,
+ "temperature": null,
+ "runs": [
+  {
+   "kind": "prose",
+   "run": 0,
+   "completion_tokens": 1024,
+   "ttft_s": 0.012599747991771437,
+   "decode_tok_s": 342.84742316836576,
+   "verify_rounds": 513.0,
+   "step_ms": 5.816441693961154,
+   "accept_length": 1.996101364522417
+  },
+  {
+   "kind": "prose",
+   "run": 1,
+   "completion_tokens": 1024,
+   "ttft_s": 0.011555342003703117,
+   "decode_tok_s": 355.168672092965,
+   "verify_rounds": 498.0,
+   "step_ms": 5.783778325280307,
+   "accept_length": 2.0562248995983934
+  },
+  {
+   "kind": "prose",
+   "run": 2,
+   "completion_tokens": 1024,
+   "ttft_s": 0.011788714007707313,
+   "decode_tok_s": 359.1594378296787,
+   "verify_rounds": 467.0,
+   "step_ms": 6.09918027407389,
+   "accept_length": 2.1927194860813706
+  },
+  {
+   "kind": "code",
+   "run": 0,
+   "completion_tokens": 1024,
+   "ttft_s": 0.011704762990120798,
+   "decode_tok_s": 588.850813357523,
+   "verify_rounds": 279.0,
+   "step_ms": 6.226817698968578,
+   "accept_length": 3.6702508960573477
+  },
+  {
+   "kind": "code",
+   "run": 1,
+   "completion_tokens": 1024,
+   "ttft_s": 0.011824754008557647,
+   "decode_tok_s": 458.056151077871,
+   "verify_rounds": 373.0,
+   "step_ms": 5.9875352386180465,
+   "accept_length": 2.745308310991957
+  },
+  {
+   "kind": "code",
+   "run": 2,
+   "completion_tokens": 1024,
+   "ttft_s": 0.011711043000104837,
+   "decode_tok_s": 510.4299604091654,
+   "verify_rounds": 321.0,
+   "step_ms": 6.243590962599073,
+   "accept_length": 3.190031152647975
+  },
+  {
+   "kind": "reasoning",
+   "run": 0,
+   "completion_tokens": 849,
+   "ttft_s": 0.011673883011098951,
+   "decode_tok_s": 813.4203179510836,
+   "verify_rounds": 166.0,
+   "step_ms": 6.280189493922825,
+   "accept_length": 5.114457831325301
+  },
+  {
+   "kind": "reasoning",
+   "run": 1,
+   "completion_tokens": 683,
+   "ttft_s": 0.011523110995767638,
+   "decode_tok_s": 871.3254436514259,
+   "verify_rounds": 126.0,
+   "step_ms": 6.212028412731357,
+   "accept_length": 5.420634920634921
+  },
+  {
+   "kind": "reasoning",
+   "run": 2,
+   "completion_tokens": 771,
+   "ttft_s": 0.011591850998229347,
+   "decode_tok_s": 854.6289981413803,
+   "verify_rounds": 144.0,
+   "step_ms": 6.256776020765958,
+   "accept_length": 5.354166666666667
+  }
+ ],
+ "median": {
+  "prose": {
+   "decode_tok_s": 355.168672092965,
+   "accept_length": 2.0562248995983934
+  },
+  "code": {
+   "decode_tok_s": 510.4299604091654,
+   "accept_length": 3.190031152647975
+  },
+  "reasoning": {
+   "decode_tok_s": 854.6289981413803,
+   "accept_length": 5.354166666666667
+  }
+ }
+}
