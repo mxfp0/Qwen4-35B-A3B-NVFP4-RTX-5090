@@ -9,7 +9,7 @@ description: >-
 # Qwen4 RTX 5090 Release Visuals & X Copy
 
 Project-scoped visual identity and announcement rules built on
-`~/ai/qwen4_background.jpeg` as the background base and
+[assets/qwen4_background.jpeg](../../../assets/qwen4_background.jpeg) as the background base and
 [assets/banner.jpeg](../../../assets/banner.jpeg) as the typography and logo
 style reference.
 
@@ -17,7 +17,7 @@ style reference.
 
 Always pass **both** reference images when generating release posters or cards:
 
-1. **Background base:** `~/ai/qwen4_background.jpeg` (`2720×1530`, 16:9) — the
+1. **Background base:** `assets/qwen4_background.jpeg` (`2720×1530`, 16:9) — the
    clean, text-free version of the banner. Use it directly as the base canvas
    and preserve its diagonal lightning strike, halftone dot-matrix aura, and
    swirling violet horizon.
@@ -47,9 +47,9 @@ Always pass **both** reference images when generating release posters or cards:
 - **Avoid:** generic SaaS bento-box grids, frosted glassmorphism cards, warm
   orange/amber gradients that clash with the purple-cyan palette, stock 3D GPU
   renders, crowded tiny footnotes, or walls of badges.
-- **Composition (16:9 on `~/ai/qwen4_background.jpeg`):**
+- **Composition (16:9 on `assets/qwen4_background.jpeg`):**
   - Keep the diagonal lightning bolt on the right and the swirling violet
-    horizon along the bottom from `~/ai/qwen4_background.jpeg` intact; anchor
+    horizon along the bottom from `assets/qwen4_background.jpeg` intact; anchor
     the title and metrics in the clean dark starry left/upper-left area so text
     never fights the bright lightning core.
   - Bold pixel-extruded display title in the style of `assets/banner.jpeg`
@@ -68,11 +68,11 @@ Always pass **both** reference images when generating release posters or cards:
 
 ## Mandatory Visual Verification
 
-After generating any image, inspect it directly with `read_file` and verify:
+After generating any image, inspect it directly in an image viewer and verify:
 1. Every digit, unit (`tok/s`, `ms/step`, `K`, `GB`), and model/repo spelling
    is 100% letter-for-letter accurate against the committed benchmark JSON.
 2. Zero garbled sub-text, broken pixel alignment, or invented claims.
-3. Faithfully uses `~/ai/qwen4_background.jpeg` as the background base and
+3. Faithfully uses [assets/qwen4_background.jpeg](../../../assets/qwen4_background.jpeg) as the background base and
    matches the pixel-bevel typography, glow, and palette of `assets/banner.jpeg`.
 
 ## X Post Copy Standard
@@ -86,8 +86,9 @@ After generating any image, inspect it directly with `read_file` and verify:
 - **Content:** concrete measured numbers from the latest benchmark JSON,
   always including single-stream (`C=1`) decode, real prefill throughput (or
   254K TTFT), concurrent ceiling, KV pool, and honest quality/precision framing.
-- **Voice:** direct, builder-to-builder, zero AI hype words (apply the
-  `humanizer` skill before finalizing).
+- **Voice:** direct, builder-to-builder, zero AI hype words. Use the
+  `humanizer` skill if available. Otherwise, read the copy aloud and cut filler,
+  generic praise, and exaggerated claims.
 
 ## README SVG Charts
 
