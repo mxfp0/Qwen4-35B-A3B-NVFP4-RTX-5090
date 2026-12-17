@@ -15,7 +15,7 @@ RESPONSE_METRICS="${RESPONSE_METRICS:-0}"
 
 die() { echo "[qwen4] $*" >&2; exit 1; }
 [[ "$GPU" != *,* ]] || die "Serve on exactly one GPU"
-INSTALL="QWEN4_PROFILE=${QWEN4_PROFILE:-jmni} $SCRIPT_DIR/install.sh"
+INSTALL="QWEN4_PROFILE=$QWEN4_PROFILE $SCRIPT_DIR/install.sh"
 docker image inspect "$IMAGE" >/dev/null 2>&1 || die "Image $IMAGE missing. Run $INSTALL"
 
 CORE_REL="${CORE_PATH:-}"

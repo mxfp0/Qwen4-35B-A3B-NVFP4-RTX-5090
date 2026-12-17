@@ -1,0 +1,74 @@
+{
+ "suite": "needle",
+ "label": "",
+ "started_unix": 1797513713.8685842,
+ "reasoning_effort": "xhigh",
+ "duration_s": 43.73509335517883,
+ "runs": [
+  {
+   "target": 32768,
+   "depth": 0.1,
+   "prompt_tokens": 32870,
+   "pass": true,
+   "seconds": 1.1385528670216445
+  },
+  {
+   "target": 32768,
+   "depth": 0.5,
+   "prompt_tokens": 32849,
+   "pass": true,
+   "seconds": 1.1057803859876003
+  },
+  {
+   "target": 32768,
+   "depth": 0.9,
+   "prompt_tokens": 32772,
+   "pass": true,
+   "seconds": 1.070904734020587
+  },
+  {
+   "target": 131072,
+   "depth": 0.1,
+   "prompt_tokens": 131070,
+   "pass": true,
+   "seconds": 4.291312251996715
+  },
+  {
+   "target": 131072,
+   "depth": 0.5,
+   "prompt_tokens": 131068,
+   "pass": true,
+   "seconds": 4.3147999930079095
+  },
+  {
+   "target": 131072,
+   "depth": 0.9,
+   "prompt_tokens": 131166,
+   "pass": true,
+   "seconds": 4.314029160013888
+  },
+  {
+   "target": 253952,
+   "depth": 0.1,
+   "prompt_tokens": 253927,
+   "pass": true,
+   "seconds": 9.020787497021956
+  },
+  {
+   "target": 253952,
+   "depth": 0.5,
+   "prompt_tokens": 253847,
+   "pass": true,
+   "seconds": 9.004935660981573
+  },
+  {
+   "target": 253952,
+   "depth": 0.9,
+   "prompt_tokens": 253928,
+   "pass": true,
+   "seconds": 9.087640621990431
+  }
+ ],
+ "passed": 9,
+ "total": 9
+}

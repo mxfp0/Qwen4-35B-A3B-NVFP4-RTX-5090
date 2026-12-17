@@ -10,7 +10,7 @@ fi
 
 mkdir -p "$MODEL_DIR" "$DRAFT_DIR"
 fetch() {
-  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e HF_HUB_DISABLE_XET=1 ${HF_TOKEN:+-e HF_TOKEN} \
+  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e "HF_HUB_DISABLE_XET=${HF_HUB_DISABLE_XET:-0}" ${HF_TOKEN:+-e HF_TOKEN} \
     -v "$3:/model" -v "$SCRIPT_DIR/scripts/fetch_model.py:/opt/fetch_model.py:ro" \
     --entrypoint /opt/hyperflare-recipes/.venv/bin/python "$IMAGE" /opt/fetch_model.py "$1" "$2" /model
 }
@@ -29,7 +29,7 @@ esac
 
 if [[ "${CYBER_GLP:-0}" == 1 && -z "${STEERING_SIDECAR:-}" && -z "${STEERING_GGUF:-}" ]]; then
   mkdir -p "$GLP_DIR"
-  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e HF_HUB_DISABLE_XET=1 ${HF_TOKEN:+-e HF_TOKEN} \
+  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e "HF_HUB_DISABLE_XET=${HF_HUB_DISABLE_XET:-0}" ${HF_TOKEN:+-e HF_TOKEN} \
     -v "$GLP_DIR:/glp" -v "$SCRIPT_DIR/scripts/convert_glp_gguf.py:/opt/convert_glp_gguf.py:ro" \
     --entrypoint /opt/hyperflare-recipes/.venv/bin/python "$IMAGE" /opt/convert_glp_gguf.py \
       --repo "$GLP_REPO" --revision "$GLP_REVISION" --filename "$GLP_FILENAME" \
@@ -48,7 +48,9 @@ if [[ "${SKIP_EXPORT:-0}" != 1 ]]; then
 fi
 
 echo "[qwen4] installed $MODEL_REPO and $DRAFT_REPO; image $IMAGE"
-if [[ ${QWEN4_PROFILE:-} == swift* || -n "$SWIFT_MERGE_MODE" ]]; then
-  echo "[qwen4] Use QWEN4_PROFILE=$QWEN4_PROFILE for start and stop. The default is JMNI."
+if [[ "$QWEN4_PROFILE" != "$DEFAULT_PROFILE" ]]; then
+  echo "[qwen4] Use QWEN4_PROFILE=$QWEN4_PROFILE for start and stop. The default is $DEFAULT_PROFILE."
+fi
+if [[ "${REQUIRES_XHIGH:-0}" == 1 ]]; then
   echo "[qwen4] Send model=${SERVED_MODEL_ID:-$MODEL_ID} reasoning_effort=xhigh in chat requests"
 fi

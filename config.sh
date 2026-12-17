@@ -1,16 +1,29 @@
 #!/usr/bin/env bash
+DEFAULT_PROFILE="mxfp0"
+QWEN4_PROFILE="${QWEN4_PROFILE:-$DEFAULT_PROFILE}"
 NVIDIA_REPO="nvidia/Qwen4-35B-NVFP4"
 NVIDIA_REVISION="8e5a3e908c39c939720386f56dccabdcc4da79d1"
 SWIFT_REPO="AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6"
 SWIFT_REVISION="d2c6c8247b3f24f76fe19ed5aec0163b42a4b06b"
 SWIFT_MERGE_MODE=""
-case "${QWEN4_PROFILE:-jmni}" in
+APPLY_SWIFT_MXFP8_PATCH=0
+W4A16_EXPERTS=0
+REQUIRES_XHIGH=0
+case "$QWEN4_PROFILE" in
+  mxfp0)
+    MODEL_REPO="mxfp0/Swift-Qwen4-35B-A3B-NVFP4-MXFP8"
+    MODEL_REVISION="0dc4663208d21cb093675a7019bc1fd4be238f04"
+    MODEL_ID="swift-qwen4-35b-a3b-nvfp4-hybrid"
+    FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-mxfp0-qwen4}"
+    PORT="${PORT:-8041}"
+    REQUIRES_XHIGH=1
+    ;;
   jmni)
     MODEL_REPO="JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid"
     MODEL_REVISION="423a7ab1f0da3e3d2abbc70b5fa0db4c0c7210e7"
     MODEL_ID="qwen4-35b-a3b-nvfp4"
     FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-qwen4}"
-    PORT="${PORT:-8041}"
+    PORT="${PORT:-8042}"
     ;;
   nvidia|nvidia-swift|nvidia-swift-mxfp8|nvidia-swift-calibrated|nvidia-swift-calibrated-mxfp8)
     MODEL_REPO="$NVIDIA_REPO"
@@ -18,10 +31,10 @@ case "${QWEN4_PROFILE:-jmni}" in
     MODEL_ID="nvidia-qwen4-35b-nvfp4"
     case "${QWEN4_PROFILE}" in
       nvidia) DEFAULT_PORT=8049 ;;
-      nvidia-swift) DEFAULT_PORT=8050; SWIFT_MERGE_MODE=attention ;;
-      nvidia-swift-mxfp8) DEFAULT_PORT=8051; SWIFT_MERGE_MODE=attention ;;
-      nvidia-swift-calibrated-mxfp8) DEFAULT_PORT=8054; SWIFT_MERGE_MODE=calibrated ;;
-      nvidia-swift-calibrated) DEFAULT_PORT=8055; SWIFT_MERGE_MODE=calibrated ;;
+      nvidia-swift) DEFAULT_PORT=8050; SWIFT_MERGE_MODE=attention; REQUIRES_XHIGH=1 ;;
+      nvidia-swift-mxfp8) DEFAULT_PORT=8051; SWIFT_MERGE_MODE=attention; APPLY_SWIFT_MXFP8_PATCH=1; REQUIRES_XHIGH=1 ;;
+      nvidia-swift-calibrated-mxfp8) DEFAULT_PORT=8054; SWIFT_MERGE_MODE=calibrated; APPLY_SWIFT_MXFP8_PATCH=1; REQUIRES_XHIGH=1 ;;
+      nvidia-swift-calibrated) DEFAULT_PORT=8055; SWIFT_MERGE_MODE=calibrated; REQUIRES_XHIGH=1 ;;
     esac
     if [[ -n "$SWIFT_MERGE_MODE" ]]; then
       MODEL_ID="nvidia-swift-qwen4-35b-nvfp4${QWEN4_PROFILE#nvidia-swift}"
@@ -35,18 +48,25 @@ case "${QWEN4_PROFILE:-jmni}" in
     MODEL_ID="swift-nvidia-qwen4-35b-a3b-nvfp4-mxfp8"
     FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-$QWEN4_PROFILE-qwen4}"
     SWIFT_MERGE_MODE=reverse
+    APPLY_SWIFT_MXFP8_PATCH=1
+    W4A16_EXPERTS=1
+    REQUIRES_XHIGH=1
     PORT="${PORT:-8053}"
     ;;
   swift|swift-mxfp8|swift-mxfp8-glp)
     MODEL_REPO="$SWIFT_REPO"
     MODEL_REVISION="$SWIFT_REVISION"
     MODEL_ID="swift-qwen4-35b-a3b-nvfp4"
+    W4A16_EXPERTS=1
+    REQUIRES_XHIGH=1
     if [[ $QWEN4_PROFILE == swift-mxfp8-glp ]]; then
       CYBER_GLP=1
+      APPLY_SWIFT_MXFP8_PATCH=1
       MODEL_ID+="-mxfp8-glp"
       FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-swift-qwen4-mxfp8-glp}"
       PORT="${PORT:-8048}"
     elif [[ $QWEN4_PROFILE == swift-mxfp8 ]]; then
+      APPLY_SWIFT_MXFP8_PATCH=1
       MODEL_ID+="-mxfp8"
       FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-swift-qwen4-mxfp8}"
       PORT="${PORT:-8047}"

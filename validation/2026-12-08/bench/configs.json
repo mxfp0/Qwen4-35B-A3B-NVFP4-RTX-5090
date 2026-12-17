@@ -94,34 +94,41 @@
   },
   {
    "id": "hyperflare-v8",
-   "label": "Hyperflare: Hybrid, NVFP4 KV, DFlash2, vision, 8 streams (default)",
+   "label": "Hyperflare v8: JMNI Hybrid, NVFP4 KV, DFlash2, vision, 8 streams",
    "kv_tokens": 997568,
    "requests": 8,
-   "note": "Default (Dec 10b): inline 144-byte Qwen4 QAT NVFP4 QSA KV cache on JMNI-Labs NVFP4-Hybrid + Hyperflare main ef77afa6 (+ #736; incl. #867) + Recipes main 204cf3d8 (#202 merged) + FlashInfer main b3c4a205 (incl. #253/#273 QSA and MoE fixes #271/#280/#281/#285; held before #143); 57 CUDA graphs (2,307 kernels, 498 MiB capture pool), 15,587 KV pages (997,568 tokens), 77 snapshot slots, vision + DFlash2, plus 28 GiB compressed host DRAM prefix cache (66,727 slots). Exact 900,166-token needle retrieval in 45.75 s at 32,010 MiB flat VRAM."
+   "note": "JMNI (Dec 10b): inline 144-byte Qwen4 QAT NVFP4 QSA KV cache on JMNI-Labs NVFP4-Hybrid + Hyperflare main ef77afa6 (+ #736; incl. #867) + Recipes main 204cf3d8 (#202 merged) + FlashInfer main b3c4a205 (incl. #253/#273 QSA and MoE fixes #271/#280/#281/#285; held before #143); 57 CUDA graphs (2,307 kernels, 498 MiB capture pool), 15,587 KV pages (997,568 tokens), 77 snapshot slots, vision + DFlash2, plus 28 GiB compressed host DRAM prefix cache (66,727 slots). Exact 900,166-token needle retrieval in 45.75 s at 32,010 MiB flat VRAM."
+  },
+  {
+   "id": "mxfp0-default",
+   "label": "Hyperflare: Swift/NVIDIA NVFP4-MXFP8, NVFP4 KV, DFlash2, vision, 8 streams (default)",
+   "kv_tokens": 990272,
+   "requests": 8,
+   "note": "Default (Dec 17): mxfp0/Swift-Qwen4-35B-A3B-NVFP4-MXFP8 (untouched NVIDIA ModelOpt W4A4 routed experts + GPTQ-MXFP8/ExactLeftNull Swift attention) with inline 144-byte NVFP4 QSA KV cache on the Dec 13 Hyperflare image; 57 CUDA graphs (2,301 functions), 15,473 KV pages (990,272 tokens), 77 snapshot slots, vision + DFlash2, plus 28 GiB compressed host DRAM prefix cache (66,727 slots). Exact 900,319-token needle retrieval in 45.6 s at 32,002 MiB flat VRAM."
   }
  ],
  "vram_default_gib": {
-  "note": "From Hyperflare v8 C=8 startup log (23.1 GiB weights, 24.20 GiB loaded, 6.53 GiB cache budget, 32,010 MiB resident in nvidia-smi, 32,607 MiB total visible; ELF64 stack 160 B, capture pool 498 MiB). Resident VRAM stays flat at 32,010 MiB across 254K stress and 900K needle runs.",
+  "note": "From mxfp0 default C=8 startup log and nvidia-smi (22.88 GiB GPU weights, 24.20 GiB loaded, 6.50 GiB cache budget, 32,002 MiB resident in nvidia-smi, 32,607 MiB total visible). Resident VRAM stays flat at 32,002 MiB across 254K stress and 900K needle runs.",
   "segments": [
    {
     "id": "weights",
     "label": "Weights: NVFP4 MoE, MXFP8 dense, vision & DFlash2",
-    "gib": 23.10
+    "gib": 22.88
    },
    {
     "id": "runtime",
     "label": "Kernels, 57 CUDA graphs, scratch & context",
-    "gib": 1.63
+    "gib": 1.87
    },
    {
     "id": "kv",
-    "label": "NVFP4 KV cache & 77 snapshots (997,568 tokens, C=8)",
-    "gib": 6.53
+    "label": "NVFP4 KV cache & 77 snapshots (990,272 tokens, C=8)",
+    "gib": 6.50
    },
    {
     "id": "free",
     "label": "Unallocated device headroom",
-    "gib": 0.58
+    "gib": 0.59
    }
   ]
  }
