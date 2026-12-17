@@ -1,14 +1,13 @@
-# Replace /path/to with the parent of this checkout. Remove uninstalled
-# profiles from both models and members. The two Swift IDs share one GLP core.
+# Replace /path/to with the parent of this checkout.
 # serve.sh execs `docker run`, so ${PID} is the Docker client and the container
 # is named qwen4-35b-a3b-${PORT}-${PID}. The container listens on localhost only.
 healthCheckTimeout: 180
 includeAliasesInList: true
 models:
-  swift-qwen4-35b-a3b-nvfp4-hybrid: &qwen4
+  swift-qwen4-35b-a3b-nvfp4-hybrid:
     name: Swift/NVIDIA Qwen4 35B-A3B NVFP4 + MXFP8 + DFlash2
     description: Send reasoning_effort=xhigh in chat requests.
-    cmd: env QWEN4_PROFILE=mxfp0 PORT=${PORT} RESPONSE_METRICS=1 /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
+    cmd: env PORT=${PORT} RESPONSE_METRICS=1 /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
     cmdStop: docker stop -t 30 qwen4-35b-a3b-${PORT}-${PID}
     proxy: http://127.0.0.1:${PORT}
     checkEndpoint: /health
@@ -17,28 +16,6 @@ models:
       out: [text]
       tools: true
       context: 262144
-  qwen4-35b-a3b-nvfp4:
-    <<: *qwen4
-    name: Qwen4 35B-A3B NVFP4 + DFlash2 (JMNI)
-    description: ""
-    cmd: env QWEN4_PROFILE=jmni PORT=${PORT} RESPONSE_METRICS=1 /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
-  nvidia-qwen4-35b-nvfp4:
-    <<: *qwen4
-    name: NVIDIA Qwen4 35B NVFP4 + DFlash2
-    description: ""
-    cmd: env QWEN4_PROFILE=nvidia PORT=${PORT} RESPONSE_METRICS=1 /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
-  swift-qwen4-35b-a3b-nvfp4-mxfp8:
-    <<: *qwen4
-    name: Swift Qwen4 35B-A3B MXFP8 + DFlash2
-    description: Send reasoning_effort=xhigh in chat requests.
-    cmd: env QWEN4_PROFILE=swift-mxfp8-glp SERVED_MODEL_ID=swift-qwen4-35b-a3b-nvfp4-mxfp8 PORT=${PORT} RESPONSE_METRICS=1 /path/to/Qwen4-35B-A3B-NVFP4-RTX-5090/serve.sh
-    useModelName: swift-qwen4-35b-a3b-nvfp4-mxfp8
-    filters:
-      setParamsByID:
-        swift-qwen4-35b-a3b-nvfp4-mxfp8:
-          "core_parameters.steering_scale?": 0.0
-        swift-qwen4-35b-a3b-nvfp4-mxfp8-glp:
-          "core_parameters.steering_scale?": 0.5
 routing:
   router:
     use: group
@@ -49,6 +26,3 @@ routing:
           exclusive: true
           members:
             - swift-qwen4-35b-a3b-nvfp4-hybrid
-            - qwen4-35b-a3b-nvfp4
-            - nvidia-qwen4-35b-nvfp4
-            - swift-qwen4-35b-a3b-nvfp4-mxfp8

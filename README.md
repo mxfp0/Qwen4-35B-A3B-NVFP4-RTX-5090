@@ -27,7 +27,7 @@ evaluation, [EXPERIMENTS.md](EXPERIMENTS.md) for profiling and ablation logs,
   <img alt="Headline numbers: 990,272 NVFP4 KV tokens with vision and C=8, 33.2K peak prefill (254K in 8.90 s), 1,553 tok/s aggregate decode at C=8, 449 tok/s coding-agent decode (5.86 ms T=0 step)" src="assets/hero.light.svg">
 </picture>
 
-| | Default configuration (`mxfp0`) |
+| | Default configuration |
 | --- | --- |
 | Checkpoint | [mxfp0/Swift-Qwen4-35B-A3B-NVFP4-MXFP8](https://huggingface.co/mxfp0/Swift-Qwen4-35B-A3B-NVFP4-MXFP8) (NVFP4 W4A4 experts, pre-packed MXFP8 attention, FP8 PLE, BF16 vision/shared/`lm_head`) |
 | GPU KV pool | **990,272 tokens** (`15,473` inline 144-byte NVFP4 pages, `77` snapshot slots) + **28 GiB** compressed host DRAM cache (`66,727` slots) |
@@ -52,8 +52,8 @@ evaluation, [EXPERIMENTS.md](EXPERIMENTS.md) for profiling and ablation logs,
 - Docker with the NVIDIA Container Toolkit (`docker run --gpus`). `export.sh`
   and `serve.sh` pass `--security-opt seccomp=unconfined --ulimit memlock=-1:-1`
   for Hyperflare's `io_uring` loader and pinned host tables.
-- About **110 GB of free disk** for the default profile (43 GB weights + 45 GB
-  exported core + Docker image and kernel caches).
+- About **110 GB of free disk** (43 GB weights + 45 GB exported core + Docker
+  image and kernel caches).
 
 ## Quick start
 
@@ -84,32 +84,6 @@ curl http://127.0.0.1:8041/v1/chat/completions -H 'Content-Type: application/jso
   `MAX_CONCURRENCY=16` for 16-stream CUDA graphs, or `FORCE_MOE_A16=1` for
   W4A16 MoE decode + A4 prefill.
 
-## Profiles
-
-Stop any running profile (`./stop.sh`) before installing or switching profiles.
-Use the same `QWEN4_PROFILE` value for `install.sh`, `start.sh`, and `stop.sh`.
-
-| `QWEN4_PROFILE` | Checkpoint | Attention | Port | API model ID | Cache under `~/.cache/` |
-| --- | --- | --- | ---: | --- | --- |
-| `mxfp0` (default) | `mxfp0/Swift-Qwen4-35B-A3B-NVFP4-MXFP8` | Checkpoint MXFP8 | 8041 | `swift-qwen4-35b-a3b-nvfp4-hybrid` | `flare-mxfp0-qwen4` |
-| `jmni` | `JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid` | Checkpoint MXFP8 | 8042 | `qwen4-35b-a3b-nvfp4` | `flare-qwen4` |
-| `nvidia` | `nvidia/Qwen4-35B-NVFP4` | BF16 | 8049 | `nvidia-qwen4-35b-nvfp4` | `flare-nvidia-qwen4` |
-| `swift-mxfp8` | `AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6` | MXFP8 at export | 8047 | `swift-qwen4-35b-a3b-nvfp4-mxfp8` | `flare-swift-qwen4-mxfp8` |
-| `swift-mxfp8-glp` | `AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6` | MXFP8 at export + GLP | 8048 | `swift-qwen4-35b-a3b-nvfp4-mxfp8-glp` | `flare-swift-qwen4-mxfp8-glp` |
-
-```bash
-QWEN4_PROFILE=jmni ./install.sh
-QWEN4_PROFILE=jmni ./start.sh
-QWEN4_PROFILE=jmni ./stop.sh
-```
-
-The standalone BF16 Swift profile (`swift`, port `8046`) and historical
-local-merge profiles (`nvidia-swift`, `nvidia-swift-mxfp8`, `swift-nvidia-mxfp8`,
-`nvidia-swift-calibrated`, `nvidia-swift-calibrated-mxfp8`, plus optional
-`SWIFT_ATTENTION_WEIGHTS`) remain available in [config.sh](config.sh) to
-reproduce [validation/2026-12-16](validation/2026-12-16/README.md) and
-[validation/2026-12-17](validation/2026-12-17/README.md).
-
 ## API notes
 
 - **Reasoning:** On by default (`message.reasoning_content` +
@@ -131,10 +105,11 @@ reproduce [validation/2026-12-16](validation/2026-12-16/README.md) and
 
 ## Benchmarks
 
-All results below are for the default `mxfp0` profile (`C=8`, inline NVFP4 KV,
-DFlash2, vision enabled, native `xhigh`) measured on one RTX 5090 on December
-17, 2026. [scripts/charts.py](scripts/charts.py) regenerates all `assets/*.svg`
-charts from [validation/2026-12-17/bench/mxfp0-default](validation/2026-12-17/bench/mxfp0-default).
+All results below are for `mxfp0/Swift-Qwen4-35B-A3B-NVFP4-MXFP8` (`C=8`,
+inline NVFP4 KV, DFlash2, vision enabled, native `xhigh`) measured on one RTX
+5090 on December 17, 2026. [scripts/charts.py](scripts/charts.py) regenerates
+all `assets/*.svg` charts from
+[validation/2026-12-17/bench/mxfp0-default](validation/2026-12-17/bench/mxfp0-default).
 
 ### Quality and token reduction (`xhigh`, unmodified prompts)
 
@@ -274,14 +249,13 @@ DeltaNet layers. Thinking-off story decode holds at **294 / 297 / 312 / 305 /
 | --- | --- | --- |
 | `GPU_UUID` / `GPU` | `0` | Single GPU for export, by UUID or index |
 | `KV_FORMAT` | `nvfp4` | QSA KV cache format (`nvfp4` default, `990,272` tok at `C=8`; `fp8` fallback) |
-| `SPEC` | `dflash2` | `dflash2` (default) or `mtp` on W4A4 profiles (`mxfp0`, `jmni`) |
+| `SPEC` | `dflash2` | `dflash2` (default) or `mtp` |
 | `MAX_CONCURRENCY` | `8` | Simultaneous streams baked into CUDA graphs |
 | `DRAFT_HEAD_QUANT` | `mxfp8` | Draft `lm_head` precision (`mxfp8` default; `nvfp4` saves ~238 MiB VRAM) |
-| `FORCE_MOE_A16` | `0` | Set `1` for W4A16 MoE decode + A4 prefill on W4A4 profiles (`0` required for W4A16 Swift profiles) |
-| `CYBER_GLP` | `0` | Set `1` to include [Cyber GLP](#extras-cyber-glp-steering-cyber_glp1) steering |
+| `FORCE_MOE_A16` | `0` | Set `1` for W4A16 MoE decode + A4 prefill |
+| `CYBER_GLP` | `0` | Set `1` to include [Cyber GLP](#extras-cyber-glp-steering-cyber_glp1) steering (untested on this checkpoint) |
 | `STEERING_DEFAULT` | `0.5` | Default `core_parameters.steering_scale` in `[0.0, 1.0]` when GLP is enabled |
 | `STEERING_GGUF` / `STEERING_SIDECAR` | empty | Optional custom Qwen4 GLP v1 `.gguf` or converted `.safetensors` sidecar |
-| `SWIFT_ATTENTION_WEIGHTS` | empty | Optional 130-tensor `.safetensors` attention override for `nvidia-swift` / `nvidia-swift-mxfp8` |
 | `PREFILL_CHUNK` | `4096` | Prefill chunk size (multiple of 64) |
 | `AUTOTUNE_EFFORT` | `default` | `off`, `default`, or `audit` |
 | `COMPILE_WORKERS` | `min(nproc, 12)` | Parallel TorchInductor worker budget during export |
@@ -291,11 +265,10 @@ DeltaNet layers. Thinking-off story decode holds at **294 / 297 / 312 / 305 /
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `QWEN4_PROFILE` | `mxfp0` | Select a [profile](#profiles) for install, export, start, and stop |
-| `PORT` | Profile default | Host port (`8041` for default `mxfp0`) |
+| `PORT` | `8041` | Host port |
 | `BIND_ADDRESS` | `127.0.0.1` | Host address to bind (`0.0.0.0` exposes to LAN) |
 | `GPU_UUID` / `GPU` | `0` | Single GPU, by UUID or index |
-| `SERVED_MODEL_ID` | Profile default | Model ID advertised by `/v1/models` |
+| `SERVED_MODEL_ID` | `swift-qwen4-35b-a3b-nvfp4-hybrid` | Model ID advertised by `/v1/models` |
 | `PLE_STORAGE` | `ram` | PLE embedding table placement (`ram` or `disk`) |
 | `PREFIX_CACHE_MEM` | `32G` | Host DRAM prefix cache budget (lower on 64 GiB hosts; `0` disables) |
 | `KV_COMPRESSION` | `cpu` | Lossless KV checkpoint compression (`cpu`, `gpu`, or `off`) |
@@ -316,6 +289,11 @@ Keep `PLE_STORAGE=ram` when the 19.1 GiB FP8 n-gram table fits in host RAM.
 
 ## Extras: Cyber GLP steering (`CYBER_GLP=1`)
 
+> **Untested on `mxfp0/Swift-Qwen4-35B-A3B-NVFP4-MXFP8`:** Cyber GLP steering
+> was previously validated on JMNI and Swift MXFP8, not yet on this merged
+> checkpoint. Export into a separate `FLARE_CACHE_DIR` if you want to test it
+> alongside the default core.
+
 Opt-in post-layer residual steering using
 [msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39](https://huggingface.co/msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39)
 (`qwen4-perlayer-glp.gguf`, 39 × 8,192-d vectors for layers 1–39):
@@ -332,23 +310,14 @@ be passed via `STEERING_GGUF` or `STEERING_SIDECAR`.
 
 ## llama-swap
 
-[examples/llama-swap.yaml](examples/llama-swap.yaml) routes the default `mxfp0`
-profile alongside optional `jmni`, `nvidia`, and `swift-mxfp8` / `-glp` IDs on
-llama-swap v263. Install only the profiles you want with the GPU idle, replace
-`/path/to` with the parent directory of this checkout, and remove unused
-entries from both `models` and `members`:
-
-```bash
-./install.sh                                # default mxfp0 Swift/NVIDIA merge
-QWEN4_PROFILE=jmni ./install.sh             # optional JMNI
-QWEN4_PROFILE=nvidia ./install.sh           # optional NVIDIA
-QWEN4_PROFILE=swift-mxfp8-glp ./install.sh  # optional Swift + GLP aliases
-```
+[examples/llama-swap.yaml](examples/llama-swap.yaml) configures
+`swift-qwen4-35b-a3b-nvfp4-hybrid` on llama-swap v263. Run `./install.sh` once
+with the GPU idle, replace `/path/to` with the parent directory of this
+checkout, and send `"reasoning_effort": "xhigh"` in requests.
 
 `serve.sh` replaces itself with `docker run` (`qwen4-35b-a3b-${PORT}-${PID}`)
-so `cmdStop` cleanly unloads the previous container before swapping (~30 s
-startup). `RESPONSE_METRICS=1` emits per-request TTFT and ITL metrics for
-llama-swap's activity columns.
+so `cmdStop` cleanly unloads the container (~30 s startup). `RESPONSE_METRICS=1`
+emits per-request TTFT and ITL metrics for llama-swap's activity columns.
 
 ## Validation and patches
 
@@ -367,9 +336,7 @@ python3 scripts/strict_tools.py http://127.0.0.1:8041 swift-qwen4-35b-a3b-nvfp4-
   NVFP4 QSA KV cache), [inference_pr736_merge.patch](patches/inference_pr736_merge.patch)
   (VMM snapshot zeroing), `Hyperflare #982` (strict Qwen4 tool delimiters),
   [flare_response_metrics.py](patches/flare_response_metrics.py),
-  [radixark_ple_scale.py](patches/radixark_ple_scale.py),
-  [swift_mxfp8.patch](patches/swift_mxfp8.patch) (export-time MXFP8 for
-  BF16-attention Swift profiles), and
+  [radixark_ple_scale.py](patches/radixark_ple_scale.py), and
   [glp_residual_steering.py](patches/glp_residual_steering.py).
 - **Reports:** [2026-12-17 closure](validation/2026-12-17/README.md),
   [2026-12-16 merges](validation/2026-12-16/README.md),
