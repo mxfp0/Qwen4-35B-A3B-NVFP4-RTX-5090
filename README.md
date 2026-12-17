@@ -72,7 +72,8 @@ head. See [CHANGELOG.md](CHANGELOG.md) for earlier builds,
 ## Quick start
 
 With `QWEN4_PROFILE` unset, these commands install and serve JMNI on port
-8041. For Swift alone, skip to [Try Swift Qwen4](#try-swift-qwen4).
+8041. To select a different checkpoint, see [Swift](#try-swift-qwen4) or
+[NVIDIA](#try-nvidia-qwen4).
 
 ```bash
 ./install.sh          # build image, download & verify weights, export native GPU core (one-time)
@@ -110,7 +111,10 @@ curl http://127.0.0.1:8041/v1/chat/completions -H 'Content-Type: application/jso
 
 ### Try Swift Qwen4
 
-Choose **`swift-mxfp8`** for the recommended Swift mode. The shorter
+For [llama-swap](#llama-swap), run `QWEN4_PROFILE=swift-mxfp8-glp ./install.sh`
+once for both Swift IDs and let the gateway manage startup and shutdown.
+
+For standalone use, choose **`swift-mxfp8`**. The shorter
 `swift` selector keeps BF16 attention. Neither requires installing JMNI.
 Free the GPU before installing or switching profiles. If you started JMNI
 with the quick start above, run `./stop.sh` first.
@@ -129,8 +133,7 @@ QWEN4_PROFILE=swift-mxfp8 ./stop.sh
 
 Use the same profile for install, export, start and stop. These assignments
 apply to one command each. After stopping Swift, plain `./start.sh` serves
-JMNI again if you installed it. For [llama-swap](#llama-swap), run only the
-install step and let the gateway manage startup and shutdown.
+JMNI again if you installed it.
 
 The Swift profiles use [AdrienBrault's NVFP4A16 Four-Over-Six checkpoint](https://huggingface.co/AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6)
 of [UkisAI's fine-tune](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B).
@@ -150,6 +153,7 @@ At 131K input tokens, cold prefill reached 31,247 tokens/s on JMNI and
 | `swift` | BF16 | 8046 | `swift-qwen4-35b-a3b-nvfp4` | `flare-swift-qwen4` |
 | `swift-mxfp8` | MXFP8 at export | 8047 | `swift-qwen4-35b-a3b-nvfp4-mxfp8` | `flare-swift-qwen4-mxfp8` |
 | `swift-mxfp8-glp` | MXFP8 at export + GLP | 8048 | `swift-qwen4-35b-a3b-nvfp4-mxfp8-glp` | `flare-swift-qwen4-mxfp8-glp` |
+| `nvidia` | BF16 | 8049 | `nvidia-qwen4-35b-nvfp4` | `flare-nvidia-qwen4` |
 
 Use `QWEN4_PROFILE=swift-mxfp8-glp` for the optional [Cyber GLP](https://huggingface.co/msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39)
 profile. It includes MXFP8 attention and defaults to steering scale `0.5`.
@@ -173,6 +177,108 @@ The shared chat template defaults to `high`. The benchmark scripts send
 both models when comparing with the default profile. This environment variable
 affects benchmark clients only. Explicit request settings and thinking-off
 checks take precedence.
+
+### Try NVIDIA Qwen4
+
+The `nvidia` profile uses [NVIDIA's pinned NVFP4 checkpoint](https://huggingface.co/nvidia/Qwen4-35B-NVFP4/tree/8e5a3e908c39c939720386f56dccabdcc4da79d1)
+with BF16 attention projections, the shared DFlash2 draft and NVFP4 KV cache.
+In the [RTX 5090 comparison](validation/2026-12-15/README.md), NVIDIA
+reached 494 tokens/s on the coding prompt and allocated 815,552 KV tokens.
+JMNI reached 537 tokens/s and allocated 997,568 KV tokens.
+
+Stop any running profile before installing or starting NVIDIA.
+
+```bash
+QWEN4_PROFILE=nvidia ./install.sh
+QWEN4_PROFILE=nvidia ./start.sh
+curl -fsS http://127.0.0.1:8049/v1/models
+QWEN4_PROFILE=nvidia ./stop.sh
+```
+
+### Combine NVIDIA and Swift
+
+[The December 17 validation](validation/2026-12-17/README.md) combines untouched
+NVIDIA ModelOpt W4A4 routed experts (`nvidia-swift-mxfp8`) with GPTQ-MXFP8
+Swift attention refined on layers 36 to 39 via ExactLeftNull coordinate descent
+and exported with `SWIFT_ATTENTION_WEIGHTS`. On a single RTX 5090 at native `xhigh` with
+unmodified prompts, this build (`AMX_WIDE_ELN20`) reached **86.74%** pooled
+four-seed GPQA Diamond (`687/792`; `87.63%` on seeds 0/1) at **5,178** mean
+completion tokens, **53.17%** loose / **44.33%** strict two-seed IFBench
+(`6,827` mean tokens), **33.0K / 31.3K tok/s** cold 32K / 131K prefill, and
+**357 / 598 / 893 tok/s** standard C1 prose / code / reasoning decode. The
+default stays JMNI.
+
+Earlier [December 16 comparisons](validation/2026-12-16/README.md) evaluate
+both directions of the plain attention swap and Swift expert transfers with
+NVIDIA's activation scales:
+
+- **Accuracy at the original 260-case limits.** `nvidia-swift-calibrated` keeps
+  BF16 attention. Its two passes averaged 247/260 in 156 seconds.
+- **Speed without an attention overlay.** `nvidia-swift-calibrated-mxfp8`
+  converts attention to MXFP8 directly. It averaged 243.5/260 in 145 seconds
+  and has more KV capacity.
+
+Use `reasoning_effort=xhigh` for tools. With thinking off the BF16 build
+returned `[]` instead of a call twice through the gateway. Both builds
+occasionally called a tool when required information was missing. Validate
+arguments and permissions before executing tools.
+
+```bash
+# Export nvidia-swift-mxfp8 with a precomputed MXFP8-aligned attention overlay
+SWIFT_ATTENTION_WEIGHTS=/path/to/wide_eln20.safetensors \
+  QWEN4_PROFILE=nvidia-swift-mxfp8 ./export.sh
+QWEN4_PROFILE=nvidia-swift-mxfp8 ./start.sh
+curl -fsS http://127.0.0.1:8051/v1/models
+QWEN4_PROFILE=nvidia-swift-mxfp8 ./stop.sh
+```
+
+To export a standalone hybrid without an attention overlay:
+
+```bash
+export QWEN4_PROFILE=nvidia-swift-calibrated-mxfp8
+./install.sh
+./start.sh
+curl -fsS http://127.0.0.1:8054/v1/models
+./stop.sh
+unset QWEN4_PROFILE
+```
+
+| Profile | Base | Attention | Routed weights | Port |
+| --- | --- | --- | --- | ---: |
+| `nvidia-swift` | NVIDIA | Swift BF16 | NVIDIA | 8050 |
+| `nvidia-swift-mxfp8` | NVIDIA | Swift MXFP8 | NVIDIA | 8051 |
+| `swift-nvidia-mxfp8` | Swift | NVIDIA MXFP8 | Swift | 8053 |
+| `nvidia-swift-calibrated-mxfp8` | NVIDIA | Swift MXFP8 | Swift with NVIDIA activation scales | 8054 |
+| `nvidia-swift-calibrated` | NVIDIA | Swift BF16 | Swift with NVIDIA activation scales | 8055 |
+
+Free the GPU first. Use Python 3.9+ on the host. Both pinned checkpoints
+occupy about 88 GiB combined. Allow another 44 GiB per export, plus the
+image, draft and kernel cache. Set `TMPDIR` to a directory with 25 GiB free
+for the temporary copies (8 GiB for the Swift base). Export removes these
+copies on exit. To reuse compiled kernels, set `FLARE_KERNEL_DIR` to an
+existing `cache/flare/kernels` directory. Keep core caches separate.
+
+With [llama-swap](#llama-swap) running, try this request. The optional
+`thinking_token_budget` reserves space for the answer by cutting off
+reasoning early. For the [BF16 result](validation/2026-12-16/README.md#isolating-attention-precision),
+use model `nvidia-swift-qwen4-35b-nvfp4-calibrated` and omit that field.
+
+```bash
+curl -fsS http://127.0.0.1:8000/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "nvidia-swift-qwen4-35b-nvfp4-calibrated-mxfp8",
+    "messages": [{"role": "user", "content": "What is 23 times 17?"}],
+    "reasoning_effort": "xhigh",
+    "max_tokens": 2048,
+    "thinking_token_budget": 1792
+  }'
+```
+
+Each hybrid uses `~/.cache/flare-<profile>-qwen4`. Get the model ID from
+`/v1/models` on its port and send `reasoning_effort=xhigh`. Use the same
+profile for install, start and stop. No combined checkpoint download is
+needed. The [merge code](scripts/merge_swift.py) leaves the source files intact.
 
 ## API notes
 
@@ -427,6 +533,7 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
 | `CYBER_GLP` | `0` | Set `1` to include [Cyber GLP](https://huggingface.co/msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39) steering in the core. The `swift-mxfp8-glp` profile sets this automatically. |
 | `STEERING_DEFAULT` | `0.5` | Default `core_parameters.steering_scale` in `[0.0, 1.0]` when `CYBER_GLP=1` / `STEERING_GGUF` / `STEERING_SIDECAR` is enabled |
 | `STEERING_GGUF` / `STEERING_SIDECAR` | empty | Optional path to a custom Qwen4 GLP v1 `.gguf` or converted `.safetensors` steering sidecar |
+| `SWIFT_ATTENTION_WEIGHTS` | empty | Optional `.safetensors` override for the 130 BF16 attention projections on `nvidia-swift` / `nvidia-swift-mxfp8` (for example GPTQ-MXFP8 + ExactLeftNull refined weights) |
 | `PREFILL_CHUNK` | `4096` | Prefill chunk size (multiple of 64) |
 | `AUTOTUNE_EFFORT` | `default` | `off`, `default`, or `audit` |
 | `COMPILE_WORKERS` | `min(nproc, 12)` | Parallel TorchInductor worker budget during export |
@@ -473,20 +580,29 @@ row cache hit rate.
 
 ## llama-swap
 
-The [example config](examples/llama-swap.yaml) starts with JMNI and adds
-two optional Swift profiles. Install the profiles you want with the GPU idle.
+The [example config](examples/llama-swap.yaml) uses llama-swap v263. Install
+the profiles you want with the GPU idle.
 
 ```bash
 ./install.sh
-QWEN4_PROFILE=swift-mxfp8 ./install.sh
-QWEN4_PROFILE=swift-mxfp8-glp ./install.sh  # optional Cyber GLP
+QWEN4_PROFILE=nvidia ./install.sh           # optional
+QWEN4_PROFILE=nvidia-swift-calibrated ./install.sh  # optional BF16 hybrid
+QWEN4_PROFILE=nvidia-swift-calibrated-mxfp8 ./install.sh  # optional hybrid
+QWEN4_PROFILE=swift-mxfp8-glp ./install.sh  # both Swift IDs
 ```
 
 Replace `/path/to` with the parent directory of this checkout. Remove any
-unused Swift entries from both `models` and `members`. For Swift alone,
-copy the shared fields from the JMNI block into the Swift entry in place
-of `<<: *qwen4` before removing JMNI. If you already have a single-GPU
-group, add the model IDs to that group instead of creating another router.
+unused profiles from both `models` and `members`. Before removing JMNI,
+replace `<<: *qwen4` in the remaining entries with the shared fields from
+JMNI. If you already have a single-GPU group, add the backend IDs to that
+group. The `-glp` alias shares the Swift backend and needs no group entry.
+
+The gateway keeps one Swift core loaded when switching IDs. The plain
+`swift-qwen4-35b-a3b-nvfp4-mxfp8` ID defaults to steering scale `0.0`.
+Appending `-glp` selects `0.5`. Explicit `core_parameters.steering_scale`
+values override either default. The standalone GLP core still defaults to
+`0.5`. Use the separate `swift-mxfp8` export only when you need the
+[original unsteered baseline](validation/2026-12-12/README.md#swift-mxfp8-with-cyber-glp).
 
 Send requests to the gateway using the [model ID](#try-swift-qwen4) you
 want. Keep `"reasoning_effort": "xhigh"` for Swift. The gateway assigns
@@ -528,7 +644,8 @@ python3 scripts/strict_tools.py http://127.0.0.1:8047 swift-qwen4-35b-a3b-nvfp4-
 - [scripts/agentbench.py](scripts/agentbench.py): coding-agent decode over long
   tool-result histories from any Python source tree.
 
-See the [strict function call results](validation/2026-12-13/README.md),
+See the [December 17 NVIDIA/Swift closure report](validation/2026-12-17/README.md),
+[strict function call results](validation/2026-12-13/README.md),
 [Swift comparison and reproduction steps](validation/2026-12-12/README.md),
 and [JMNI validation](validation/2026-12-10/README.md).
 Version history is in [CHANGELOG.md](CHANGELOG.md), and the full log of
@@ -571,7 +688,7 @@ See [config.sh](config.sh) and the [Dockerfile](Dockerfile) for pinned revisions
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history and comparisons with earlier builds |
 | [`EXPERIMENTS.md`](EXPERIMENTS.md) | Profiling breakdown, A/B wins, and pruned dead ends on SM120 |
 | [`WATCHLIST.md`](WATCHLIST.md) | Upstream changes and experiments under consideration |
-| [`examples/llama-swap.yaml`](examples/llama-swap.yaml) | Single-GPU routing for JMNI and both Swift MXFP8 profiles |
+| [`examples/llama-swap.yaml`](examples/llama-swap.yaml) | Single-GPU routing for JMNI, NVIDIA, both calibrated hybrids and both Swift MXFP8 IDs |
 
 ## License
 

@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+NVIDIA_REPO="nvidia/Qwen4-35B-NVFP4"
+NVIDIA_REVISION="8e5a3e908c39c939720386f56dccabdcc4da79d1"
+SWIFT_REPO="AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6"
+SWIFT_REVISION="d2c6c8247b3f24f76fe19ed5aec0163b42a4b06b"
+SWIFT_MERGE_MODE=""
 case "${QWEN4_PROFILE:-jmni}" in
   jmni)
     MODEL_REPO="JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid"
@@ -7,9 +12,34 @@ case "${QWEN4_PROFILE:-jmni}" in
     FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-qwen4}"
     PORT="${PORT:-8041}"
     ;;
+  nvidia|nvidia-swift|nvidia-swift-mxfp8|nvidia-swift-calibrated|nvidia-swift-calibrated-mxfp8)
+    MODEL_REPO="$NVIDIA_REPO"
+    MODEL_REVISION="$NVIDIA_REVISION"
+    MODEL_ID="nvidia-qwen4-35b-nvfp4"
+    case "${QWEN4_PROFILE}" in
+      nvidia) DEFAULT_PORT=8049 ;;
+      nvidia-swift) DEFAULT_PORT=8050; SWIFT_MERGE_MODE=attention ;;
+      nvidia-swift-mxfp8) DEFAULT_PORT=8051; SWIFT_MERGE_MODE=attention ;;
+      nvidia-swift-calibrated-mxfp8) DEFAULT_PORT=8054; SWIFT_MERGE_MODE=calibrated ;;
+      nvidia-swift-calibrated) DEFAULT_PORT=8055; SWIFT_MERGE_MODE=calibrated ;;
+    esac
+    if [[ -n "$SWIFT_MERGE_MODE" ]]; then
+      MODEL_ID="nvidia-swift-qwen4-35b-nvfp4${QWEN4_PROFILE#nvidia-swift}"
+    fi
+    FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-$QWEN4_PROFILE-qwen4}"
+    PORT="${PORT:-$DEFAULT_PORT}"
+    ;;
+  swift-nvidia-mxfp8)
+    MODEL_REPO="$SWIFT_REPO"
+    MODEL_REVISION="$SWIFT_REVISION"
+    MODEL_ID="swift-nvidia-qwen4-35b-a3b-nvfp4-mxfp8"
+    FLARE_CACHE_DIR="${FLARE_CACHE_DIR:-$HOME/.cache/flare-$QWEN4_PROFILE-qwen4}"
+    SWIFT_MERGE_MODE=reverse
+    PORT="${PORT:-8053}"
+    ;;
   swift|swift-mxfp8|swift-mxfp8-glp)
-    MODEL_REPO="AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6"
-    MODEL_REVISION="d2c6c8247b3f24f76fe19ed5aec0163b42a4b06b"
+    MODEL_REPO="$SWIFT_REPO"
+    MODEL_REVISION="$SWIFT_REVISION"
     MODEL_ID="swift-qwen4-35b-a3b-nvfp4"
     if [[ $QWEN4_PROFILE == swift-mxfp8-glp ]]; then
       CYBER_GLP=1
@@ -32,6 +62,8 @@ DRAFT_REVISION="cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7"
 MODEL_ROOT="${MODEL_ROOT:-$HOME/models}"
 MODEL_DIR="${MODEL_DIR:-$MODEL_ROOT/$MODEL_REPO}"
 DRAFT_DIR="${DRAFT_DIR:-$MODEL_ROOT/$DRAFT_REPO}"
+NVIDIA_DIR="${NVIDIA_DIR:-$MODEL_ROOT/$NVIDIA_REPO}"
+SWIFT_DIR="${SWIFT_DIR:-$MODEL_ROOT/$SWIFT_REPO}"
 
 # Optional GLP v1 post-layer residual steering extra (opt-in via CYBER_GLP=1)
 GLP_REPO="msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39"
