@@ -28,6 +28,11 @@ fi
 if [[ -n "$SWIFT_MERGE_MODE" && "$SPEC" != dflash2 ]]; then
   die "The NVIDIA/Swift profiles require SPEC=dflash2."
 fi
+if [[ -n ${SWIFT_ATTENTION_WEIGHTS:-} ]]; then
+  [[ "$SWIFT_MERGE_MODE" == attention ]] ||
+    die "SWIFT_ATTENTION_WEIGHTS requires an attention-merge profile (nvidia-swift or nvidia-swift-mxfp8)."
+  [[ -f "$SWIFT_ATTENTION_WEIGHTS" ]] || die "SWIFT_ATTENTION_WEIGHTS not found: $SWIFT_ATTENTION_WEIGHTS"
+fi
 docker image inspect "$IMAGE" >/dev/null 2>&1 || die "Image $IMAGE missing; run $SCRIPT_DIR/build.sh"
 [[ -f "$MODEL_DIR/config.json" ]] || die "Target weights missing at $MODEL_DIR; run $SCRIPT_DIR/install.sh"
 [[ "$SPEC" != dflash2 || -f "$DRAFT_DIR/model.safetensors" ]] || die "Draft weights missing at $DRAFT_DIR; run $SCRIPT_DIR/install.sh"
@@ -122,8 +127,10 @@ if [[ -n "$SWIFT_MERGE_MODE" ]]; then
   DOCKER_RUN=(docker run)
   SWIFT_OVERLAY="$(mktemp -d "${TMPDIR:-/tmp}/qwen4-swift.XXXXXXXX")"
   trap 'rm -rf -- "$SWIFT_OVERLAY"' EXIT
-  python3 "$SCRIPT_DIR/scripts/merge_swift.py" --nvidia "$NVIDIA_INPUT" --swift "$SWIFT_INPUT" \
-    --output "$SWIFT_OVERLAY" --mode "$SWIFT_MERGE_MODE"
+  MERGE_ARGS=(--nvidia "$NVIDIA_INPUT" --swift "$SWIFT_INPUT"
+    --output "$SWIFT_OVERLAY" --mode "$SWIFT_MERGE_MODE")
+  [[ -n ${SWIFT_ATTENTION_WEIGHTS:-} ]] && MERGE_ARGS+=(--attention-weights "$SWIFT_ATTENTION_WEIGHTS")
+  python3 "$SCRIPT_DIR/scripts/merge_swift.py" "${MERGE_ARGS[@]}"
   for shard in "$SWIFT_OVERLAY"/*.safetensors; do
     name="${shard##*/}"
     [[ -f "$shard" && -f "$MODEL_DIR/$name" ]] || die "Invalid Swift overlay shard: $name"

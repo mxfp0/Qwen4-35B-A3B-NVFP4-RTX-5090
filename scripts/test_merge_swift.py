@@ -192,6 +192,34 @@ class MergeSwiftTest(unittest.TestCase):
                 merge(self.nvidia, self.swift, self.output, "attention")
         self.assertEqual(list(self.output.iterdir()), [])
 
+    def test_attention_weights_override(self):
+        override = self.output.parent / "custom_attn.safetensors"
+        write_shard(override, {key: b"\x06\x07" for key in sorted(self.attention)})
+        report = merge(self.nvidia, self.swift, self.output, "attention", attention_weights=override)
+        self.assertEqual(report["attention_weights"], str(override.resolve()))
+        self.assertEqual(sum(r["changed_tensors"] for r in report["shards"].values()), 130)
+        for name in NVIDIA_SHARDS:
+            after = (self.output / name).read_bytes()
+            header_end = 8 + struct.unpack("<Q", after[:8])[0]
+            header = json.loads(after[8:header_end])
+            for key, info in header.items():
+                start, end = [header_end + offset for offset in info["data_offsets"]]
+                if key in self.attention:
+                    self.assertEqual(after[start:end], b"\x06\x07", key)
+
+    def test_attention_weights_rejected_in_calibrated_mode(self):
+        override = self.output.parent / "custom_attn.safetensors"
+        write_shard(override, {key: b"\x06\x07" for key in sorted(self.attention)})
+        with self.assertRaisesRegex(ValueError, "only supported with --mode attention"):
+            merge(self.nvidia, self.swift, self.output, "calibrated", attention_weights=override)
+
+    def test_attention_weights_rejects_missing_key(self):
+        override = self.output.parent / "incomplete_attn.safetensors"
+        rows = {key: b"\x06\x07" for key in sorted(self.attention) if key != self.identical}
+        write_shard(override, rows)
+        with self.assertRaisesRegex(ValueError, "header keys do not match"):
+            merge(self.nvidia, self.swift, self.output, "attention", attention_weights=override)
+
 
 if __name__ == "__main__":
     unittest.main()

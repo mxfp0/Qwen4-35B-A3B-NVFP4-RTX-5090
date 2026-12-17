@@ -32,4 +32,14 @@ if output=$(QWEN4_PROFILE=nvidia-swift-calibrated-mxfp8 SWIFT_CALIBRATION_DIR=/u
   printf 'Refuse to silently ignore experimental calibration. Got %s\n' "$output" >&2
   exit 1
 fi
+if output=$(QWEN4_PROFILE=nvidia-swift-calibrated-mxfp8 SWIFT_ATTENTION_WEIGHTS=/unused.safetensors bash ./export.sh 2>&1) ||
+   [[ "$output" != *'SWIFT_ATTENTION_WEIGHTS requires an attention-merge profile'* ]]; then
+  printf 'Calibrated profile should reject SWIFT_ATTENTION_WEIGHTS. Got %s\n' "$output" >&2
+  exit 1
+fi
+if output=$(QWEN4_PROFILE=nvidia-swift-mxfp8 SWIFT_ATTENTION_WEIGHTS=/nonexistent.safetensors bash ./export.sh 2>&1) ||
+   [[ "$output" != *'SWIFT_ATTENTION_WEIGHTS not found'* ]]; then
+  printf 'Missing SWIFT_ATTENTION_WEIGHTS file should fail before Docker. Got %s\n' "$output" >&2
+  exit 1
+fi
 printf 'Swift hybrid profile checks passed.\n'

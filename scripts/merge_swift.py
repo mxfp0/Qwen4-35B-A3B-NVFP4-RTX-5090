@@ -176,7 +176,7 @@ def add_experts(groups, layout, base_root, donor_root, base_index, donor_index,
     return {"expert_projections": len(layout), "max_global_scale_error": max_error}
 
 
-def plan_overlay(nvidia, swift, mode):
+def plan_overlay(nvidia, swift, mode, attention_weights=None):
     base_config, donor_config = (read_json(root / "config.json")["text_config"]
                                  for root in (nvidia, swift))
     donor_config.pop("ple_embedding_dtype", None)
@@ -190,6 +190,9 @@ def plan_overlay(nvidia, swift, mode):
         if base != (swift / name).read_bytes():
             raise ValueError(f"tokenizer mismatch for {name}")
         tokenizer_hashes[name] = hashlib.sha256(base).hexdigest()
+
+    if attention_weights is not None and mode != "attention":
+        raise ValueError("--attention-weights is only supported with --mode attention")
 
     nvidia_index, swift_index = map(weight_map, (nvidia, swift))
     keys = attention_keys()
@@ -223,19 +226,37 @@ def plan_overlay(nvidia, swift, mode):
                         for shard, names in by_file.items()})
     base_headers, donor_headers = headers
 
+    override_file = None
+    override_tensors = None
+    if attention_weights is not None:
+        override_file = attention_weights.resolve(strict=True)
+        override_tensors = shard_tensors(override_file, keys)
+
     groups = defaultdict(list)
     for key in sorted(keys):
-        base_file, donor_file = base_index[key], donor_index[key]
+        base_file = base_index[key]
         base = base_headers[base_file][key]
-        donor = donor_headers[donor_file][key]
+        if override_tensors is not None:
+            donor_path = override_file
+            donor = override_tensors[key]
+        else:
+            donor_file = donor_index[key]
+            donor_path = donor_root / donor_file
+            donor = donor_headers[donor_file][key]
         if (base.dtype != "BF16" or donor.dtype != "BF16" or base.shape != donor.shape
                 or base.size != donor.size or not base.size):
             raise ValueError(f"incompatible BF16 tensor {key}")
-        groups[base_file].append((donor_file, base, donor))
+        groups[base_file].append((donor_path, base, donor))
     metadata = {"tokenizer_sha256": tokenizer_hashes}
+    if override_file is not None:
+        metadata["attention_weights"] = str(override_file)
     if mode == "calibrated":
-        metadata.update(add_experts(groups, layout, base_root, donor_root, base_index, donor_index,
+        expert_groups = defaultdict(list)
+        metadata.update(add_experts(expert_groups, layout, base_root, donor_root, base_index, donor_index,
                                     base_headers, donor_headers))
+        for shard_name, rows in expert_groups.items():
+            for donor_file, base_t, donor_t in rows:
+                groups[shard_name].append((donor_root / donor_file, base_t, donor_t))
     return base_root, donor_root, groups, metadata
 
 
@@ -274,14 +295,16 @@ def apply_shard(base, patched, ranges, donors):
             "sha256": digest.hexdigest()}
 
 
-def merge(nvidia, swift, output, mode, dry_run=False):
+def merge(nvidia, swift, output, mode, dry_run=False, attention_weights=None):
     nvidia, swift, output = (path.resolve(strict=True) for path in (nvidia, swift, output))
     if nvidia == swift or output.is_relative_to(nvidia) or output.is_relative_to(swift):
         raise ValueError("output must be outside both source directories")
     if any(output.iterdir()):
         raise ValueError(f"output directory must be empty: {output}")
 
-    base_root, donor_root, groups, metadata = plan_overlay(nvidia, swift, mode)
+    base_root, donor_root, groups, metadata = plan_overlay(
+        nvidia, swift, mode, attention_weights=attention_weights
+    )
     report = {
         "mode": mode, "nvidia": str(nvidia), "swift": str(swift), "output": str(output),
         "base": str(base_root), "donor": str(donor_root), "dry_run": dry_run, **metadata,
@@ -302,8 +325,8 @@ def merge(nvidia, swift, output, mode, dry_run=False):
         stack.callback(shutil.rmtree, staging)
         if set(output.iterdir()) != {staging}:
             raise ValueError(f"output directory must be empty: {output}")
-        donor_names = {name for ranges in groups.values() for name, _, _ in ranges}
-        donors = {name: stack.enter_context((donor_root / name).open("rb")) for name in donor_names}
+        donor_paths = {path for ranges in groups.values() for path, _, _ in ranges}
+        donors = {path: stack.enter_context(path.open("rb")) for path in donor_paths}
         for name, summary in report["shards"].items():
             summary.update(apply_shard(base_root / name, staging / name, groups[name], donors))
         published = []
@@ -327,10 +350,13 @@ def main():
     parser.add_argument("--output", required=True, type=Path, help="existing empty directory")
     parser.add_argument("--mode", required=True, choices=("attention", "reverse", "calibrated"),
                         help="copy attention into NVIDIA or Swift, or copy Swift experts into calibrated NVIDIA")
+    parser.add_argument("--attention-weights", type=Path, default=None,
+                        help="optional single safetensors file supplying all 130 BF16 attention weights (mode=attention only)")
     parser.add_argument("--dry-run", action="store_true", help="validate and report without copying")
     args = parser.parse_args()
     try:
-        report = merge(args.nvidia, args.swift, args.output, args.mode, args.dry_run)
+        report = merge(args.nvidia, args.swift, args.output, args.mode, args.dry_run,
+                       attention_weights=args.attention_weights)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, struct.error) as error:
         parser.exit(1, f"merge_swift: {error}\n")
     print(json.dumps(report, indent=2))
