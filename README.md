@@ -199,9 +199,8 @@ QWEN4_PROFILE=nvidia ./stop.sh
 
 [The December 17 validation](validation/2026-12-17/README.md) combines untouched
 NVIDIA ModelOpt W4A4 routed experts (`nvidia-swift-mxfp8`) with GPTQ-MXFP8
-Swift attention refined on layers 36 to 39 via
-[`scripts/exact_left_null_mxfp8.py`](scripts/exact_left_null_mxfp8.py) and
-`SWIFT_ATTENTION_WEIGHTS`. On a single RTX 5090 at native `xhigh` with
+Swift attention refined on layers 36 to 39 via ExactLeftNull coordinate descent
+and exported with `SWIFT_ATTENTION_WEIGHTS`. On a single RTX 5090 at native `xhigh` with
 unmodified prompts, this build (`AMX_WIDE_ELN20`) reached **86.74%** pooled
 four-seed GPQA Diamond (`687/792`; `87.63%` on seeds 0/1) at **5,178** mean
 completion tokens, **53.17%** loose / **44.33%** strict two-seed IFBench
@@ -534,7 +533,7 @@ CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./exp
 | `CYBER_GLP` | `0` | Set `1` to include [Cyber GLP](https://huggingface.co/msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39) steering in the core. The `swift-mxfp8-glp` profile sets this automatically. |
 | `STEERING_DEFAULT` | `0.5` | Default `core_parameters.steering_scale` in `[0.0, 1.0]` when `CYBER_GLP=1` / `STEERING_GGUF` / `STEERING_SIDECAR` is enabled |
 | `STEERING_GGUF` / `STEERING_SIDECAR` | empty | Optional path to a custom Qwen4 GLP v1 `.gguf` or converted `.safetensors` steering sidecar |
-| `SWIFT_ATTENTION_WEIGHTS` | empty | Optional `.safetensors` override for the 130 BF16 attention projections on `nvidia-swift` / `nvidia-swift-mxfp8` (for example GPTQ-MXFP8 + `scripts/exact_left_null_mxfp8.py`) |
+| `SWIFT_ATTENTION_WEIGHTS` | empty | Optional `.safetensors` override for the 130 BF16 attention projections on `nvidia-swift` / `nvidia-swift-mxfp8` (for example GPTQ-MXFP8 + ExactLeftNull refined weights) |
 | `PREFILL_CHUNK` | `4096` | Prefill chunk size (multiple of 64) |
 | `AUTOTUNE_EFFORT` | `default` | `off`, `default`, or `audit` |
 | `COMPILE_WORKERS` | `min(nproc, 12)` | Parallel TorchInductor worker budget during export |

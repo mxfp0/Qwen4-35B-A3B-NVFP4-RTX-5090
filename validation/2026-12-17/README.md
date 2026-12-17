@@ -1,6 +1,6 @@
 # Combining NVIDIA NVFP4 quality, Swift token reduction, and >30K prefill on one RTX 5090
 
-`AMX_WIDE_ELN20` keeps untouched `nvidia/Qwen4-35B-NVFP4` ModelOpt W4A4 routed experts, applies 130-matrix Hessian/GPTQ-MXFP8 Swift attention (`wide.safetensors`, -51.3% held-out projection SSE), and refines the 13 late-layer attention projections on layers 36 to 39 with exact monotonic coordinate descent onto the MXFP8 grid (`scripts/exact_left_null_mxfp8.py`, `gamma=20`, `rank=16`, `narrow_rank=4`).
+`AMX_WIDE_ELN20` keeps untouched `nvidia/Qwen4-35B-NVFP4` ModelOpt W4A4 routed experts, applies 130-matrix Hessian/GPTQ-MXFP8 Swift attention (`wide.safetensors`, -51.3% held-out projection SSE), and refines the 13 late-layer attention projections on layers 36 to 39 with exact monotonic coordinate descent onto the MXFP8 grid (`ExactLeftNull`, `gamma=20`, `rank=16`, `narrow_rank=4`).
 
 All evaluations ran on a single local NVIDIA GeForce RTX 5090 (`32,607 MiB`, `GPU-3231044c-72ff-5269-c80c-3cc9a8a31e8d`) with unmodified prompts, native `reasoning_effort=xhigh`, no custom instructions, no reasoning caps, no effort overrides, and no response selection.
 
@@ -56,7 +56,7 @@ NVIDIA's published `Qwen4-35B-NVFP4` IFBench score of 52.58% (51.90% BF16) comes
 
 ## ExactLeftNull L36 to L39 per-matrix diagnostics
 
-Running `scripts/exact_left_null_mxfp8.py --layers 36-39 --gamma 20 --rank 16 --narrow-rank 4` on `wide.safetensors` completed in 269.3 s on CPU with `0.0e+00` MXFP8 round-trip error on every tensor:
+Running `ExactLeftNull` (`--layers 36-39 --gamma 20 --rank 16 --narrow-rank 4`, snapshot at commit `b67e339`) on `wide.safetensors` completed in 269.3 s on CPU with `0.0e+00` MXFP8 round-trip error on every tensor:
 
 | Layer | Projection | Rank | `eL_dW` before -> after | `eL_dW` cut | Remaining `U_r` sq. error | Flipped entries |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -130,10 +130,11 @@ Identical GPU (`GPU-3231044c-72ff-5269-c80c-3cc9a8a31e8d`), Docker image (`sha25
 - `wide_eln20.safetensors` SHA-256: `6e449e8e10d2584af94b7ed49a6859abd2eb5d93a824d2ae902f820416515978`
 - Exported core SHA-256 (`gb202-tp1-202612171030/model.safetensors`): `40a94f18bab14721ea60b5d09879299253810c42f4c1fae03addc760dc6f6bd9`
 
-Generate the base 130-matrix GPTQ-MXFP8 attention file (`wide.safetensors`) from the wider calibration workflow at commit `611296f` (omitting `down_proj` scale edits), refine layers 36 to 39 with `ExactLeftNull`, and export using `SWIFT_ATTENTION_WEIGHTS`:
+Generate the base 130-matrix GPTQ-MXFP8 attention file (`wide.safetensors`) from the wider calibration workflow at commit `611296f` (omitting `down_proj` scale edits), refine layers 36 to 39 with `ExactLeftNull` from the experiment snapshot at commit `b67e339`, and export using `SWIFT_ATTENTION_WEIGHTS`:
 
 ```bash
-python3 scripts/exact_left_null_mxfp8.py \
+git show b67e339:scripts/exact_left_null_mxfp8.py > /tmp/exact_left_null_mxfp8.py
+python3 /tmp/exact_left_null_mxfp8.py \
   --base ~/models/nvidia/Qwen4-35B-NVFP4 \
   --ft ~/models/AdrienBrault/Swift-Qwen4-35B-A3B-NVFP4A16-4o6 \
   --init-mxfp8 /path/to/wide.safetensors \
