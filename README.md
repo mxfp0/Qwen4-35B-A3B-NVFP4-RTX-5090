@@ -294,13 +294,27 @@ Keep `PLE_STORAGE=ram` when the 19.1 GiB FP8 n-gram table fits in host RAM.
 > checkpoint. Export into a separate `FLARE_CACHE_DIR` if you want to test it
 > alongside the default core.
 
-Opt-in post-layer residual steering using
-[msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39](https://huggingface.co/msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39)
-(`qwen4-perlayer-glp.gguf`, 39 × 8,192-d vectors for layers 1–39):
+Cyber GLP applies an 8,192-dimensional steering vector after each of layers 1–39.
+The default install skips GLP and requires no Hugging Face token.
+
+**The GLP download is gated.** Sign in to Hugging Face and accept the access
+conditions on the [Cyber GLP model page](https://huggingface.co/msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39).
+Use a [token](https://huggingface.co/settings/tokens) from the same account
+with read access to that repository. Both scripts pass `HF_TOKEN` to Docker.
+Signing in on the host alone won't authenticate the download.
+
+For an existing installation, stop the server with `./stop.sh` and replace
+`./install.sh` below with `./export.sh`. The prompt hides your token and
+keeps it out of shell history.
 
 ```bash
-CYBER_GLP=1 ./install.sh          # or on an existing install: CYBER_GLP=1 ./export.sh
-./start.sh
+(
+  printf 'Hugging Face token: '
+  read -rs HF_TOKEN || exit 1
+  printf '\n'
+  export HF_TOKEN
+  CYBER_GLP=1 ./install.sh
+) && ./start.sh
 ```
 
 Override the scale per request in `[0.0, 1.0]` via
