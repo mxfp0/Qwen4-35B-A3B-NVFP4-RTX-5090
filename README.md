@@ -253,7 +253,7 @@ DeltaNet layers. Thinking-off story decode holds at **294 / 297 / 312 / 305 /
 | `MAX_CONCURRENCY` | `8` | Simultaneous streams baked into CUDA graphs |
 | `DRAFT_HEAD_QUANT` | `mxfp8` | Draft `lm_head` precision (`mxfp8` default; `nvfp4` saves ~238 MiB VRAM) |
 | `FORCE_MOE_A16` | `0` | Set `1` for W4A16 MoE decode + A4 prefill |
-| `CYBER_GLP` | `0` | Set `1` to include [Cyber GLP](#extras-cyber-glp-steering-cyber_glp1) steering (untested on this checkpoint) |
+| `CYBER_GLP` | `0` | Set `1` at export time to include [Cyber GLP steering](#extras-cyber-glp-steering-cyber_glp1) |
 | `STEERING_DEFAULT` | `0.5` | Default `core_parameters.steering_scale` in `[0.0, 1.0]` when GLP is enabled |
 | `STEERING_GGUF` / `STEERING_SIDECAR` | empty | Optional custom Qwen4 GLP v1 `.gguf` or converted `.safetensors` sidecar |
 | `PREFILL_CHUNK` | `4096` | Prefill chunk size (multiple of 64) |
@@ -289,12 +289,9 @@ Keep `PLE_STORAGE=ram` when the 19.1 GiB FP8 n-gram table fits in host RAM.
 
 ## Extras: Cyber GLP steering (`CYBER_GLP=1`)
 
-> **Untested on `mxfp0/Swift-Qwen4-35B-A3B-NVFP4-MXFP8`:** Cyber GLP steering
-> was previously validated on JMNI and Swift MXFP8, not yet on this merged
-> checkpoint. Export into a separate `FLARE_CACHE_DIR` if you want to test it
-> alongside the default core.
-
-Cyber GLP applies an 8,192-dimensional steering vector after each of layers 1–39.
+Weightle.ss Cyber GLP has been tested on the default
+`mxfp0/Swift-Qwen4-35B-A3B-NVFP4-MXFP8` checkpoint. It applies an 8,192-dimensional
+steering vector after each of layers 1–39 without changing the model weights.
 The default install skips GLP and requires no Hugging Face token.
 
 **The GLP download is gated.** Sign in to Hugging Face and accept the access
@@ -304,8 +301,9 @@ with read access to that repository. Both scripts pass `HF_TOKEN` to Docker.
 Signing in on the host alone won't authenticate the download.
 
 For an existing installation, stop the server with `./stop.sh` and replace
-`./install.sh` below with `./export.sh`. The prompt hides your token and
-keeps it out of shell history.
+`./install.sh` below with `./export.sh`. To keep both cores, set a separate
+`FLARE_CACHE_DIR` for the GLP export and use that same directory when starting
+the GLP server. The prompt hides your token and keeps it out of shell history.
 
 ```bash
 (

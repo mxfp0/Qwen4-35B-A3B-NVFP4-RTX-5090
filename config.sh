@@ -11,7 +11,7 @@ MODEL_ROOT="${MODEL_ROOT:-$HOME/models}"
 MODEL_DIR="${MODEL_DIR:-$MODEL_ROOT/$MODEL_REPO}"
 DRAFT_DIR="${DRAFT_DIR:-$MODEL_ROOT/$DRAFT_REPO}"
 
-# Optional GLP v1 post-layer residual steering extra (opt-in via CYBER_GLP=1; untested on this checkpoint)
+# Optional Cyber GLP v1 post-layer residual steering (CYBER_GLP=1 at export time)
 GLP_REPO="msuiche/Qwen4-35B-A3B-msuiche-cyber-GLP-L39"
 GLP_REVISION="d1a5dea6131c7b7766603cb7d9e406b2227bf9f6"
 GLP_FILENAME="qwen4-perlayer-glp.gguf"
