@@ -20,6 +20,7 @@ Last checked on **2026-12-13** for Qwen4 on SM120.
 | Target vocabulary projection | [Recipes #240](https://github.com/local-inference-lab/hyperflare-recipes/pull/240) loads native MXFP8 heads. [#40](https://github.com/local-inference-lab/hyperflare-recipes/pull/40) adds conversion for BF16 heads. | Both checkpoints store BF16 heads. The pinned Qwen recipe scopes online conversion to the draft by default. Test the [head-only backport](https://github.com/mxfp0/Qwen4-35B-A3B-NVFP4-RTX-5090/pull/10) on each profile with a KL/JSD/PPL and hard-task audit. Selecting scope `all` would also change other weights. |
 | Packed verification | [Recipes #216](https://github.com/local-inference-lab/hyperflare-recipes/pull/216) changes graph coverage and compacts verification logits. | Separate the effect of the 64-graph budget from compact logits. Check memory, single-stream speed, and 8-stream throughput after a fresh export. |
 | MXFP8 prefill | [FlashInfer #342](https://github.com/local-inference-lab/flashinfer/pull/342) adds 128×256 SM120 GEMM candidates. | Check the selected tile for the actual GDN and QSA shapes before attributing any prefill gain to this merge. Revisit with the KV writer upgrade. |
+| Tether speculative decoding | [Recipes #357](https://github.com/local-inference-lab/hyperflare-recipes/pull/357) is open. It adds a single-GPU drafter that reads the target’s KV and recurrent state instead of keeping a second KV history. Upstream tested it on GB10 (SM121), not RTX 5090 (SM120); its samples do not establish a single-stream win over DFlash2. | After merge, check the recipe’s locked runtime and FlashInfer dependencies before exporting. A/B against DFlash2 on the same target checkpoint and compatible KV format. Check first-token latency, decode rate, acceptance, and total VRAM at `C=1` and `C=8`. Verify partial-rejection and prefix-restore parity, then test image inputs before recommending it for vision. |
 
 ## Other recipes
 
@@ -159,7 +160,8 @@ The build now starts from upstream `main` of all three repos, which carries:
 for spec in \
   "local-inference-lab/flashinfer:339" \
   "NVIDIA/hyperflare-inference:736" \
-  "local-inference-lab/hyperflare-recipes:278"
+  "local-inference-lab/hyperflare-recipes:278" \
+  "local-inference-lab/hyperflare-recipes:357"
 do
   repo="${spec%%:*}"; pr="${spec##*:}"
   curl -s "https://api.github.com/repos/$repo/pulls/$pr" \
